@@ -28,3 +28,6 @@ tools/.hf/
 
 # material de investigacion (206 MB: metraje, contact sheets): no va al repo
 docs/mejora/
+
+# lote (video-v2/motor/lote.py): estado por paquete, con rutas locales
+video-v2/lote/

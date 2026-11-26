@@ -1,0 +1,113 @@
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+RUTA = RAIZ / "video-v2" / "motor" / "lote.py"
+
+
+def _cargar():
+    sys.path.insert(0, str(RUTA.parent))
+    spec = importlib.util.spec_from_file_location("lote_test", RUTA)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Falso:
+    """Stands in for subprocess.run: `claude -p` writes the day's plan, producir.py fails for `rotos`."""
+
+    def __init__(self, raiz: Path, plan: dict | None, rotos=(), timeout=False):
+        self.raiz, self.plan, self.rotos, self.timeout = raiz, plan, set(rotos), timeout
+        self.llamadas = []
+
+    def __call__(self, cmd, **kw):
+        self.llamadas.append(cmd)
+        if cmd[0] == "claude":
+            if self.timeout:
+                raise subprocess.TimeoutExpired(cmd, 1)
+            ruta = next((p for p in cmd[2].split() if p.endswith(".json")), None)
+            if self.plan is not None and ruta and "lote" in ruta:
+                Path(self.raiz / ruta).write_text(
+                    json.dumps(self.plan), encoding="utf-8"
+                )
+            return subprocess.CompletedProcess(cmd, 0)
+        proy = Path(cmd[2])
+        renders = proy / "renders"
+        renders.mkdir(parents=True, exist_ok=True)
+        (renders / f"{proy.name}-final.mp4").write_bytes(b"mp4")
+        roto = proy.name in self.rotos
+        linea = (
+            {"fallo": "✗ --auto: 1 fallo(s)", "pendientes": ["L1 no se lee s12"]}
+            if roto
+            else {"fallo": None}
+        )
+        (renders / "corridas.jsonl").write_text(
+            json.dumps(linea) + "\n", encoding="utf-8"
+        )
+        return subprocess.CompletedProcess(cmd, 1 if roto else 0)
+
+
+class TestLote(unittest.TestCase):
+    def setUp(self):
+        self.lote = _cargar()
+        self.tmp = Path(tempfile.mkdtemp())
+        for ref in ("tema-x", "tema-x-largo"):
+            (self.tmp / "video-v2" / ref).mkdir(parents=True)
+            (self.tmp / "video-v2" / ref / "storyboard.json").write_text(
+                "{}", encoding="utf-8"
+            )
+        self.lote.RAIZ, self.lote.LOTES = self.tmp, self.tmp / "video-v2" / "lote"
+        self.lote.aprobacion = lambda ref, mp4: None
+        self.plan = {
+            "tema": "X",
+            "por_que": "RPM",
+            "proyectos": ["video-v2/tema-x", "video-v2/tema-x-largo"],
+        }
+
+    def test_a_failed_package_goes_to_pending_and_the_other_still_renders(self):
+        run = Falso(self.tmp, self.plan, rotos={"tema-x"})
+        r = self.lote.dia("d1", run)
+        producidos = [Path(c[2]).name for c in run.llamadas if c[0] != "claude"]
+        self.assertEqual(producidos, ["tema-x", "tema-x-largo"])
+        self.assertEqual(r["pendientes"], ["video-v2/tema-x: L1 no se lee s12"])
+        # both finals exist (--auto renders even with something pending): both go to the judgment pass
+        self.assertEqual(sum(c[0] == "claude" for c in run.llamadas), 2)
+        md = (self.lote.LOTES / "d1.md").read_text(encoding="utf-8")
+        self.assertIn("L1 no se lee s12", md)
+        self.assertIn("tema-x-largo-final.mp4", md)
+
+    def test_a_listed_project_without_storyboard_is_pending_not_a_crash(self):
+        self.plan["proyectos"].append("video-v2/nunca-escrito")
+        r = self.lote.dia("d1", Falso(self.tmp, self.plan, rotos={"nunca-escrito"}))
+        self.assertTrue(any(x.startswith("video-v2/nunca-escrito") for x in r["pendientes"]))
+
+    def test_no_plan_from_claude_is_pending_and_renders_nothing(self):
+        run = Falso(self.tmp, None)
+        r = self.lote.dia("d1", run)
+        self.assertEqual([c[0] for c in run.llamadas], ["claude"])
+        self.assertIn("escritura", r["pendientes"][0])
+
+    def test_a_hung_claude_does_not_stop_the_batch(self):
+        r = self.lote.dia("d1", Falso(self.tmp, self.plan, timeout=True))
+        self.assertIn("escritura", r["pendientes"][0])
+
+    def test_next_review_is_the_oldest_package_not_yet_approved(self):
+        self.lote.LOTES.mkdir(parents=True)
+        for n, aprobado in (
+            ("2026-11-24-1", True),
+            ("2026-11-25-1", False),
+            ("2026-11-26-1", False),
+        ):
+            (self.lote.LOTES / f"{n}.json").write_text(
+                json.dumps({"revisado": aprobado}), encoding="utf-8"
+            )
+        self.assertEqual(self.lote.siguiente().stem, "2026-11-25-1")
+
+
+if __name__ == "__main__":
+    unittest.main()
