@@ -31,7 +31,8 @@ ESCRIBIR = """Batch mode (video-v2/motor/lote.py), nobody is watching: never ask
 Follow .claude/commands/producir.md steps 0-3 (state, topic, script, storyboard, voice) for ONE topic and TWO
 projects: a long-form video (storyboard "tipo_video": "largo", docs/LONGFORM-PLAN.md, folder video-v2/<ref>-largo)
 written first, then a Short on the same topic (folder video-v2/<ref>, with "social") reusing the long-form's
-figures and media. Topic: the `decide` winner not already done in video-v2/. Stop after voz.py: do NOT run
+figures and media. Before finishing each project run `python video-v2/motor/producir.py <proyecto> --puertas`
+until it prints the green line (fix the storyboard, never a threshold). Topic: the `decide` winner not already done in video-v2/. Stop after voz.py: do NOT run
 producir.py, do NOT upload or publish anything. Last step, write the file {plan} as JSON
 {{"tema": "...", "por_que": "...", "proyectos": ["video-v2/<ref>", "video-v2/<ref>-largo"]}} (Short first).
 If you cannot finish a project, leave it out of "proyectos" and say why in "por_que". """

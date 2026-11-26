@@ -1071,6 +1071,8 @@ def plan(sb: dict, words: list[dict]) -> dict:
         return f
 
     nitido = sb.get("fondos_nitidos", True)
+    # long-form: a sharp background behind text failed L1 in 4 of 5 blocking cases (huang-exit-largo, 25-nov)
+    suave_siempre = sb.get("tipo_video") == "largo"
     pool = list((sb.get("imagenes") or {}).keys())
     # Movimiento en todo el vídeo (26-sep): si el proyecto tiene clips, los fondos automáticos son
     # CLIPS desenfocados (rotando clip y tramo); las fotos desenfocadas solo si no hay metraje.
@@ -1111,7 +1113,9 @@ def plan(sb: dict, words: list[dict]) -> dict:
                         "opacidad",
                         s.get("fondo_opacidad", OPACIDAD_NITIDO if nitido else 0.4),
                     ),
-                    desenfoque="fuerte" if s.get("fondo_suave") else False,
+                    desenfoque="fuerte"
+                    if s.get("fondo_suave") or suave_siempre
+                    else False,
                 )
             )
             fotos[-1]["capa"] = "fondo"
@@ -1133,8 +1137,10 @@ def plan(sb: dict, words: list[dict]) -> dict:
                 usos_clip[elegido] = n + 1
                 # `fondo_suave` en la escena = el mismo remedio que un clip con mucho detalle: lo
                 # pone el crítico (critico.py) cuando el texto de ESA escena no se lee en el MP4
-                ruidoso = clips[elegido].get("_detalle", 0) > UMBRAL_DETALLE or bool(
-                    s.get("fondo_suave")
+                ruidoso = (
+                    clips[elegido].get("_detalle", 0) > UMBRAL_DETALLE
+                    or bool(s.get("fondo_suave"))
+                    or suave_siempre
                 )
                 fotos.append(
                     capa(
@@ -1165,7 +1171,11 @@ def plan(sb: dict, words: list[dict]) -> dict:
                             "fondo_opacidad",
                             OPACIDAD_NITIDO if nitido else OPACIDAD_AUTO,
                         ),
-                        desenfoque=("fuerte" if s.get("fondo_suave") else False)
+                        desenfoque=(
+                            "fuerte"
+                            if s.get("fondo_suave") or suave_siempre
+                            else False
+                        )
                         if nitido
                         else True,
                     )

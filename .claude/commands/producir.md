@@ -58,6 +58,10 @@ qué falla: corrige la causa, nunca un umbral. Si algo se resiste dos rondas, pa
 
 ## 4. Comprobar y producir
 
+**Antes** de lanzar nada: `python video-v2/motor/producir.py video-v2/<ref> --puertas` (~10 s: storyboard, repetición,
+guion, fuentes, con `--auto`; sin voz ni render) hasta que salga `✓ puertas estáticas en verde`. Cada corrida que moría
+en esas puertas costaba un turno entero.
+
 **Siempre en segundo plano** (`run_in_background`): el aviso llega solo. Nada de `tail`, `sleep` ni `Monitor`.
 
 8. `python video-v2/motor/producir.py video-v2/<ref> --auto --rapido`: puertas estáticas (parecido P1, contador, anclas...),
