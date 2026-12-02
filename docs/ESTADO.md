@@ -83,6 +83,39 @@ Fuera del tramo, el empalme queda en el suelo de ruido: el render completo tampo
 mismo. En s40 se parece más a la verdad que al original: el parche entró. Lo que falta hasta 0.9929 es
 libx264 contra nvenc. Ese día el completo tardó 12m55s y 20m45s (mismo PC).
 
+## Turnos y herramientas de /producir (21-nov, rama `claude/modest-archimedes-c779c4`)
+
+Instrumento: `tools/costo_sesion.py <proy> [--transcript X]` escribe `pasos` (minutos por paso,
+modelo vs herramienta; las esperas en segundo plano y del usuario no cuentan). Validado contra la
+auditoría del 20-nov en las mismas 7 sesiones: setup 4.8 = 4.8, sondeo 11.1 vs 10.6, 148 vs 147
+turnos (la voz da 2.1 y no 6.3: la auditoría contaba la espera en segundo plano).
+
+| Paso (mediana, 7 sesiones) | Antes (min)    | Ahora: medido por pieza, 21-nov                                      | Después en un /producir real |
+| -------------------------- | -------------- | -------------------------------------------------------------------- | ---------------------------- |
+| setup (estado+daily+sync)  | 4.8            | `estado-bajar; cola` 2 s (9 s si la nube movió la DB)                | pendiente                    |
+| medios                     | 7.4            | `lote` 13 s con las hojas de la cola vs 311 s en frío (4 clips)      | pendiente                    |
+| voz                        | 2.1 (máx 22.6) | en segundo plano mientras se escriben escenas                        | pendiente                    |
+| entregar                   | 6.8            | `tools/entregar.py` en segundo plano: guardar+subir 6 s (repo local) | pendiente                    |
+| sondeo (grep/cat + turnos) | 11.1           | `cadena.py`: voz ∥ lote → `--rapido`, solo fallos                    | pendiente                    |
+| turnos                     | 148            | —                                                                    | pendiente                    |
+
+Cola en la nube (`omega/cola.py`, `nube/cola.yml`): corrida real el 21-nov contra una COPIA local del
+repo de estado: 834 s (signals 394, analytics-sync 42, meta-sync 56, medios 311), 3 temas con 6
+titulares cada uno, todo verde. **Instalada el 21-nov** (`net-worthy-data/.github/workflows/cola.yml`, 7 secretos): 1.ª corrida en
+GitHub 295 s, todo verde (signals 58 s, 3 temas, 8 clips). Lo que sigue es el procedimiento seguido.
+**Antes de instalar:** falta copiar `nube/cola.yml` a
+`net-worthy-data/.github/workflows/` y poner sus secretos (`YOUTUBE_API_KEY`, `PEXELS_API_KEY`,
+`YOUTUBE_TOKEN_JSON`, `META_TOKEN_JSON`, `META_APP_ID`, `META_APP_SECRET`); antes, un `estado-subir --forzar` en el PC
+(crea `data/.estado_base` y sube el primer volcado sin señales).
+**Tamaño de `omega.sql` (21-nov):** `signal` era 26 de 30 MB y crecía ~2.4 MB/día (GitHub rechaza archivos
+> 100 MB: ~24 días con la cola diaria). Es caché derivada de `observed_content`: ya no viaja en el volcado
+(30.5 → 4.4 MB) y `decide` la regenera si falta (39 376 señales, idénticas a la tabla original).
+Lo que queda crece ~0.3 MB/día (`observed_content`): ~1 año hasta 100 MB. Sin eso, `/producir` cae al camino viejo (`/daily`).
+Hallazgo: los clips buscados con el término crudo son flojos (2 de 3 temas sin clip admitido; "worst
+week" trajo un discurso con persona reconocible). La hoja lo enseña y la sesión decide; la cifra de
+`lote` sí vale para cualquier clip que se reutilice. La columna "después" exige un `/producir` real con
+la cola instalada.
+
 ## F1 long-form (18-nov, rama `claude/f1-longform-35b6f4`): previo en verde, render medido 22-nov (sin publicar)
 
 - **Retención sin render (19-nov):** avisos de `construir.py`, antes → después:
@@ -225,13 +258,23 @@ cruzaba líneas a menos de 57.6 px y daba un aviso legible por "no leído".
 **Hueco a 5 min (sin rebajar nada):** previo 228 s + render-y-crítico 612 s ≈ 14 min de máquina
 con UNA sola ronda, más la voz (~2 min) y los turnos de Claude. Con la red completa (render high +
 crítico) **< 5 min no es alcanzable hoy**: render 114 s + OCR del crítico ~200 s ya son 5 min.
-**Preview rápida (12-nov, elegida por el usuario):** `producir.py <ref> --auto --rapido` = puertas
-estáticas + build + lint + contraste + render `draft` + gancho sobre ese MP4 → `renders/<ref>-rapido.mp4`.
-Medido en huang-exit con la máquina libre: **154 s** (puertas 7, contraste 32, render 109, loudnorm 4,
-gancho 1). Con otra sesión renderizando a la vez: 350-383 s (no lanzar dos producciones juntas).
-Draft = mismo 1080x1920, 30 fps y fotogramas, SSIM 0.973 vs high. `/producir` la manda al usuario y
-lanza `--sin-subir` (render alto + crítico, ~10 min) detrás; publicar sigue exigiendo la aprobación
-del crítico sobre el MP4 final. Storyboard listo → preview en ~2.6 min; tema → preview sigue
+**Preview rápida (12-nov, elegida por el usuario; render alto desde el 21-nov):** `producir.py <ref> --auto --rapido` =
+puertas estáticas + build + lint + contraste + render **high** + loudnorm + gancho → `renders/<ref>-final.mp4`
+
+- `renders/render.json`. El `--sin-subir` de detrás lo reutiliza (misma página y assets) en vez de
+  renderizar otra vez; draft solo ahorraba 2.7 s (75.0 vs 77.7 s, huang-resigns). Ojo: `--rapido` sobrescribe
+  el final anterior, aprobado o no; publicar sigue exigiendo la aprobación del crítico sobre ESTE MP4 (sha).
+
+**Par `--rapido` + `--sin-subir` (21-nov, berkshire-1999, una corrida de cada lado, cachés en frío, puerta
+`fuentes` simulada en ambas porque su contenido ya no pasa):** **975 s → 399 s (−576 s)**. rápido 190 → 164
+(render draft 123 vs high 98.5: ruido), sin-subir 785 → 235: render 271 → 0 (reutilizado), loudnorm 4 → 0,
+crítico 496 → 205 (no vuelve a decodificar ritmo y loudness: `<final>.medidas.json` por sha; el resto de la
+caída no está aislado, n=1). Hecho a la vez: ritmo y loudness se miden UNA vez y en paralelo, en el proceso
+(`producir.medir_final`); la preview ffmpeg va en segundo plano; la tarjeta de la historia se fotografía
+en el hilo del carrusel (la historia solo corta el MP4); con render reutilizado el carrusel corre junto a
+las medidas y el crítico. `medir_loudness` daba el pico de MUESTRA como "Pico real"; ahora es true peak 4x
+(BS.1770-4): en 10 finales reales difiere ≤0.04 dB del ebur128 de ffmpeg (el pico de muestra quedaba hasta
+0.22 dB por debajo). Storyboard listo → preview en ~2.6 min; tema → preview sigue
 dependiendo de los turnos de Claude (guion, medios, voz ~2 min).
 Pendiente de decidir: cola de temas preparada de antemano (investigación + cifras + guion fuera del reloj).
 Sin medir aún: worker de voz persistente (Kokoro se recarga en cada toma), social y ritmo en

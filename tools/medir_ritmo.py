@@ -109,6 +109,21 @@ def leer_frames(ruta: str) -> list[np.ndarray]:
     return frames
 
 
+def resumen(r: dict, maximo: float) -> tuple[bool, str]:
+    """(pasa, texto) del tramo quieto contra el máximo tolerado: lo que imprime main y lee producir."""
+    lineas = [
+        f"Tramo quieto más largo : {r['max_s']:.1f} s (desde t≈{r['desde_s']:.1f} s)   objetivo <= {maximo:.1f} s",
+        f"Tiempo quieto          : {r['pct_quieto']:.0f} %   cambio medio/{LAG_S}s = {r['cambio_medio']:.1f}",
+    ]
+    ok = r["max_s"] <= maximo
+    lineas.append(
+        "✓ El cuadro nunca se queda muerto más de lo tolerado."
+        if ok
+        else f"✗ Hay {r['max_s']:.1f} s sin nada nuevo en pantalla: ahí es donde se va la gente."
+    )
+    return ok, "\n".join(lineas)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("mp4")
@@ -116,21 +131,9 @@ def main() -> int:
         "--max", type=float, default=2.5, help="tramo quieto máximo tolerado (s)"
     )
     a = ap.parse_args()
-    r = tramo_quieto(leer_frames(a.mp4))
-    print(
-        f"Tramo quieto más largo : {r['max_s']:.1f} s (desde t≈{r['desde_s']:.1f} s)   "
-        f"objetivo <= {a.max:.1f} s"
-    )
-    print(
-        f"Tiempo quieto          : {r['pct_quieto']:.0f} %   cambio medio/{LAG_S}s = {r['cambio_medio']:.1f}"
-    )
-    if r["max_s"] > a.max:
-        print(
-            f"✗ Hay {r['max_s']:.1f} s sin nada nuevo en pantalla: ahí es donde se va la gente."
-        )
-        return 1
-    print("✓ El cuadro nunca se queda muerto más de lo tolerado.")
-    return 0
+    ok, texto = resumen(tramo_quieto(leer_frames(a.mp4)), a.max)
+    print(texto)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

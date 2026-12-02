@@ -1,0 +1,37 @@
+{
+  "id": "curiosidades",
+  "nombre": "Curiosidades (sin nombre aún)",
+  "nicho": "\"What happens if...?\": curiosidades del cuerpo y la ciencia en 3D, público general (13+)",
+  "idioma": "en",
+  "made_for_kids": false,
+  "aviso_ymyl": false,
+  "voz": { "motor": "kokoro", "nombre": "am_adam" },
+  "paleta": {
+    "fondo": "#0B1020",
+    "acento": "#3FA9F5",
+    "alerta": "#FF6B3D",
+    "texto": "#F5F7FA"
+  },
+  "fuentes_demanda": {
+    "feeds": "canales/feeds/curiosidades.json",
+    "youtube_queries": [
+      "what happens if",
+      "what would happen if",
+      "human body facts",
+      "science explained",
+      "what if earth"
+    ],
+    "outlier_queries": [
+      "what happens to your body if",
+      "what if you fell into",
+      "how long could you survive",
+      "science what if",
+      "weird body facts"
+    ]
+  },
+  "cadencia": { "shorts_por_semana": 7 },
+  "rubrica": "video-v2/motor/rubrica.json",
+  "base": "data/omega_curiosidades.sqlite",
+  "youtube": { "handle": null, "token": "data/youtube_token_curiosidades.json" },
+  "meta": { "token": "data/meta_token_curiosidades.json", "pagina_fb": null, "cuenta_ig": null }
+}

@@ -40,11 +40,14 @@ MOTOR = Path(__file__).resolve().parent
 RAIZ = MOTOR.parents[1]
 sys.path.insert(0, str(MOTOR))
 sys.path.insert(0, str(RAIZ / "tools"))
+sys.path.append(str(RAIZ))  # omega.canales: the channel decides the YMYL notice
 
 import anclas
 import edicion
 import hfversion
 import puertas
+
+from omega import canales
 
 CATALOGO = (
     "foto",
@@ -393,8 +396,10 @@ def validar(sb: dict, words: list[dict]) -> list[str]:
             errores.append(
                 f"cifra {c.get('dato')!r} sin `fuente` (URL): en un canal YMYL cada número lleva su fuente"
             )
-    if (sb.get("cifras") or sb.get("aviso")) and not (sb.get("aviso") or {}).get(
-        "lineas"
+    if (
+        (sb.get("cifras") or sb.get("aviso"))
+        and not (sb.get("aviso") or {}).get("lineas")
+        and canales.cargar()["aviso_ymyl"]
     ):
         errores.append("hay cifras pero no `aviso.lineas` (aviso YMYL obligatorio)")
     return errores

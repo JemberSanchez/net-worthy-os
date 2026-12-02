@@ -42,7 +42,10 @@ MOTOR = Path(__file__).resolve().parent
 RAIZ = MOTOR.parents[1]
 sys.path.insert(0, str(RAIZ / "tools"))
 sys.path.insert(0, str(MOTOR))
+sys.path.append(str(RAIZ))  # omega.canales: the channel decides the YMYL notice
 PY = sys.executable
+
+from omega import canales
 
 SEV = {"alta": 3, "media": 2, "baja": 1}
 # Un parche de volumen nunca baja más de esto por ronda: la siguiente ronda vuelve a medir. Sin tope,
@@ -62,7 +65,8 @@ NUMEROS = re.compile(
 
 
 def cargar_rubrica(proy: Path, ruta: Path | None = None) -> dict:
-    for c in (ruta, proy / "rubrica.json", MOTOR / "rubrica.json"):
+    canal = canales.ruta(canales.cargar(), "rubrica")
+    for c in (ruta, proy / "rubrica.json", canal, MOTOR / "rubrica.json"):
         if c and c.exists():
             return json.loads(c.read_text(encoding="utf-8"))
     raise SystemExit("no hay rúbrica (video-v2/motor/rubrica.json)")
@@ -213,6 +217,44 @@ def revisar_reganchos(plan: dict, words: list[dict], u: dict) -> list[dict]:
     return out
 
 
+def fundido_linea1(motor_js: str | None = None) -> dict[str, float] | None:
+    """The opacity motor.js fades a revelacion's linea1 to at its golpe, per aspect ({"cine": .., "": ..}), read from
+    the motor itself so the exemption follows any change there. None when the line is not found: no exemption."""
+    js = motor_js if motor_js is not None else (Path(__file__).with_name("motor.js")).read_text(encoding="utf-8")
+    m = re.search(
+        r"tl\.to\(\s*`#\$\{id\}-l1`,\s*\{\s*opacity:\s*P\.aspecto === \"cine\" \? ([\d.]+) : ([\d.]+)", js
+    )
+    return {"cine": float(m.group(1)), "": float(m.group(2))} if m else None
+
+
+def atenuados(plan: dict, motor_js: str | None = None) -> list[tuple[str, float, float]]:
+    """(linea1, golpe, scene end) of each revelacion whose linea1 motor.js fades below full opacity at the golpe (0.35,
+    0.55 cine): the payoff is linea2. 12 of 13 past L1 contrast failures on a revelacion were that faded line
+    (huang-exit-largo x11, 21-nov): fondo_suave cannot fix it and walked the background down to OPACIDAD_MIN.
+    Before its golpe linea1 is still judged in full."""
+    f = fundido_linea1(motor_js)
+    if not f or f["cine" if plan.get("aspecto") == "cine" else ""] >= 1:
+        return []
+    return [
+        (s["linea1"]["texto"].replace("*", ""), float(s["golpe"]), float(s["t1"]))
+        for s in plan.get("escenas") or []
+        if s.get("tipo") == "revelacion"
+        and isinstance(s.get("golpe"), (int, float))
+        and isinstance(s.get("linea1"), dict)
+    ]
+
+
+def _atenuado(x: dict, rt: dict) -> bool:
+    """Contrast only: linea1 seen only inside its fade (golpe to scene end; the best frame is the one judged,
+    medir_texto._agrupar). Seen before the golpe it keeps the 3:1 rule; the OCR "no se lee" check is untouched."""
+    import medir_texto as T
+
+    return any(
+        g <= x["t"] and x.get("t_fin", x["t"]) <= fin + 0.3 and T.parecido(x["texto"], l1) >= 0.8
+        for l1, g, fin in rt.get("atenuados") or []
+    )
+
+
 def revisar_texto(rt: dict, vs: list[tuple[float, float]], u: dict) -> list[dict]:
     out = []
     for e in rt.get("no_leidos") or []:
@@ -235,6 +277,8 @@ def revisar_texto(rt: dict, vs: list[tuple[float, float]], u: dict) -> list[dict
             )
         )
     for x in rt.get("bajo_contraste") or []:
+        if _atenuado(x, rt):
+            continue
         esc = escena_en(x["t"], vs)
         out.append(
             fallo(
@@ -293,6 +337,7 @@ def textos_previstos(
     """L1: texts of each scene, the disclaimer lines in their windows and each document's highlighted phrase, with
     the captions added as design. A document's phrase is printed on the document (`doc`), not put by the video."""
     import anclas
+
     import medir_texto
 
     vs = ventanas(plan)
@@ -355,8 +400,9 @@ def muestreo_previo(
     judged by scene window 4 of 24 texts in jesse-livermore read as unread (they entered after the scene's frame).
     So each text gets its own window, and a frame inside it where it is on screen and past its entrance. Documents
     get frames every 0.5 s (the rate of the MP4), the overlap measure needs consecutive ones."""
-    import medir_texto
     import puertas
+
+    import medir_texto
 
     tapas = [(p["t0"], p["t1"]) for p in plan.get("pruebas") or []]
     ocr: list[float] = []
@@ -415,7 +461,7 @@ def revisar_previo(
     rt = medir_texto.analizar(
         frames, textos, {k: u[k] for k in medir_texto.UMBRALES if k in u}, diseno=diseno
     )
-    rt.update(lineas_aviso(plan.get("aviso") or {}))
+    rt.update(lineas_aviso(plan.get("aviso") or {}), atenuados=atenuados(plan))
     return revisar_texto(rt, vs, u) + pf.sobre_documento(
         frames, diseno, plan, vs, u, fallo, escena_en
     )
@@ -659,9 +705,10 @@ def eventos_sonido(plan: dict, proy: Path, sb: dict, words: list[dict]) -> list[
 def energia_evento(e: dict, t: float, w: float = 0.5) -> float:
     """Energía en la banda de voz que mete el efecto `e` (su WAV a su volumen) en [t, t+w].
     Sirve para repartir la culpa cuando suenan varios a la vez. Sin archivo legible: 0."""
-    import medir_mezcla as M
     import numpy as np
     import soundfile as sf
+
+    import medir_mezcla as M
 
     try:
         x, sr = sf.read(e["archivo"], always_2d=True)
@@ -811,8 +858,10 @@ def revisar_datos(sb: dict, rt: dict | None) -> list[dict]:
                     f"cifra sin fuente verificable: {c.get('dato', '')[:60]}",
                 )
             )
-    if (sb.get("cifras") or NUMEROS.search(guion)) and not (sb.get("aviso") or {}).get(
-        "lineas"
+    if (
+        (sb.get("cifras") or NUMEROS.search(guion))
+        and not (sb.get("aviso") or {}).get("lineas")
+        and canales.cargar()["aviso_ymyl"]
     ):
         out.append(fallo("D1", "alta", "sin aviso YMYL en pantalla"))
     return out
@@ -1049,6 +1098,16 @@ def medir_loudness(mp4: Path) -> dict | None:
     )
 
 
+def medidas_previas(mp4: Path) -> dict:
+    """Rhythm and loudness producir's gates already took on this exact MP4 (same decode, same meters),
+    written next to it as <mp4>.medidas.json; {} when absent or for another file."""
+    f = mp4.with_suffix(".medidas.json")
+    if not f.exists():
+        return {}
+    d = json.loads(f.read_text(encoding="utf-8"))
+    return d if d.get("sha") == _sha256(mp4) else {}
+
+
 def revisar(
     proy: Path,
     mp4: Path,
@@ -1105,13 +1164,14 @@ def revisar(
         medir_texto.ocr_en(mp4),
         u.get("contraste_min", medir_texto.UMBRALES["contraste_min"]),
     )
-    rt.update(lineas_aviso(av))
+    rt.update(lineas_aviso(av), atenuados=atenuados(plan))
     med["texto"] = {k: rt[k] for k in ("leidos_pct", "esperados", "n_frames")}
     fallos += revisar_texto(rt, vs, u)
     fallos += revisar_gancho(words, frames, u)
     fallos += revisar_reganchos(plan, words, u)
 
-    rr = medir_ritmo.tramo_quieto(medir_ritmo.leer_frames(str(mp4)))
+    pre = medidas_previas(mp4)
+    rr = pre.get("ritmo") or medir_ritmo.tramo_quieto(medir_ritmo.leer_frames(str(mp4)))
     med["ritmo"] = rr
     fallos += revisar_ritmo(rr, words, vs, u, plan.get("golpes") or [])
 
@@ -1132,7 +1192,7 @@ def revisar(
         medir_mezcla.tramos_de_words(words),
         umbral_db=u["voz_sobre_fondo_db"],
     )
-    loud = medir_loudness(mp4)
+    loud = pre.get("loud") or medir_loudness(mp4)
     med["mezcla"] = {k: rm[k] for k in ("mediana_db", "p10_db", "pct_tapada")} | (
         loud or {}
     )
@@ -1146,8 +1206,9 @@ def revisar(
         sb,
     )
 
-    import medir_cuadros
     import puertas_final as pf
+
+    import medir_cuadros
 
     voz = voz_de_la_mezcla(proy, sb)
     fallos += pf.revisar_audio(sb, mp4, voz, rm, vs, u, fallo, escena_en)
