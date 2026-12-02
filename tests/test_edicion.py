@@ -281,6 +281,9 @@ class PuertaTest(unittest.TestCase):
                 "guionista.refs_publicadas", return_value=[f.parent.name for f in sbs]
             ),
             mock.patch("medir_parecido.puerta_repeticion", return_value=(True, "")),
+            # edit history (usado.json) compares an unregistered ref with the newest videos,
+            # so a new local video breaks older ones: tested in this class's own cases
+            mock.patch("edicion.puerta", return_value=[]),
         ):
             for f in sbs:
                 if (f.parent / "assets" / "words.json").exists():

@@ -50,6 +50,7 @@ _MAX_RETRIES = 5
 _POLL_INTERVAL_S = 3
 _POLL_TIMEOUT_S = 180
 _UPLOAD_ATTEMPTS = 4  # subida a rupload de IG (ver _ig_contenedor_subido)
+_UPLOAD_TIMEOUT_S = 900  # binary upload of a ~50 MB MP4 timed out at the 120 s default
 
 
 class PublishError(Exception):
@@ -71,13 +72,15 @@ def _app_credentials() -> tuple[str, str]:
     return app_id, app_secret
 
 
-def _request(method: str, url: str, *, retriable: bool = True, **kwargs) -> dict:
+def _request(
+    method: str, url: str, *, retriable: bool = True, timeout: int = 120, **kwargs
+) -> dict:
     """POST/GET con reintento SOLO en 500-504 (fallo transitorio). Cualquier otro código -> PublishError."""
     import requests
 
     attempt = 0
     while True:
-        resp = requests.request(method, url, timeout=120, **kwargs)
+        resp = requests.request(method, url, timeout=timeout, **kwargs)
         if resp.ok:
             return resp.json() if resp.content else {}
         if (
@@ -300,6 +303,7 @@ def upload_facebook_reel(
         },
         data=binary,
         retriable=False,
+        timeout=_UPLOAD_TIMEOUT_S,
     )
 
     finish = {
@@ -343,6 +347,7 @@ def _ig_contenedor_subido(
                 },
                 data=binary,
                 retriable=False,
+                timeout=_UPLOAD_TIMEOUT_S,
             )
             return cid
         except PublishError as exc:
@@ -534,6 +539,7 @@ def upload_facebook_story(video_path: Path, *, publish: bool = False) -> dict:
         },
         data=video_path.read_bytes(),
         retriable=False,
+        timeout=_UPLOAD_TIMEOUT_S,
     )
     fin = _request(
         "POST",

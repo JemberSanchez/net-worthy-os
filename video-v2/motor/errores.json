@@ -127,5 +127,12 @@
     "test": "test_kicker_de_foto_bajo_el_aviso_en_largo",
     "cerrado": "2026-11-19",
     "causa": "16:9 moves the YMYL notice plate to y 880, on top of the bottom kicker/sub plate of a `foto`; construir now blocks a foto kicker/sub inside a notice window in long-form"
+  },
+  {
+    "id": "E13",
+    "patron": "silencio\\ de\\ \\d+(?:[.,]\\d+)?s\\ sin\\ puntuación\\ tras\\ .+?:\\ toma\\ rota,\\ re\\-sintetiza",
+    "estado": "abierto",
+    "ejemplo": "pausas: silencio de 0.85s sin puntuación tras \"So\": toma rota, re-sintetiza",
+    "desde": "2026-12-02"
   }
 ]

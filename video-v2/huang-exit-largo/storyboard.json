@@ -304,7 +304,7 @@
     },
     {
       "id": "c5",
-      "texto": "So what does this story mean for your own money?"
+      "texto": "What does this story mean for your own money?"
     },
     {
       "id": "s74",
@@ -344,7 +344,7 @@
     },
     {
       "id": "s83",
-      "texto": "Fourth, today's headlines feel huge, like Jensen Huang resigning this month."
+      "texto": "Fourth, today's headlines feel huge, like Jensen Huang resigning in November."
     },
     {
       "id": "s84",
@@ -540,7 +540,8 @@
     ],
     "pista": {
       "mood": "documental"
-    }
+    },
+    "volumen": 0.253
   },
   "golpes": [
     "1:seventy",
@@ -572,7 +573,13 @@
     "77:everything",
     "79:Third",
     "83:huge",
-    "89:question"
+    "89:question",
+    "42:that",
+    "4:that",
+    "35:world",
+    "42:company",
+    "48:nvidia",
+    "81:that"
   ],
   "sonidos": [
     {
@@ -943,7 +950,7 @@
       },
       "linea2": {
         "texto": "is *yours* too",
-        "en": "5:including"
+        "en": "5:including-0.13"
       },
       "golpe": "5:including",
       "fondo": {
@@ -1308,7 +1315,7 @@
         "en": "23:year"
       },
       "titulo": {
-        "texto": "Sega *Dreamcast*",
+        "texto": "Sega Dreamcast",
         "en": "23:dreamcast"
       }
     },
@@ -1381,7 +1388,8 @@
       "fondo": {
         "clip": "vacia",
         "opacidad": 0.35
-      }
+      },
+      "fondo_suave": true
     },
     {
       "tipo": "foto",
@@ -1558,7 +1566,8 @@
       "fondo": {
         "img": "voodoo",
         "opacidad": 0.3
-      }
+      },
+      "fondo_suave": true
     },
     {
       "tipo": "foto",
@@ -1583,7 +1592,8 @@
       "fondo": {
         "img": "voodoo1",
         "opacidad": 0.3
-      }
+      },
+      "fondo_suave": true
     },
     {
       "tipo": "foto",
@@ -1890,7 +1900,8 @@
           "estilo": "big",
           "color": "ink"
         }
-      ]
+      ],
+      "fondo_suave": true
     },
     {
       "tipo": "titulo",
@@ -2045,7 +2056,7 @@
         },
         {
           "texto": "A brutal market",
-          "en": "71:brutal"
+          "en": "71:brutal-0.15"
         }
       ],
       "fondo": {
@@ -2071,18 +2082,18 @@
     },
     {
       "tipo": "titulo",
-      "en": "73:so-0.7",
+      "en": "73:what-0.7",
       "lineas": [
         {
           "texto": "*What it means for you*",
-          "en": "73:so-0.7",
+          "en": "73:what-0.7",
           "estilo": "big",
           "color": "ink"
         }
       ],
       "kicker": {
         "texto": "Chapter 5",
-        "en": "73:so-0.7"
+        "en": "73:what-0.7"
       },
       "fondo": {
         "clip": "tarro",
@@ -2229,7 +2240,7 @@
       "lineas": [
         {
           "texto": "Headlines feel *huge*",
-          "en": "83:huge",
+          "en": "83",
           "estilo": "big",
           "color": "ink"
         }
@@ -2363,28 +2374,29 @@
     "fondo": "img:nvsign"
   },
   "publicacion": {
-    "titulo": "The Nvidia co-founder who sold every share (and why it matters for you)",
-    "descripcion": "Curtis Priem co-founded Nvidia in 1993 and was its chief technical officer until 2003. He retired and had sold all of his shares by 2006. Forbes estimated in 2023 that, had he held, he'd be worth about $70 billion; his actual fortune was about $30 million. This is the full story: the near-death years, the rival 3dfx that looked unbeatable and went bankrupt, the sale, and what it means for your own portfolio.\n\nSources: Wikipedia (Curtis Priem, Nvidia, GeForce 256, 3dfx, Jensen Huang). Not financial advice.",
+    "titulo": "He Co-Founded Nvidia. Then He Sold Every Share.",
+    "descripcion": "Curtis Priem co-founded Nvidia in 1993 and was its chief technical officer until 2003. He retired and had sold all of his shares by 2006. Forbes estimated in 2023 that, had he held, he'd be worth about $70 billion; his actual fortune was about $30 million. This is the full story: the chip that nearly killed the company, the rival 3dfx that looked unbeatable and went bankrupt, the sale, and why hindsight makes it look easier than it was.\n\nSources: Wikipedia (Curtis Priem, Nvidia, GeForce 256, 3dfx, Jensen Huang); Forbes (Nov 2023); Nvidia (Nov 12, 2026). Figures are estimates and have changed since. This video is a story, not financial advice.",
     "tags": [
       "curtis priem",
       "nvidia",
+      "nvidia history",
       "jensen huang",
-      "nvidia stock",
+      "3dfx",
+      "geforce 256",
       "hindsight bias",
-      "index funds",
-      "investing",
-      "stocks",
-      "3dfx"
+      "business story",
+      "tech history"
     ],
     "hashtags": [
       "#nvidia",
-      "#investing",
-      "#stocks"
+      "#techhistory",
+      "#business"
     ],
     "comentario": "Forbes put his what-if at $70 billion. 3dfx, the rival everyone feared in the 90s, went bankrupt. If you had been in his seat in 2003, what would you have done with the shares?"
   },
   "mezcla": {
-    "whoosh": 0.057,
-    "impacto": 0.15
+    "whoosh": 0.032,
+    "impacto": 0.053,
+    "riser": 0.05
   }
 }

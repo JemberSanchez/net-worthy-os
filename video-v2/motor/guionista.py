@@ -696,7 +696,7 @@ def patrones_v3(frases: list) -> list[dict]:
     texto = _normal(" ".join(f["texto"] for f in fs))
     toks = _tokens(texto)
     n = max(len(toks), 1)
-    con = [i for i, t in enumerate(toks) if t in CONECTORES]
+    con = [i for i, t in enumerate(toks) if t.strip(".") in CONECTORES]
     adelantos = [a for a in ADELANTOS if _contiene(texto, a)]
     comparas = [c for c in COMPARACIONES if re.search(c, texto)]
     cierre = tipo_cierre(fs)

@@ -1331,6 +1331,83 @@
      "desde": 3.0
     }
    }
+  },
+  {
+   "ref": "huang-exit-largo",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "giro",
+     "iris",
+     "luma_baja"
+    ],
+    "camara": [
+     "der",
+     "diag_asc",
+     "diag_desc"
+    ],
+    "punch": [
+     "seco"
+    ],
+    "texto": [
+     "foco"
+    ],
+    "tipografia": [
+     "condensada"
+    ],
+    "efectos": [
+     "Deep hit (Gravity Sound).wav",
+     "Dull thud.ogg",
+     "Lead - swish rave (Gravity Sound).wav",
+     "Server Room (Antti Luode).mp3",
+     "Slam closet door (Gravity Sound).wav",
+     "Softcover books dropped.ogg",
+     "Sword 1 (Gravity Sound).mp3",
+     "Sword 10 (Gravity Sound).mp3",
+     "Timpani 64-c-p5.wav"
+    ],
+    "riser": [
+     "ARP-Solina Crescendo clean.ogg",
+     "CrashCymbalSample.ogg"
+    ],
+    "musica": [
+     "Infraction - Distant (Cinematic Documentary Drone style).opus"
+    ]
+   },
+   "eleccion": {
+    "semilla": "huang-exit-largo",
+    "transiciones": [
+     "iris",
+     "luma_baja",
+     "giro"
+    ],
+    "camara": [
+     "diag_asc",
+     "der",
+     "diag_desc"
+    ],
+    "punch": "seco",
+    "texto": "foco",
+    "tipografia": "condensada",
+    "sfx": {
+     "golpe_hondo": "timbal",
+     "escaner": "barrido_sint",
+     "riser_viento": "riser_cuerdas",
+     "ventana": "tajo_a",
+     "nudillo": "golpe_hondo",
+     "timbal": "libro_blando",
+     "bombo_seco": "portazo"
+    },
+    "motor": {
+     "whoosh": "tajo_c",
+     "impacto": "thud",
+     "riser": "riser_platillo"
+    },
+    "musica": {
+     "commons": "File:Infraction - Distant (Cinematic Documentary Drone style).opus",
+     "desde": 9.0
+    }
+   }
   }
  ]
 }
