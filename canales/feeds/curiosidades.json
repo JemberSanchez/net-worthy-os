@@ -1,0 +1,8 @@
+{
+  "_comment": "NICHO: curiosidades 'what happens if...?' (cuerpo, ciencia). Señal de demanda, no guion: cada término se convierte en un explainer.",
+  "feeds": [
+    {"source": "gnews_science", "url": "https://news.google.com/rss/search?q=science+OR+%22human+body%22+OR+space&hl=en-US&gl=US&ceid=US:en"},
+    {"source": "reddit_askscience", "url": "https://www.reddit.com/r/askscience/.rss"},
+    {"source": "reddit_til", "url": "https://www.reddit.com/r/todayilearned/.rss"}
+  ]
+}

@@ -41,7 +41,10 @@ MOTOR = Path(__file__).resolve().parent
 RAIZ = MOTOR.parents[1]
 sys.path.insert(0, str(RAIZ / "tools"))
 sys.path.insert(0, str(MOTOR))
+sys.path.append(str(RAIZ))  # omega.canales: the channel decides the YMYL notice
 PY = sys.executable
+
+from omega import canales
 
 SEV = {"alta": 3, "media": 2, "baja": 1}
 # Un parche de volumen nunca baja más de esto por ronda: la siguiente ronda vuelve a medir. Sin tope,
@@ -61,7 +64,8 @@ NUMEROS = re.compile(
 
 
 def cargar_rubrica(proy: Path, ruta: Path | None = None) -> dict:
-    for c in (ruta, proy / "rubrica.json", MOTOR / "rubrica.json"):
+    canal = canales.ruta(canales.cargar(), "rubrica")
+    for c in (ruta, proy / "rubrica.json", canal, MOTOR / "rubrica.json"):
         if c and c.exists():
             return json.loads(c.read_text(encoding="utf-8"))
     raise SystemExit("no hay rúbrica (video-v2/motor/rubrica.json)")
@@ -853,8 +857,10 @@ def revisar_datos(sb: dict, rt: dict | None) -> list[dict]:
                     f"cifra sin fuente verificable: {c.get('dato', '')[:60]}",
                 )
             )
-    if (sb.get("cifras") or NUMEROS.search(guion)) and not (sb.get("aviso") or {}).get(
-        "lineas"
+    if (
+        (sb.get("cifras") or NUMEROS.search(guion))
+        and not (sb.get("aviso") or {}).get("lineas")
+        and canales.cargar()["aviso_ymyl"]
     ):
         out.append(fallo("D1", "alta", "sin aviso YMYL en pantalla"))
     return out

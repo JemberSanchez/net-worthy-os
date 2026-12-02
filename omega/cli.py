@@ -34,6 +34,9 @@ Comandos:
   python -m omega.cli resolve-prediction <id> <outcome> [nota]  # cierra una predicción vencida
   python -m omega.cli backup     # zip fechado del moat (SQLite+voces+JSONs) -> copiar a nube/USB
   python -m omega.cli status     # estado de la base + predicciones vencidas sin resolver
+
+Todos aceptan --canal <id> (canales/<id>.json: tokens, base, feeds y búsquedas de ese canal).
+Sin --canal: networthy, como siempre. `youtube-auth --canal <id>` guarda el token de ese canal.
 """
 
 from __future__ import annotations
@@ -2073,6 +2076,23 @@ def main(argv: list[str]) -> int:
         "produccion-guardar": cmd_produccion_guardar,
         "status": cmd_status,
     }
+    from . import canales
+
+    try:
+        canal, argv = canales.de_argv(argv)
+        c = canales.cargar(canal)  # None -> CANAL env -> networthy
+        if c["id"] != canales.DEFECTO:  # networthy: config untouched, as before
+            if argv and argv[0].startswith("estado-"):
+                # shortcut: the state repo holds one database, per-channel state comes later
+                raise canales.CanalError(
+                    "estado-bajar/subir solo existen para networthy"
+                )
+            canales.activar(c)
+    except canales.CanalError as e:
+        print(f"✗ {e}")
+        return 1
+    if canal:  # the commands parse sys.argv positionally: drop `--canal <id>` there too
+        sys.argv = [sys.argv[0], *argv]
     if len(argv) < 1 or argv[0] not in cmds:
         print(__doc__)
         return 1
