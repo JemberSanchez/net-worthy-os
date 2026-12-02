@@ -1,6 +1,6 @@
 """Mitad DETERMINISTA de la producción: de storyboard.json validado a MP4 con QA, sin juicio humano.
 
-    python video-v2/motor/producir.py video-v2/<proyecto>
+    python video-v2/motor/producir.py video-v2/<proyecto> [--canal <id>]   # canales/<id>.json; sin él: networthy
 
 Encadena (cada paso es una puerta: si falla, se para y sale con código 1):
   1. construir --validar          storyboard correcto (anclas, catálogo, fuentes, aviso)
@@ -259,13 +259,12 @@ def subir_borrador(publish: dict, ref: str) -> str:
     Sin token o con --sin-subir se salta; un fallo aquí NO invalida el QA (el vídeo es bueno)."""
     if "--sin-subir" in sys.argv:
         return "omitido (--sin-subir)"
-    if not (RAIZ / "data" / "youtube_token.json").exists():
-        return (
-            "omitido: no hay data/youtube_token.json (YOUTUBE_TOKEN_JSON en el entorno)"
-        )
     sys.path.insert(0, str(RAIZ))
     from omega import publish as pub
     from omega.cli import _video_id
+
+    if not pub.TOKEN_PATH.exists():  # the channel's token (canales.activar in __main__)
+        return f"omitido: no hay {pub.TOKEN_PATH.relative_to(RAIZ).as_posix()} (youtube-auth --canal)"
 
     if (
         previo := _video_id(ref)
@@ -1743,6 +1742,14 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(
         encoding="utf-8"
     )  # redirected output on Windows is cp1252 (no ✓/✗)
+    sys.path.append(str(RAIZ))
+    from omega import canales
+
+    try:  # --canal <id>: its token here, and CANAL in the env for critico/construir/omega.cli
+        _canal, sys.argv = canales.de_argv(sys.argv)
+        canales.activar(canales.cargar(_canal))
+    except canales.CanalError as e:
+        raise SystemExit(f"✗ {e}") from e
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     t0, fallo = time.time(), None

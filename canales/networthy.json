@@ -1,0 +1,44 @@
+{
+  "id": "networthy",
+  "nombre": "Net Worthy",
+  "nicho": "Historias de dinero con personajes reales: finanzas, inversiones, crypto (faceless)",
+  "idioma": "en",
+  "made_for_kids": false,
+  "aviso_ymyl": true,
+  "voz": { "motor": "kokoro", "nombre": "am_adam" },
+  "paleta": {
+    "evergreen_ink": "#0A1A14",
+    "growth": "#1F9E6E",
+    "brass": "#D8B25A",
+    "warm_paper": "#F4F6F3"
+  },
+  "fuentes_demanda": {
+    "feeds": "feeds.json",
+    "youtube_queries": [
+      "stock market analysis",
+      "best stocks to buy now",
+      "bitcoin price prediction",
+      "warren buffett investing",
+      "federal reserve interest rates",
+      "housing market forecast",
+      "how to build wealth"
+    ],
+    "outlier_queries": [
+      "money advice",
+      "personal finance",
+      "stock market explained",
+      "how rich people think",
+      "millionaire story",
+      "investing mistakes",
+      "warren buffett",
+      "passive income",
+      "crypto explained",
+      "economy explained"
+    ]
+  },
+  "cadencia": { "shorts_por_semana": 7 },
+  "rubrica": "video-v2/motor/rubrica.json",
+  "base": "data/omega.sqlite",
+  "youtube": { "handle": "@networthytv", "token": "data/youtube_token.json" },
+  "meta": { "token": "data/meta_token.json", "pagina_fb": "Net Worthy", "cuenta_ig": "networthytv" }
+}
