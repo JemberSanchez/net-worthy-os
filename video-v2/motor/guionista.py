@@ -45,6 +45,45 @@ LARGO_TU_MAX = int(30 * PALABRAS_POR_S)
 LARGO_CAPITULOS_MIN = 3
 LARGO_SOLO_AVISO = ("G-GIRO", "G-BUCLE", "G-CIERRE")
 CIERRE_VENTANA = 3  # a close type cannot repeat within the last N published videos
+# Script v3 (docs/GUION-V3.md): refs median 4.2 connectors/100 words, first at word 17; ours 1.8 and 41.
+CONECTORES = {
+    "but",
+    "so",
+    "then",
+    "until",
+    "because",
+    "instead",
+    "however",
+    "since",
+    "yet",
+}
+CADENA_MIN = 3.5
+ARRANQUE_MAX = 30
+# Specific teasers point at an event; generic ones ("you won't believe") stay banned in COMODINES.
+ADELANTOS = (
+    "but then",
+    "then came",
+    "what came next",
+    "what he did next",
+    "what she did next",
+    "did something",
+    "one mistake",
+    "one problem",
+    "that's when",
+    "turns out",
+    "somehow",
+    "nothing was the same",
+    "no one saw",
+    "nobody saw",
+)
+COMPARACIONES = (
+    r"\bmore than\b",
+    r"\bless than\b",
+    r"\bas \w+ as\b",
+    r"\btimes (?:bigger|more|larger|faster|richer)\b",
+    r"\bthe price of\b",
+    r"\bworth (?:more|less)\b",
+)
 
 NUMEROS = {
     "zero",
@@ -650,6 +689,47 @@ def puertas(
     return out
 
 
+def patrones_v3(frases: list) -> list[dict]:
+    """Narration patterns of 6 money-story Shorts with >1M views from <1M-sub channels vs our
+    25 scripts (docs/GUION-V3.md). PROVISIONAL (n=6): they rank candidates, they do not block."""
+    fs = [f if isinstance(f, dict) else {"texto": f} for f in frases]
+    texto = _normal(" ".join(f["texto"] for f in fs))
+    toks = _tokens(texto)
+    n = max(len(toks), 1)
+    con = [i for i, t in enumerate(toks) if t in CONECTORES]
+    adelantos = [a for a in ADELANTOS if _contiene(texto, a)]
+    comparas = [c for c in COMPARACIONES if re.search(c, texto)]
+    cierre = tipo_cierre(fs)
+    return [
+        {
+            "id": "P-CADENA",
+            "ok": 100 * len(con) / n >= CADENA_MIN,
+            "detalle": f"{100 * len(con) / n:.1f} conectores/100 palabras (≥{CADENA_MIN}; refs 4,2, nuestros 1,8)",
+        },
+        {
+            "id": "P-ARRANQUE",
+            "ok": bool(con) and con[0] < ARRANQUE_MAX,
+            "detalle": f"1.er but/so/then en la palabra {con[0] + 1 if con else '-'} (≤{ARRANQUE_MAX}; refs 17, nuestros 41)",
+        },
+        {
+            "id": "P-ADELANTO",
+            "ok": bool(adelantos),
+            "detalle": ", ".join(adelantos)
+            or "sin adelanto concreto (refs: 4 de 6; nuestros: 0 de 25)",
+        },
+        {
+            "id": "P-FINAL",
+            "ok": cierre not in ("pregunta", "dicotomia"),
+            "detalle": f"cierre «{cierre}» (refs: 0 de 6 acaban en pregunta)",
+        },
+        {
+            "id": "P-COMPARA",
+            "ok": bool(comparas),
+            "detalle": f"{len(comparas)} comparación(es) con algo cotidiano o conocido",
+        },
+    ]
+
+
 def candidatos_gancho(estructura: dict, ganchos: list[dict]) -> list[dict]:
     """La estructura tal cual + una variante por gancho (sustituye la 1.ª frase). No muta la entrada."""
     out = [{"id": estructura["id"], "frases": [dict(f) for f in estructura["frases"]]}]
@@ -668,11 +748,11 @@ def _nota(j: dict) -> int:
 
 
 def elegir(cands: list[dict], juicio: dict) -> tuple[dict, list[dict]]:
-    """Menos fallos de puerta primero; a igualdad, más juicio. Cada candidato: {id, fallos, ...}."""
+    """Menos fallos de puerta primero; luego más patrones v3 medidos; a igualdad, más juicio."""
     faltan = [c["id"] for c in cands if c["id"] not in juicio]
     if faltan:
         raise FaltaJuicio(faltan)
-    ranking = sorted(cands, key=lambda c: (c["fallos"], -_nota(juicio[c["id"]])))
+    ranking = sorted(cands, key=lambda c: (c["fallos"], -c.get("v3", 0), -_nota(juicio[c["id"]])))
     return ranking[0], ranking
 
 
@@ -680,6 +760,8 @@ def evaluar(cands: list[dict], previos: list[str] | None = None) -> list[dict]:
     for c in cands:
         c["puertas"] = puertas(c["frases"], previos)
         c["fallos"] = sum(not p["ok"] for p in c["puertas"])
+        c["patrones"] = patrones_v3(c["frases"])
+        c["v3"] = sum(p["ok"] for p in c["patrones"])
     return cands
 
 
@@ -713,7 +795,7 @@ def _fila(c: dict, juicio: dict) -> str:
     fallan = ", ".join(p["id"] for p in c["puertas"] if not p["ok"]) or "—"
     nota = _nota(j) if j else "?"
     return (
-        f"| `{c['id']}` | {c['fallos']} ({fallan}) | {nota}/15 | {j.get('nota', '')} |"
+        f"| `{c['id']}` | {c['fallos']} ({fallan}) | {c.get('v3', '?')}/5 | {nota}/15 | {j.get('nota', '')} |"
     )
 
 
@@ -730,8 +812,8 @@ def informe(etapas: list[tuple[str, list[dict]]], juicio: dict, ganador: dict) -
         ls += [
             f"## {titulo}",
             "",
-            "| candidato | fallos de puerta | juicio | por qué |",
-            "|---|---|---|---|",
+            "| candidato | fallos de puerta | patrones v3 | juicio | por qué |",
+            "|---|---|---|---|---|",
             *[_fila(c, juicio) for c in ranking],
             "",
         ]
@@ -740,7 +822,7 @@ def informe(etapas: list[tuple[str, list[dict]]], juicio: dict, ganador: dict) -
         "",
         *[
             f"- {'✓' if p['ok'] else '✗'} {p['id']}: {p['detalle']}"
-            for p in ganador["puertas"]
+            for p in ganador["puertas"] + ganador.get("patrones", [])
         ],
         "",
         "## Descartadas (texto completo)",
@@ -861,6 +943,14 @@ G-RELLENO  prohibido: {", ".join(RELLENO)}.
 MITAD      retención relativa de YouTube al 50 % y la frase que sonaba (PROVISIONAL, n bajo).
            {mitades}
            Aguantan los que a mitad avanzan una historia (pasa algo) o responden la pregunta del gancho; caen los que explican una estadística.
+FORMATO V3 (docs/GUION-V3.md, puntúa y desempata, no bloquea): narrador con personalidad que CUENTA una
+           historia real, nunca aconseja. Cadena causa-efecto: cada frase empuja la siguiente con but/so/then/because
+           (P-CADENA ≥{CADENA_MIN}/100 palabras; P-ARRANQUE el 1.º antes de la palabra {ARRANQUE_MAX}). La 2.ª frase es una ACCIÓN o
+           un conflicto, nunca biografía, contexto o estadística (ahí se fue la gente en ronald-wayne y average-401k).
+           P-ADELANTO: un adelanto concreto ("but then he did something", "one mistake"), no "you won't believe".
+           P-COMPARA: compara la cifra con algo cotidiano o famoso ("less than a used car", "more than Tim Cook").
+           P-FINAL: remate (ironía, dato absurdo, frase del protagonista o vuelta al gancho), no pregunta.
+           Ironía/humor: 1-2 apartes secos del narrador sobre lo absurdo; cada frase con un sustantivo filmable.
 COMPARTIR  (experimento) la última o penúltima frase da algo que mandar a alguien: una cifra difícil de creer, comparación con quien mira, o pregunta que pide opinión. Se mide en shares/alcance de Meta.
 guiones.json: estructuras[2-3]{{id,nombre,frases[{{id,texto,giro?}}]}}, ganchos[3-5]{{id,texto}}, juicio{{<id>: {{una_idea,bucle_abierto,giro: 1-5, nota}}}}.
 Rellena ya el juicio de cada estructura; el de <estructura>+gN solo para la que gane (2 corridas en total)."""

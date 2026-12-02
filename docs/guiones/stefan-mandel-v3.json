@@ -1,0 +1,47 @@
+{
+  "ref": "stefan-mandel",
+  "formato_guion": "v3",
+  "guion": [
+    {
+      "id": "hook",
+      "texto": "Stefan Mandel, an accountant, won the lottery fourteen times, and luck had nothing to do with it."
+    },
+    {
+      "id": "you",
+      "texto": "You pick six numbers and pray."
+    },
+    {
+      "id": "plan",
+      "texto": "So he did the most accountant thing ever: bought every combination."
+    },
+    {
+      "id": "escape",
+      "texto": "His first win paid as much as eighteen years of salary, so he left Romania."
+    },
+    {
+      "id": "law",
+      "texto": "In Australia he kept winning until a law blocked him."
+    },
+    {
+      "id": "virginia",
+      "texto": "But then came Virginia, and a twenty-seven million dollar jackpot."
+    },
+    {
+      "id": "print",
+      "texto": "So he ran printers for a month and handed in millions of tickets."
+    },
+    {
+      "id": "won",
+      "texto": "He won. Obviously."
+    },
+    {
+      "id": "closed",
+      "texto": "Don't try it: lotteries added numbers, and you can't print your tickets.",
+      "giro": true
+    },
+    {
+      "id": "end",
+      "texto": "The lottery's favorite accountant now lives on an island in the South Pacific."
+    }
+  ]
+}

@@ -160,6 +160,65 @@ class TestCombinarYElegir(unittest.TestCase):
             )
 
 
+class TestPatronesV3(unittest.TestCase):
+    """docs/GUION-V3.md: patterns measured on 6 narrated money-story Shorts with >1M views."""
+
+    PLANO = (  # staccato facts, no connector, ends on a question (our median script)
+        "Ronald Wayne owned a tenth of Apple.",
+        "He wrote the contract.",
+        "He drew the logo.",
+        "He sold his share for eight hundred dollars.",
+        "Would you have sold?",
+    )
+    CADENA = (  # cause and effect, a specific teaser, an everyday comparison, ends on a punchline
+        "Ronald Wayne owned a tenth of Apple, so he should be a billionaire.",
+        "But then he did something nobody saw coming.",
+        "Jobs borrowed money, so Wayne got scared, because partners owe it all.",
+        "Instead of waiting, he sold for less than a used car.",
+        "That tenth is now worth more than Disney.",
+    )
+
+    def test_cuenta_cada_patron(self):
+        p = {x["id"]: x for x in G.patrones_v3(self.CADENA)}
+        self.assertTrue(all(x["ok"] for x in p.values()), p)
+        q = {x["id"]: x["ok"] for x in G.patrones_v3(self.PLANO)}
+        self.assertEqual(
+            q,
+            {
+                "P-CADENA": False,
+                "P-ARRANQUE": False,
+                "P-ADELANTO": False,
+                "P-FINAL": False,
+                "P-COMPARA": False,
+            },
+        )
+
+    def test_comodin_generico_no_cuenta_como_adelanto(self):
+        # "you won't believe" stays banned by G-COMODIN; a teaser must point at an event
+        ok = {
+            x["id"]: x["ok"]
+            for x in G.patrones_v3(["You won't believe what he did with it."])
+        }
+        self.assertFalse(ok["P-ADELANTO"])
+
+    def test_v3_desempata_antes_que_el_juicio(self):
+        cands = [
+            {"id": "a", "fallos": 0, "v3": 2},
+            {"id": "b", "fallos": 0, "v3": 4},
+            {"id": "c", "fallos": 1, "v3": 5},
+        ]
+        juicio = {
+            "a": {"una_idea": 5, "bucle_abierto": 5, "giro": 5},
+            "b": {"una_idea": 1, "bucle_abierto": 1, "giro": 1},
+            "c": {"una_idea": 5, "bucle_abierto": 5, "giro": 5},
+        }
+        self.assertEqual([c["id"] for c in G.elegir(cands, juicio)[1]], ["b", "a", "c"])
+
+    def test_evaluar_rellena_v3(self):
+        c = G.evaluar([{"id": "x", "frases": [{"texto": t} for t in self.CADENA]}])[0]
+        self.assertEqual(c["v3"], 5)
+
+
 class TestCiego(unittest.TestCase):
     def test_par_ciego_guarda_la_clave_aparte(self):
         with tempfile.TemporaryDirectory() as tmp:
