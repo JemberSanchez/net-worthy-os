@@ -148,6 +148,22 @@ class AudioContraGuionTest(unittest.TestCase):
         f = self._revisar("you pay on your card today", BIEN, 22.0)
         self.assertEqual([x["severidad"] for x in f], ["media"])
 
+    def test_palabra_de_mas_solo_en_la_mezcla_no_bloquea(self):
+        """grace-groner 3-dic: the mix heard "device" after "advice." at 29.0 s; the clean voice transcribes clean
+        there and the background measures 18-20 dB under the voice. Same as stefan-mandel's "that"."""
+        f = self._revisar(
+            "you pay nineteen point seven percent device on your card today", BIEN, 22.0
+        )
+        self.assertEqual([(x["criterio"], x["severidad"]) for x in f], [("A1", "baja")])
+
+    def test_palabra_de_mas_tambien_en_la_voz_limpia_sigue_a_escuchar(self):
+        """grace-groner first take: Kokoro said "advice... vice", heard in the mix AND in the clean voice."""
+        mal = "you pay nineteen point seven percent vice on your card today"
+        f = self._revisar(mal, mal, 22.0)
+        self.assertEqual(
+            [(x["criterio"], x["severidad"]) for x in f], [("A1", "media")]
+        )
+
     def test_palabra_perdida_con_voz_bajo_el_fondo_bloquea(self):
         """A word gone from the mix only, where the voice measures under the background."""
         f = self._revisar(

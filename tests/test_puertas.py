@@ -341,6 +341,17 @@ class ExigirCriticoTest(unittest.TestCase):
         self._aprobar(False)
         self.assertIn("1 fallos alta", self._exigir())
 
+    def test_carpeta_distinta_del_ref(self):
+        # lote 3-dic: ref grace-groner-secretary-v2-2026-09 in folder video-v2/grace-groner; the verdict
+        # sits next to the file it judged, whatever the folder is called
+        renders = self.raiz / "video-v2" / "carpeta" / "renders"
+        (renders / "critica").mkdir(parents=True)
+        self.mp4 = renders / "r-final.mp4"
+        self.mp4.write_bytes(b"video bueno")
+        self.dir = renders / "critica"
+        self._aprobar()
+        self.assertIsNone(self._exigir())
+
     def test_otro_archivo_aunque_el_critico_aprobara_uno(self):
         self._aprobar()
         self.mp4.write_bytes(b"re-render posterior")
@@ -449,12 +460,22 @@ class PublicarExigeCriticoTest(unittest.TestCase):
 
 class ContadorAnchoTest(unittest.TestCase):
     def test_contador_mas_ancho_que_el_cuadro_falla_antes_del_build(self):
-        sb = {"escenas": [{"tipo": "foto"}, {"tipo": "contador3d", "valor": 70_000_000_000}]}
+        sb = {
+            "escenas": [
+                {"tipo": "foto"},
+                {"tipo": "contador3d", "valor": 70_000_000_000},
+            ]
+        }
         (e,) = puertas.contador_ancho(sb)
         self.assertIn("escena 1", e)
         sb["escenas"][1]["valor"] = 70
         self.assertEqual(puertas.contador_ancho(sb), [])
-        self.assertEqual(puertas.contador_ancho({"escenas": [{"tipo": "contador3d", "valor": 180_000_000}]}), [])
+        self.assertEqual(
+            puertas.contador_ancho(
+                {"escenas": [{"tipo": "contador3d", "valor": 180_000_000}]}
+            ),
+            [],
+        )
 
 
 if __name__ == "__main__":
