@@ -1559,15 +1559,16 @@ def cmd_publish_social() -> None:
         raise SystemExit(
             "Uso: python -m omega.cli publish-social <ref> [--publicar] [--solo carrusel|historia] [--red ig|fb]"
         )
-    proy = _proyecto_de(sys.argv[2])
+    ref = sys.argv[2]  # publish_<ref>.json and the log are keyed by ref; the folder may differ (lote)
+    proy = _proyecto_de(ref)
     plan = pm.plan_social(proy / "social")
     solo = sys.argv[sys.argv.index("--solo") + 1] if "--solo" in sys.argv else None
     red = sys.argv[sys.argv.index("--red") + 1] if "--red" in sys.argv else None
     publicar = "--publicar" in sys.argv
     if publicar:
-        path = config.DATA_DIR / f"publish_{proy.name}.json"
+        path = config.DATA_DIR / f"publish_{ref}.json"
         d = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-        if not _critico_ok(d, proy.name):
+        if not _critico_ok(d, ref):
             raise SystemExit(1)
     if not plan["carrusel"] and not plan["historia"]:
         raise SystemExit(
@@ -1589,7 +1590,7 @@ def cmd_publish_social() -> None:
             if not plan["carrusel"]:
                 continue
             print(f"  carrusel → {destino}: {len(plan['carrusel'])} imágenes")
-            if publicar and not _ya_publicado(proy.name, plataforma):
+            if publicar and not _ya_publicado(ref, plataforma):
                 fn = (
                     pm.upload_instagram_carousel
                     if r == "ig"
@@ -1601,18 +1602,18 @@ def cmd_publish_social() -> None:
                     publish=True,
                 )
                 print("    ✓", res)
-                _registrar_publicacion(proy.name, plataforma, res)
+                _registrar_publicacion(ref, plataforma, res)
         else:
             if not plan["historia"]:
                 continue
             print(f"  historia → {destino}: {plan['historia'].name}")
-            if publicar and not _ya_publicado(proy.name, plataforma):
+            if publicar and not _ya_publicado(ref, plataforma):
                 fn = (
                     pm.upload_instagram_story if r == "ig" else pm.upload_facebook_story
                 )
                 res = fn(plan["historia"], publish=True)
                 print("    ✓", res)
-                _registrar_publicacion(proy.name, plataforma, res)
+                _registrar_publicacion(ref, plataforma, res)
 
 
 def cmd_vincular() -> None:

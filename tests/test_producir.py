@@ -426,3 +426,32 @@ class TestBoceto(unittest.TestCase):
 
         for fps in (2, 1, medir_cuadros.FPS, medir_ritmo.FPS_MUESTREO):
             self.assertEqual(producir.FPS_BOCETO % fps, 0, fps)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg no instalado")
+class ComprimirVideoTest(unittest.TestCase):
+    """grace-groner 3-dic: a 15 Mbps final (63 MB) took ~8 min to YouTube and stalled Instagram twice; capped at
+    8 Mbps it is 17 MB with SSIM 0.993 against the original, in 7.8 s."""
+
+    def test_tope_de_bitrate_sin_tocar_cuadro_ni_audio(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        f = tmp / "final.mp4"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+             "testsrc2=s=1080x1920:r=30,noise=alls=60:allf=t", "-f", "lavfi", "-i",
+             "sine=f=440", "-t", "2", "-c:v", "libx264", "-b:v", "40M", "-c:a", "aac", str(f)],
+            check=True,
+        )
+        antes = f.stat().st_size
+        self.assertTrue(producir.comprimir_video(f)[0])
+        sonda = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate",
+             "-of", "csv=p=0", str(f)],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        self.assertIn("video,1080,1920,30/1", sonda)
+        self.assertIn("audio", sonda)
+        # what VBV guarantees: maxrate x duration + bufsize (a 2 s noise clip spends the whole buffer)
+        self.assertLessEqual(f.stat().st_size * 8, 8e6 * 2 + 16e6)
+        self.assertLess(f.stat().st_size, antes)

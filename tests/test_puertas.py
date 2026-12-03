@@ -443,6 +443,32 @@ class PublicarExigeCriticoTest(unittest.TestCase):
         ):
             cli.cmd_publish_social()
 
+    def test_carrusel_con_carpeta_distinta_del_ref_lee_la_ficha_del_ref(self):
+        # grace-groner 3-dic: folder video-v2/grace-groner, ref grace-groner-secretary-v2-2026-09; the
+        # publish file and the log are keyed by ref, so reading publish_<folder>.json found nothing
+        plan = {
+            "carrusel": ["a.png"],
+            "historia": None,
+            "caption_ig": "c",
+            "caption_fb": "c",
+        }
+        ok = {"id": "1", "url": "u"}
+        with (
+            mock.patch.object(
+                cli, "_proyecto_de", return_value=self.tmp / "video-v2" / "carpeta"
+            ),
+            mock.patch.object(publish_meta, "plan_social", return_value=plan),
+            mock.patch.object(publish, "exigir_critico", return_value=None),
+            mock.patch.object(
+                publish_meta, "upload_instagram_carousel", return_value=ok
+            ) as ig,
+            mock.patch.object(
+                publish_meta, "upload_facebook_carousel", return_value=ok
+            ),
+        ):
+            self._cli(cli.cmd_publish_social, "publish-social", "r", "--publicar")
+        ig.assert_called_once()
+
     def test_borradores_privados_no_piden_critico(self):
         d = config.DATA_DIR / "publish_r.json"
         j = json.loads(d.read_text(encoding="utf-8"))
