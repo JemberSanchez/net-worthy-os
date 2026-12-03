@@ -63,8 +63,14 @@ def revisar_audio(
         else:
             out.append(_a_escuchar(d, vs, fallo, escena_en))
     claros = {d["guion"] for d in limpia["leve"]}
+    en_limpia = [x["t"] for x in limpia["leve"] + limpia["grave"]]
     for d in res["leve"]:
         db = db_en(d["t"])
+        if not d["guion"] and not any(abs(t - d["t"]) <= 0.5 for t in en_limpia):
+            # an extra word only the mix hears is Whisper, not the take: 2 of 2 verified false
+            # (stefan-mandel "that", grace-groner "device"); with the clean voice agreeing it stays `media`
+            out.append(_a_escuchar(d, vs, fallo, escena_en, "baja"))
+            continue
         if not d["oido"] and d["guion"] not in claros and db is not None and db < lim:
             out.append(
                 fallo(
@@ -81,10 +87,10 @@ def revisar_audio(
     return out
 
 
-def _a_escuchar(d: dict, vs, fallo, escena_en) -> dict:
+def _a_escuchar(d: dict, vs, fallo, escena_en, severidad: str = "media") -> dict:
     return fallo(
         "A1",
-        "media",
+        severidad,
         f'escuchar: guion "{d["guion"]}", transcrito "{d["oido"]}" (una sola medida, puede ser error del reconocedor)',
         t=d["t"],
         escena=escena_en(d["t"], vs),
@@ -92,9 +98,7 @@ def _a_escuchar(d: dict, vs, fallo, escena_en) -> dict:
     )
 
 
-def pausas_sin_puntuacion(
-    rv: dict, vs, u: dict, fallo, escena_en
-) -> list[dict]:
+def pausas_sin_puntuacion(rv: dict, vs, u: dict, fallo, escena_en) -> list[dict]:
     """A pause after a comma is how Kokoro reads a comma (p90 0.48 s in 11 videos); with no punctuation the p99 is
     0.15 s, so a gap there is a broken take. Same limit as V1: the comma case stays `media` and does not block."""
     out = []
@@ -159,7 +163,12 @@ def revisar_cuadros(
     b = mc.banda_vacia(fr, u)
     if b:
         out.append(
-            fallo("C1", "alta", f"franja vacía {b['lado']} en el {b['pct']} % del vídeo: la maqueta se ha descolocado", t=0)
+            fallo(
+                "C1",
+                "alta",
+                f"franja vacía {b['lado']} en el {b['pct']} % del vídeo: la maqueta se ha descolocado",
+                t=0,
+            )
         )
     for x in mc.planos(fr, u):
         if all(mc.sin_texto(f, u) for f in frames if x["t"] <= f["t"] <= x["t_fin"]):
