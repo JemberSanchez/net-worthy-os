@@ -55,6 +55,12 @@ Objetivo A: corridas fallidas de **28 % a < 10 %**; Short de ~10 corridas a **�
   publico. **Objetivo: < 15 min.**
 - El vídeo largo entra en la tanda según la cadencia que elijas (por ejemplo, 1 por semana).
 
+**IMPLEMENTADO (25-nov, `video-v2/motor/lote.py`, SIN PROBAR con render):** decisiones del usuario: paquete
+diario = 1 largo + 1 Short del MISMO tema (el Short trae carrusel e historia); tema = ganador de `decide` no
+hecho; `--dias N` (default 1); guion y storyboard los escribe `claude -p --permission-mode auto` (suscripción);
+"haz lo de hoy" = `/hoy` enseña `video-v2/lote/<nombre>.md` (1 página: tema, finales, crítico, pendientes).
+Cada fallo va a `pendientes` del paquete y no para el siguiente proyecto ni día. Tests: `tests/test_lote.py`.
+
 ## Orden y criterio de "hecho"
 
 1. **A1 → A2 → A3** (barato, es lo que más ahorra). Hecho = re-medir los 13 vídeos: % de corridas

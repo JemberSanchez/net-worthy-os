@@ -1366,6 +1366,9 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
         )
     if malas := [p["puerta"] for p in qa["puertas"] if not p["ok"]]:
         raise SystemExit(f"✗ puertas fallidas: {', '.join(malas)}")
+    if "--puertas" in sys.argv:  # A4: Claude checks the storyboard while writing, no voice or render
+        print("✓ puertas estáticas en verde")
+        return qa
     if not (proy / "assets" / "voice.mp3").exists():
         r = _run([PY, str(MOTOR / "voz.py"), str(proy)])
         puerta("voz", r.returncode == 0, r.stdout + r.stderr)
@@ -1738,7 +1741,7 @@ def producir_auto(proy: Path, critico_: bool = True) -> dict:
     """--auto: mechanical fixes BEFORE the same gates, never instead of them. With the critic on, the
     rounds measure a 10 fps boceto and the full render runs ONCE at the end (each full round cost ~16 min
     on huang-exit-largo); its own critic then measures the file that ships, with no further round."""
-    boceto = critico_ and not {"--rapido", "--boceto"} & set(sys.argv)
+    boceto = critico_ and not {"--rapido", "--boceto", "--puertas"} & set(sys.argv)
     if not boceto:
         return _rondas_auto(proy, critico_, False)
     pendiente = None
@@ -1838,7 +1841,8 @@ if __name__ == "__main__":
         raise
     finally:  # failed runs and minutes per video: the numbers docs/POLITICA.md asks to compare
         reg = Path(sys.argv[1]) / "renders" / "corridas.jsonl"
-        if reg.parent.exists():
+        # --puertas is a draft check while writing: not a run, not a ratchet entry
+        if reg.parent.exists() and "--puertas" not in sys.argv:
             registrar_corrida(reg, t0, fallo, sys.argv, DETALLES, PENDIENTES, RONDAS)
             if (
                 fallo
