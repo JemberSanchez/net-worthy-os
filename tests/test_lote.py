@@ -84,7 +84,9 @@ class TestLote(unittest.TestCase):
     def test_a_listed_project_without_storyboard_is_pending_not_a_crash(self):
         self.plan["proyectos"].append("video-v2/nunca-escrito")
         r = self.lote.dia("d1", Falso(self.tmp, self.plan, rotos={"nunca-escrito"}))
-        self.assertTrue(any(x.startswith("video-v2/nunca-escrito") for x in r["pendientes"]))
+        self.assertTrue(
+            any(x.startswith("video-v2/nunca-escrito") for x in r["pendientes"])
+        )
 
     def test_no_plan_from_claude_is_pending_and_renders_nothing(self):
         run = Falso(self.tmp, None)
@@ -107,6 +109,48 @@ class TestLote(unittest.TestCase):
                 json.dumps({"revisado": aprobado}), encoding="utf-8"
             )
         self.assertEqual(self.lote.siguiente().stem, "2026-11-25-1")
+
+    def test_the_turn_goes_into_the_prompt_and_the_package(self):
+        run = Falso(self.tmp, self.plan)
+        t = {
+            "tipo": "personaje",
+            "personaje": {"ref": "grace-groner", "nombre": "Grace Groner"},
+        }
+        r = self.lote.dia("d1", run, turno=t)
+        self.assertIn("TURNO: PERSONAJE → grace-groner", run.llamadas[0][2])
+        self.assertEqual(r["turno"], t)
+
+    def test_short_only_unless_largo(self):
+        run = Falso(self.tmp, self.plan)
+        self.lote.dia("d1", run)
+        self.assertNotIn("long-form", run.llamadas[0][2])
+        run = Falso(self.tmp, self.plan)
+        self.lote.dia("d2", run, largo=True)
+        self.assertIn("long-form", run.llamadas[0][2])
+
+    def test_unreviewed_packages_count_as_made_oldest_first(self):
+        self.lote.LOTES.mkdir(parents=True)
+        paquetes = {
+            "2026-12-01-1": {
+                "revisado": True,
+                "turno": {"tipo": "personaje", "personaje": {"ref": "viejo"}},
+            },
+            "2026-12-02-1": {
+                "revisado": False,
+                "turno": {"tipo": "personaje", "personaje": {"ref": "grace-groner"}},
+            },
+            "2026-12-02-2": {
+                "revisado": False,
+                "turno": {"tipo": "noticia", "personaje": None},
+                "proyectos": {"video-v2/gold-rally": None},
+            },
+            "2026-12-02-3": {"revisado": False},  # written before turns existed
+        }
+        for n, d in paquetes.items():
+            (self.lote.LOTES / f"{n}.json").write_text(json.dumps(d), encoding="utf-8")
+        self.assertEqual(
+            self.lote.pendientes(), [("grace-groner", True), ("gold-rally", False)]
+        )
 
 
 if __name__ == "__main__":

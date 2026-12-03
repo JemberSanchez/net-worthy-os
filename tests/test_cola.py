@@ -184,6 +184,20 @@ class TurnoTest(unittest.TestCase):
             cola.turno(con, self.BANCO), {"tipo": "personaje", "personaje": None}
         )
 
+    def test_paquetes_sin_publicar_cuentan_como_lo_mas_reciente(self):
+        con = self._con([("n1", "news_explainer"), ("a", "character")])
+        pend = [
+            ("wayne", True),
+            ("b", True),
+        ]  # a batch made wayne and b, not yet published
+        self.assertEqual(
+            cola.turno(con, self.BANCO, pend), {"tipo": "noticia", "personaje": None}
+        )
+        self.assertEqual(
+            cola.turno(con, self.BANCO, [("wayne", True)]),
+            {"tipo": "personaje", "personaje": self.BANCO[1]},
+        )
+
     def test_mostrar_pone_el_turno_arriba(self):
         c = {"preparada": "t", "segundos": 1, "pasos": [], "temas": []}
         s = cola.mostrar(

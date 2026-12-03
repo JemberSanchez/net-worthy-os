@@ -1,5 +1,5 @@
 ---
-description: "Haz lo de hoy": enseña el paquete ya producido por el lote (largo + Short + carrusel + historia) para aprobar. NO publica sin aprobación.
+description: "Haz lo de hoy": enseña el paquete ya producido por el lote (Short + carrusel + historia; con --largo también el largo) para aprobar. NO publica sin aprobación.
 ---
 
 Objetivo: < 15 min del usuario. Nada se produce aquí: lo hizo `python video-v2/motor/lote.py [--dias N]`.

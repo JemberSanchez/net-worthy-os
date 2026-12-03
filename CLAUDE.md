@@ -20,7 +20,7 @@ este archivo (motor v1, base v1, confounder del S3, carrera del Lote): `docs/arc
 
 ## Comandos (python -m omega.cli <cmd>)
 
-Lote (lo lanzas tú): `python video-v2/motor/lote.py [--dias N]` → largo + Short + carrusel + historia por día; revisar con **/hoy**.
+Lote (lo lanzas tú): `python video-v2/motor/lote.py [--dias N] [--largo]` → Short + carrusel + historia por día (tema según `TURNO`; `--largo` suma el vídeo largo); revisar con **/hoy**.
 Diario: `ingest` (RSS) · `youtube-scan` (demanda YouTube) · `signals` · `decide` (tema por $). Atajo: **/daily**.
 Idea: `think "<tema>"` → pegar pack en Claude → rellenar data/think_result.json → `record-think`
 Explorar: `trends` · `youtube <q>` · `related <tema>` · `patterns` · `combine <s>`

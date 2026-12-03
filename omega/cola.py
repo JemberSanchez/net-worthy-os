@@ -246,28 +246,31 @@ def preparar() -> str:
     return f"{r} · cola con {len(temas)} tema(s) en {cola['segundos']} s"
 
 
-def turno(con: sqlite3.Connection, banco) -> dict:
+def turno(con: sqlite3.Connection, banco, pendientes=()) -> dict:
     """News only after 3 character stories in a row (user decision 11-nov, docs/VIRALIDAD.md §7).
 
     The scanner only sees news, so characters come from `video-v2/personajes.json`, in order.
+    `pendientes`: [(ref, is_character)] made but not yet published (lote.py), oldest first.
     """
-    ultimos = [
+    publicados = [
         (st or "").startswith("character")
         for (st,) in con.execute(
             "SELECT d.story_type FROM production_video v LEFT JOIN production_dna d USING(production_ref)"
             " WHERE v.platform='youtube' GROUP BY v.production_ref ORDER BY MIN(v.publish_at) DESC LIMIT 3"
         )
     ]
+    ultimos = ([p for _, p in reversed(pendientes)] + publicados)[:3]
     if len(ultimos) == 3 and all(ultimos):
         return {"tipo": "noticia", "personaje": None}
     hechos = {r for (r,) in con.execute("SELECT production_ref FROM production_video")}
+    hechos |= {r for r, _ in pendientes}
     return {
         "tipo": "personaje",
         "personaje": next((p for p in banco if p["ref"] not in hechos), None),
     }
 
 
-def _linea_turno(t: dict) -> str:
+def linea_turno(t: dict) -> str:
     if t["tipo"] == "noticia":
         return "TURNO: NOTICIA → tema 1 de la cola"
     p = t["personaje"]
@@ -278,7 +281,7 @@ def _linea_turno(t: dict) -> str:
 
 def mostrar(cola: dict, raiz: Path, turno_: dict | None = None) -> str:
     """The queue as /producir reads it: one block per topic, failures only for the pipeline."""
-    lineas = [_linea_turno(turno_)] if turno_ else []
+    lineas = [linea_turno(turno_)] if turno_ else []
     lineas.append(
         f"Cola preparada {cola['preparada']} UTC ({cola['segundos']} s en la nube)"
     )
