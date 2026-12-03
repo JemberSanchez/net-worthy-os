@@ -68,6 +68,8 @@ _B = "blur(12px)"
 _BW = "blur(16px)"
 # A hard cut ("corte") is the default and is not listed. Push/whip hide the empty frame with
 # -webkit-box-reflect (mirror tile, the classic whip technique): `reflejo` = side for [out, in].
+# Wipes/dips stop short of empty: the stage behind #trans is black, so a clip to 0 % or
+# brightness ~0 at the cut showed pure black frames (stefan-mandel, 2-dic; tests/test_edicion.py).
 TRANSICIONES = {
     "zoom": _tr(
         {"scale": 1.14, "filter": _B}, {"scale": 1.14, "filter": _B}, 0.12, 0.24
@@ -117,8 +119,8 @@ TRANSICIONES = {
         reflejo=["above", "below"],
     ),
     "iris": _tr(
-        {"clipPath": "circle(0% at 50% 45%)"},
-        {"clipPath": "circle(0% at 50% 45%)"},
+        {"clipPath": "circle(36% at 50% 45%)"},
+        {"clipPath": "circle(36% at 50% 45%)"},
         0.16,
         0.24,
         ee="power2.out",
@@ -126,16 +128,16 @@ TRANSICIONES = {
         reposo={"clipPath": "circle(80% at 50% 45%)"},
     ),
     "cortina": _tr(
-        {"clipPath": "inset(0% 0% 0% 100%)"},
-        {"clipPath": "inset(0% 100% 0% 0%)"},
+        {"clipPath": "inset(0% 0% 0% 60%)"},
+        {"clipPath": "inset(0% 60% 0% 0%)"},
         0.14,
         0.26,
         sobria=True,
         reposo={"clipPath": "inset(0% 0% 0% 0%)"},
     ),
     "diagonal": _tr(
-        {"clipPath": "polygon(130% 0%, 130% 0%, 130% 100%, 100% 100%)"},
-        {"clipPath": "polygon(-30% 0%, 0% 0%, -30% 100%, -60% 100%)"},
+        {"clipPath": "polygon(70% 0%, 130% 0%, 130% 100%, 40% 100%)"},
+        {"clipPath": "polygon(-30% 0%, 60% 0%, 30% 100%, -60% 100%)"},
         0.15,
         0.28,
         sobria=True,
@@ -149,8 +151,8 @@ TRANSICIONES = {
         ee="power2.out",
     ),
     "luma_baja": _tr(
-        {"filter": "brightness(0.04)"},
-        {"filter": "brightness(0.04)"},
+        {"filter": "brightness(0.4)"},
+        {"filter": "brightness(0.4)"},
         0.12,
         0.26,
         ee="power2.out",

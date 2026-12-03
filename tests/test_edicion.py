@@ -411,6 +411,46 @@ class TransicionesTest(unittest.TestCase):
                 self.assertEqual(len(patron.findall(v["sale"]["clipPath"])), n, k)
                 self.assertEqual(len(patron.findall(v["entra"]["clipPath"])), n, k)
 
+    def test_ningun_corte_pasa_por_negro(self):
+        """stefan-mandel 2-dic: luma_baja (brightness 0.04) and iris (circle 0%) left luma 0 at
+        the cut, the bare stage. At the cut each side must keep >= 30 % of the light on screen."""
+        num = lambda s: [float(x) for x in re.findall(r"-?[\d.]+", s)]
+
+        def dentro(clip, x, y):  # x, y in 0..100 (% of the 1080x1920 frame)
+            if not clip:
+                return True
+            n = num(clip)
+            if clip.startswith(
+                "circle"
+            ):  # radius % of sqrt(w2+h2)/sqrt2 (CSS reference box)
+                ref = ((1080**2 + 1920**2) / 2) ** 0.5
+                dx, dy = (x - n[1]) * 10.8, (y - n[2]) * 19.2
+                return (dx * dx + dy * dy) ** 0.5 <= n[0] / 100 * ref
+            if clip.startswith("inset"):
+                return n[0] <= y <= 100 - n[2] and n[3] <= x <= 100 - n[1]
+            pts = list(zip(n[0::2], n[1::2]))  # polygon: even-odd ray cast
+            c = False
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+                if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                    c = not c
+            return c
+
+        for k, v in ed.TRANSICIONES.items():
+            for lado in ("sale", "entra"):
+                st = v[lado]
+                b = re.search(r"brightness\(([\d.]+)\)", st.get("filter", ""))
+                rejilla = [
+                    (i + 0.5, j + 0.5)
+                    for i in range(0, 100, 4)
+                    for j in range(0, 100, 4)
+                ]
+                area = sum(dentro(st.get("clipPath"), x, y) for x, y in rejilla) / len(
+                    rejilla
+                )
+                luz = area * min(1.0, float(b.group(1)) if b else 1.0)
+                with self.subTest(k=k, lado=lado):
+                    self.assertGreaterEqual(luz, 0.3, f"{k}.{lado}: {luz:.2f}")
+
 
 if __name__ == "__main__":
     unittest.main()
