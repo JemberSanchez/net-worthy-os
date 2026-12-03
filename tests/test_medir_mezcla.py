@@ -1,4 +1,5 @@
 """Tests de tools/medir_mezcla.py: relación voz/fondo recuperada en mezclas con la respuesta conocida."""
+
 from __future__ import annotations
 
 import os
@@ -7,9 +8,12 @@ import unittest
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+sys.path.insert(
+    0,
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"),
+)
 
-import medir_mezcla as M  # noqa: E402
+import medir_mezcla as M
 
 SR = M.SR
 
@@ -51,7 +55,11 @@ class MedirMezclaTest(unittest.TestCase):
     def test_relacion_conocida_dentro_de_1_db(self):
         for db in (20, 10, 0):
             r = M.medir(mezclar(self.v, self.m, db), self.v)
-            self.assertLess(abs(r["mediana_db"] - db), 2.0, f"objetivo {db}: medido {r['mediana_db']}")
+            self.assertLess(
+                abs(r["mediana_db"] - db),
+                2.0,
+                f"objetivo {db}: medido {r['mediana_db']}",
+            )
 
     def test_mezcla_limpia_no_tiene_tramos_tapados(self):
         r = M.medir(mezclar(self.v, self.m, 25), self.v)
@@ -66,9 +74,26 @@ class MedirMezclaTest(unittest.TestCase):
         r = M.medir(mezclar(self.v, self.m, 0), self.v, tramos_voz=[(2.0, 3.0)])
         self.assertTrue(all(2.0 - M.VENTANA_S <= x["t"] < 3.0 for x in r["tapada"]))
 
+    def test_margenes_solapados_no_cuentan_dos_veces(self):
+        # grace-groner 24.5 s: "And" 24.79-25.05 + "most" 24.95-25.17 summed 0.26 s in the window,
+        # the union is 0.21 s (< half): a pause filled by a whoosh is not masked speech
+        r = M.medir(
+            mezclar(self.v, self.m, 0), self.v, tramos_voz=[(2.29, 2.55), (2.45, 2.67)]
+        )
+        self.assertEqual(r["n_ventanas"], 0)
+
+    def test_palabra_estirada_sobre_silencio_no_cuenta(self):
+        # grace-groner 7.0 s: the aligner stretched "Because" over a 0.5 s pause (voice -27..-53 dB)
+        v = self.v.copy()
+        v[int(2.0 * SR) : int(2.5 * SR)] = 0
+        r = M.medir(mezclar(v, self.m, 0), v, tramos_voz=[(1.9, 2.6)])
+        self.assertNotIn(2.0, [x["t"] for x in r["ventanas"]])
+
     def test_tramos_de_words_ignora_palabras_degeneradas(self):
-        self.assertEqual(M.tramos_de_words([{"start": 1.0, "end": 1.0}, {"start": 1.0, "end": 1.5}]),
-                         [(0.95, 1.55)])
+        self.assertEqual(
+            M.tramos_de_words([{"start": 1.0, "end": 1.0}, {"start": 1.0, "end": 1.5}]),
+            [(0.95, 1.55)],
+        )
 
 
 if __name__ == "__main__":
