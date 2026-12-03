@@ -32,6 +32,16 @@ class Layout169(unittest.TestCase):
         self.assertIn("#root.ancho .scene", h)
         self.assertRegex(h, r'id="root" class="[^"]*\bancho\b')
 
+    def test_largo_backgrounds_behind_text_are_always_blurred(self):
+        # L1 on huang-exit-largo (25-nov): 4 of 5 blocking texts sat on a sharp background
+        def fondos(p):
+            return [f for f in p["fotos"] if f.get("capa") == "fondo"]
+
+        largo = fondos(c.plan(*_sb_words(tipo_video="largo")))
+        self.assertTrue(largo)
+        nitidos = [f["id"] for f in largo if not (f.get("fondo_vid") == "fuerte" or f.get("archivo", "").endswith("-desenfoque"))]
+        self.assertEqual(nitidos, [])
+
     def test_short_plan_has_no_largo_keys(self):
         p = c.plan(*_sb_words())
         self.assertNotIn("tipo_video", p)

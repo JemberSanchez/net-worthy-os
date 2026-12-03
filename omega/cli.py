@@ -1936,10 +1936,19 @@ def cmd_cola() -> None:
         raise SystemExit(
             "sin cola: corre `estado-bajar` (o la nube aún no la preparó: nube/cola.yml)"
         )
+    import sqlite3
+
+    banco = config.ROOT / "video-v2" / "personajes.json"
+    con = sqlite3.connect(config.DB_PATH)
+    try:
+        t = cola.turno(con, json.loads(banco.read_text(encoding="utf-8")))
+    finally:
+        con.close()
     print(
         cola.mostrar(
             json.loads((raiz / "actual.json").read_text(encoding="utf-8")),
             raiz / "medios",
+            t,
         )
     )
 

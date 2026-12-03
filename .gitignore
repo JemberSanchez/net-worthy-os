@@ -31,3 +31,5 @@ docs/mejora/
 
 # voz.py ✗ marker (video-v2/motor/voz.py FALLO): local state, producir reads it
 voz.fallo
+# lote (video-v2/motor/lote.py): estado por paquete, con rutas locales
+video-v2/lote/

@@ -18,7 +18,10 @@ qué falla: corrige la causa, nunca un umbral. Si algo se resiste dos rondas, pa
 
 ## 1. Tema
 
-3. Tema = el 1 de la cola (el ganador de `decide`), convertido en explainer (el término crudo es un QUÉ). Descarta si ya existe
+3. Manda la línea `TURNO:` de `cola` (3 personajes por noticia, `cola.turno`). PERSONAJE → ese del banco
+   `video-v2/personajes.json` (si su ref ya tiene carpeta, se reescribe el guion que falle `--reglas`; cifras contra la fuente
+   primaria). Banco vacío → dilo y propone 3 personajes con fuente para añadir. NOTICIA → lo que sigue.
+   Tema = el 1 de la cola (el ganador de `decide`), convertido en explainer (el término crudo es un QUÉ). Descarta si ya existe
    (`ls video-v2/`) o no hay datos verificables, pasa al siguiente de la cola, y dilo. Las cifras de la cola salen de
    titulares: son pistas con su URL, no datos; en `cifras` va la fuente real. Una búsqueda real de `analytics-sync` que encaje gana el empate.
 
@@ -64,6 +67,10 @@ qué falla: corrige la causa, nunca un umbral. Si algo se resiste dos rondas, pa
    - `social` (formato en `motor/social.py`): 5-7 diapositivas con fondo real, portada con el gancho, última con la pregunta.
 
 ## 4. Comprobar y producir
+
+**Antes** de lanzar nada: `python video-v2/motor/producir.py video-v2/<ref> --puertas` (~10 s: storyboard, repetición,
+guion, fuentes, con `--auto`; sin voz ni render) hasta que salga `✓ puertas estáticas en verde`. Cada corrida que moría
+en esas puertas costaba un turno entero.
 
 **Siempre en segundo plano** (`run_in_background`): el aviso llega solo. Nada de `tail`, `sleep` ni `Monitor`.
 
