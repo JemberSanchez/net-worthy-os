@@ -570,14 +570,15 @@ class BucleProducirTest(unittest.TestCase):
         )
         self.assertEqual(len(voces), 1)  # voice is re-synthesized at most once per run
 
-    def test_pendiente_renderiza_el_final_y_sigue_avisando(self):
+    def test_pendiente_no_lanza_el_render_completo(self):
+        """15 of 35 full renders failed on what the boceto had already found (3-dic): no full render."""
         llamadas = self.critico_falla(99)
         A.arreglar = lambda *a, **k: ([], ["M1 sin arreglo"], False)
-        with redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit):
             producir.producir_auto(self.tmp)
-        self.assertEqual(
-            llamadas, [True, False]
-        )  # one boceto, then the video to review
+        self.assertEqual(llamadas, [True])  # the boceto is the video to review
+        self.assertIn("-boceto.mp4", out.getvalue())
 
     def critico_siempre(self, fallos):
         """The critic reports the same `fallos` every round (a fix that does not hold)."""
@@ -612,7 +613,7 @@ class BucleProducirTest(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out), self.assertRaises(SystemExit):
             producir.producir_auto(self.tmp)
-        self.assertEqual(llamadas, [True, True, False])  # 2 bocetos, then the video
+        self.assertEqual(llamadas, [True, True])  # 2 bocetos, no full render
         self.assertTrue(
             any("C1" in p and "escena 12" in p for p in producir.PENDIENTES)
         )
@@ -633,7 +634,7 @@ class BucleProducirTest(unittest.TestCase):
         )
         with redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
             producir.producir_auto(self.tmp)
-        self.assertEqual(llamadas, [True, False])
+        self.assertEqual(llamadas, [True])
 
     def test_voz_rehecha_que_sigue_con_v1_no_re_renderiza(self):
         """voz.py already says when the silence stays ('⚠ V1 queda'): no render to find that out."""
@@ -662,7 +663,7 @@ class BucleProducirTest(unittest.TestCase):
                 producir.producir_auto(self.tmp)
         finally:
             producir._run = orig_run
-        self.assertEqual(llamadas, [True, False])
+        self.assertEqual(llamadas, [True])
         self.assertTrue(any("V1 queda" in p for p in producir.PENDIENTES))
 
     def test_informe_viejo_del_critico_no_cuenta(self):

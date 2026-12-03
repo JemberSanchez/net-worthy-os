@@ -220,14 +220,21 @@ def revisar_reganchos(plan: dict, words: list[dict], u: dict) -> list[dict]:
 def fundido_linea1(motor_js: str | None = None) -> dict[str, float] | None:
     """The opacity motor.js fades a revelacion's linea1 to at its golpe, per aspect ({"cine": .., "": ..}), read from
     the motor itself so the exemption follows any change there. None when the line is not found: no exemption."""
-    js = motor_js if motor_js is not None else (Path(__file__).with_name("motor.js")).read_text(encoding="utf-8")
+    js = (
+        motor_js
+        if motor_js is not None
+        else (Path(__file__).with_name("motor.js")).read_text(encoding="utf-8")
+    )
     m = re.search(
-        r"tl\.to\(\s*`#\$\{id\}-l1`,\s*\{\s*opacity:\s*P\.aspecto === \"cine\" \? ([\d.]+) : ([\d.]+)", js
+        r"tl\.to\(\s*`#\$\{id\}-l1`,\s*\{\s*opacity:\s*P\.aspecto === \"cine\" \? ([\d.]+) : ([\d.]+)",
+        js,
     )
     return {"cine": float(m.group(1)), "": float(m.group(2))} if m else None
 
 
-def atenuados(plan: dict, motor_js: str | None = None) -> list[tuple[str, float, float]]:
+def atenuados(
+    plan: dict, motor_js: str | None = None
+) -> list[tuple[str, float, float]]:
     """(linea1, golpe, scene end) of each revelacion whose linea1 motor.js fades below full opacity at the golpe (0.35,
     0.55 cine): the payoff is linea2. 12 of 13 past L1 contrast failures on a revelacion were that faded line
     (huang-exit-largo x11, 21-nov): fondo_suave cannot fix it and walked the background down to OPACIDAD_MIN.
@@ -250,7 +257,9 @@ def _atenuado(x: dict, rt: dict) -> bool:
     import medir_texto as T
 
     return any(
-        g <= x["t"] and x.get("t_fin", x["t"]) <= fin + 0.3 and T.parecido(x["texto"], l1) >= 0.8
+        g <= x["t"]
+        and x.get("t_fin", x["t"]) <= fin + 0.3
+        and T.parecido(x["texto"], l1) >= 0.8
         for l1, g, fin in rt.get("atenuados") or []
     )
 
@@ -337,7 +346,6 @@ def textos_previstos(
     """L1: texts of each scene, the disclaimer lines in their windows and each document's highlighted phrase, with
     the captions added as design. A document's phrase is printed on the document (`doc`), not put by the video."""
     import anclas
-
     import medir_texto
 
     vs = ventanas(plan)
@@ -400,9 +408,8 @@ def muestreo_previo(
     judged by scene window 4 of 24 texts in jesse-livermore read as unread (they entered after the scene's frame).
     So each text gets its own window, and a frame inside it where it is on screen and past its entrance. Documents
     get frames every 0.5 s (the rate of the MP4), the overlap measure needs consecutive ones."""
-    import puertas
-
     import medir_texto
+    import puertas
 
     tapas = [(p["t0"], p["t1"]) for p in plan.get("pruebas") or []]
     ocr: list[float] = []
@@ -462,7 +469,8 @@ def revisar_previo(
         frames, textos, {k: u[k] for k in medir_texto.UMBRALES if k in u}, diseno=diseno
     )
     rt.update(lineas_aviso(plan.get("aviso") or {}), atenuados=atenuados(plan))
-    return revisar_texto(rt, vs, u) + pf.sobre_documento(
+    # C2 (text on text, on a document, at the edge) on the same frames: found before any render
+    return revisar_texto(rt, vs, u) + pf.revisar_cajas(
         frames, diseno, plan, vs, u, fallo, escena_en
     )
 
@@ -705,10 +713,9 @@ def eventos_sonido(plan: dict, proy: Path, sb: dict, words: list[dict]) -> list[
 def energia_evento(e: dict, t: float, w: float = 0.5) -> float:
     """Energía en la banda de voz que mete el efecto `e` (su WAV a su volumen) en [t, t+w].
     Sirve para repartir la culpa cuando suenan varios a la vez. Sin archivo legible: 0."""
+    import medir_mezcla as M
     import numpy as np
     import soundfile as sf
-
-    import medir_mezcla as M
 
     try:
         x, sr = sf.read(e["archivo"], always_2d=True)
@@ -1206,9 +1213,8 @@ def revisar(
         sb,
     )
 
-    import puertas_final as pf
-
     import medir_cuadros
+    import puertas_final as pf
 
     voz = voz_de_la_mezcla(proy, sb)
     fallos += pf.revisar_audio(sb, mp4, voz, rm, vs, u, fallo, escena_en)
@@ -1567,7 +1573,9 @@ def bucle(
     final = None
     if final_unico and mejor is not None:
         t = time.monotonic()
-        final, _, log = render(proy, "--sin-contraste")  # contrast was measured on the boceto
+        final, _, log = render(
+            proy, "--sin-contraste"
+        )  # contrast was measured on the boceto
         tiempos["render_final_s"] = round(time.monotonic() - t)
         if final is None:
             print(

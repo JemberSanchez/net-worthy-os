@@ -42,8 +42,16 @@ Siguiente (sin medir): boceto en `--quality high` para quitar la diferencia de c
 
 **`/producir` (`--auto`) igual, 25-nov, SIN PROBAR con render:** las rondas de autoarreglo miden el boceto
 (con su crítico) y el render completo va una vez al final, sin auditoría de contraste (el crítico la midió
-en los píxeles del boceto; `--sin-contraste` hace lo mismo a mano). Si queda algo pendiente, igual renderiza
-el final para revisarlo y sale con error. Antes: hasta 4 renders completos (`RONDAS_AUTO = 3`).
+en los píxeles del boceto; `--sin-contraste` hace lo mismo a mano). Antes: hasta 4 renders completos (`RONDAS_AUTO = 3`).
+**3-dic: el render completo solo corre en verde.** Si queda algo pendiente sale con error y el vídeo a revisar es
+`renders/<ref>-boceto.mp4`; el carrusel social se mide junto al boceto. Medido con
+`python tools/resumen_corridas.py --etapas` (63 renders completos, 18 Shorts): 19 fallaron y 14 traían fallos
+visibles antes (maqueta 10, voz 4; los otros 5 no registraron reglas). Primer render completo OK: 12/16 Shorts
+antes, 15/16 si se cazan.
+**3-dic: `--auto` mide gancho (C1), C2 y L1 en una captura por escena ANTES del boceto** (`captura_por_escena`).
+Validado en 8 Shorts ya publicados (~50 s cada uno): 0 bloqueos falsos (gancho y C2 pasan donde el MP4 pasa).
+C2 "se pisan" sin verdad de campo: ninguna página actual lo tiene (stefan-mandel ya se arregló, sin git).
+L1 en captura: 11 alta, 2 confirmados por el MP4; encuentra 2 de 5 L1 de OCR del MP4 → sigue solo como aviso.
 
 **Render lento = GPU:** desde el 21-nov HF usa Chrome `win64-158.0.8127.88`, sin `GpuPreference=2` en
 `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`: el render cayó a la Intel (31m51s vs ~16).
