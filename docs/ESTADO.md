@@ -42,8 +42,12 @@ Siguiente (sin medir): boceto en `--quality high` para quitar la diferencia de c
 
 **`/producir` (`--auto`) igual, 25-nov, SIN PROBAR con render:** las rondas de autoarreglo miden el boceto
 (con su crítico) y el render completo va una vez al final, sin auditoría de contraste (el crítico la midió
-en los píxeles del boceto; `--sin-contraste` hace lo mismo a mano). Si queda algo pendiente, igual renderiza
-el final para revisarlo y sale con error. Antes: hasta 4 renders completos (`RONDAS_AUTO = 3`).
+en los píxeles del boceto; `--sin-contraste` hace lo mismo a mano). Antes: hasta 4 renders completos (`RONDAS_AUTO = 3`).
+**3-dic: el render completo solo corre en verde.** Si queda algo pendiente sale con error y el vídeo a revisar es
+`renders/<ref>-boceto.mp4`; el carrusel social se mide junto al boceto. Medido con
+`python tools/resumen_corridas.py --etapas` (63 renders completos, 18 Shorts): 19 fallaron y 14 traían fallos
+visibles antes (maqueta 10, voz 4; los otros 5 no registraron reglas). Primer render completo OK: 12/16 Shorts
+antes, 15/16 si se cazan.
 
 **Render lento = GPU:** desde el 21-nov HF usa Chrome `win64-158.0.8127.88`, sin `GpuPreference=2` en
 `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`: el render cayó a la Intel (31m51s vs ~16).

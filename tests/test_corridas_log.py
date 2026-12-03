@@ -121,6 +121,84 @@ class ResumenTest(unittest.TestCase):
             [("storyboard: escena N: cifra '…' sin fuente", 2)],
         )
 
+    def test_each_failure_gets_its_earliest_stage(self):
+        sys.path.insert(0, str(RUTA.parents[2] / "tools"))
+        import resumen_corridas as R
+
+        x = {
+            "fallo": "✗ --auto: 4 fallo(s) sin arreglo mecánico tras 1 ronda(s)",
+            "reglas": {"social": ["historia: negro 4.8-5.0s"]},
+            "pendientes": [
+                "[alta] C1 t=4.8s-5.0s escena 0 · cuadros en negro",
+                '[media] C2 t=20.5s-21.5s escena 7 · "buy" toca el borde',
+                "[media] V1 t=20.4s-21.0s escena 9 · silencio de 0.62s",
+                "[alta] QA puerta 'ritmo' fallida: Tramo quieto 3.2 s",
+                "repite los últimos vídeos: efectos: 0.571 > 0.34",
+                "gancho oscuro o plano: luma 12",
+            ],
+        }
+        self.assertEqual(
+            R.fallos(x),
+            [
+                ("historia negro", "pixeles"),
+                ("C1", "pixeles"),
+                ("C2", "maqueta"),
+                ("V1", "voz"),
+                ("ritmo", "maqueta"),
+                ("storyboard", "texto"),
+                ("gancho", "maqueta"),
+            ],
+        )
+        # pre-13-nov runs carry only the gate names
+        self.assertEqual(
+            R.fallos({"fallo": "✗ puertas fallidas: storyboard, contraste"}),
+            [("storyboard", "texto"), ("contraste", "maqueta")],
+        )
+
+    def test_first_full_render_and_what_an_earlier_stage_catches(self):
+        sys.path.insert(0, str(RUTA.parents[2] / "tools"))
+        import resumen_corridas as R
+
+        pend = {"pendientes": ['[media] C2 t=1s escena 1 · "x" toca el borde']}
+        lineas = [
+            # static gates stop it in seconds: never reaches the full render
+            {
+                "ref": "a",
+                "t": 1,
+                "s": 4,
+                "fallo": "✗ puertas fallidas: storyboard",
+                "puertas": {"storyboard": 1},
+            },
+            {
+                "ref": "a",
+                "t": 2,
+                "s": 900,
+                "fallo": "✗ --auto",
+                "puertas": {"loudness": 9},
+                **pend,
+            },
+            {"ref": "a", "t": 3, "s": 900, "fallo": None, "puertas": {"loudness": 9}},
+            {
+                "ref": "b",
+                "t": 4,
+                "s": 900,
+                "fallo": "✗ puerta 'loudness' fallida",
+                "puertas": {"loudness": 9},
+            },
+            {
+                "ref": "c",
+                "t": 5,
+                "s": 600,
+                "fallo": None,
+            },  # old line: no per-gate seconds
+            {"ref": "c", "t": 6, "s": 600, "previo": True, "fallo": "✗ x"},
+        ]
+        e = R.etapas(lineas)
+        self.assertEqual((e["completos"], e["completos_mal"]), (4, 2))
+        self.assertEqual((e["shorts"], e["primero_ok"]), (3, 1))
+        # the C2 run is caught before; loudness only exists on the shipped MP4
+        self.assertEqual((e["cazables"], e["primeros_cazables"]), (1, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

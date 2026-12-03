@@ -1421,7 +1421,16 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
         puerta("gancho", *gancho_temprano(proy, env, u))
     if boceto or "--boceto" in sys.argv:
         # no contrast gate: the critic measures contrast on the boceto's own pixels
-        bos = render_boceto(proy, ref, env, puerta)
+        # the carousel needs no video: measured beside the boceto, not found after the full render (5 runs, 3-dic)
+        with ThreadPoolExecutor(1) as car_ex:
+            car_f = (
+                car_ex.submit(social_previo, proy, env, True)
+                if sb.get("social") and not exento
+                else None
+            )
+            bos = render_boceto(proy, ref, env, puerta)
+            if car_f:
+                puerta("social", *car_f.result(), seguir=True)
         qa["final"] = str(bos)
         if "--sin-critico" not in sys.argv:  # --auto reads its informe.json to patch
             _, qa["critico_s"], qa["critico_reutilizado"] = critico_en_paralelo(
@@ -1746,13 +1755,13 @@ def producir_auto(proy: Path, critico_: bool = True) -> dict:
     boceto = critico_ and not {"--rapido", "--boceto", "--puertas"} & set(sys.argv)
     if not boceto:
         return _rondas_auto(proy, critico_, False)
-    pendiente = None
     try:
         _rondas_auto(proy, critico_, True)
-    except SystemExit as e:
-        if not PENDIENTES:
-            raise  # a gate or a crash with nothing pending: the final would stop the same way
-        pendiente = e  # left for a person: render anyway so there is a video to review
+    except SystemExit:
+        # the full render only runs all green: 15 of 35 full renders failed on what the boceto had already
+        # found (3-dic); the boceto MP4 is the video to review
+        print(f"boceto para revisar: {proy / 'renders' / (proy.name + '-boceto.mp4')}")
+        raise
     t0 = time.time()
     try:
         qa = producir(
@@ -1760,8 +1769,6 @@ def producir_auto(proy: Path, critico_: bool = True) -> dict:
         )  # the critic measured contrast on the boceto's pixels
     finally:
         RONDAS.append(ronda_medida(proy / "renders" / "qa.json", t0))
-    if pendiente is not None:
-        raise pendiente
     return qa
 
 
