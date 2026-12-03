@@ -98,6 +98,13 @@ class UploadFacebookReelTest(unittest.TestCase):
             transfer_call.args[1], "https://rupload.facebook.com/video-upload/999"
         )
 
+    def test_binary_upload_gets_long_timeout_other_calls_keep_default(self):
+        with mock.patch("requests.request", side_effect=self._calls()) as req:
+            publish_meta.upload_facebook_reel(self.video_path, "t", "d")
+        timeouts = [c.kwargs["timeout"] for c in req.call_args_list]
+        self.assertEqual(timeouts[1], publish_meta._UPLOAD_TIMEOUT_S)
+        self.assertEqual({timeouts[0], timeouts[2]}, {120})
+
 
 class UploadInstagramReelTest(unittest.TestCase):
     def setUp(self):
@@ -278,11 +285,15 @@ class RequestHelperTest(unittest.TestCase):
         self.assertEqual(req.call_count, 1)
 
 
-
 class TestIgPublicarTras5xx(unittest.TestCase):
     def _llamar(self, estado):
         err = publish_meta.PublishError("HTTP 500")
-        side = [err, {"status_code": estado}, {"data": [{"id": "M1"}]}, {"permalink": "u"}]
+        side = [
+            err,
+            {"status_code": estado},
+            {"data": [{"id": "M1"}]},
+            {"permalink": "u"},
+        ]
         with mock.patch.object(publish_meta, "_request", side_effect=side):
             return publish_meta._ig_publicar("ig", "c1", "t")
 

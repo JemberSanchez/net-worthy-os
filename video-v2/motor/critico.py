@@ -35,6 +35,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 MOTOR = Path(__file__).resolve().parent
@@ -1396,10 +1397,17 @@ def linea(f: dict) -> str:
     )
 
 
-def render(proy: Path) -> tuple[Path | None, dict, str]:
+def render(proy: Path, *extra: str) -> tuple[Path | None, dict, str]:
     """producir.py SIN subir (las rondas del crítico nunca salen de la máquina)."""
     r = subprocess.run(
-        [PY, str(MOTOR / "producir.py"), str(proy), "--sin-subir", "--sin-critico"],
+        [
+            PY,
+            str(MOTOR / "producir.py"),
+            str(proy),
+            "--sin-subir",
+            "--sin-critico",
+            *extra,
+        ],
         check=False,
         capture_output=True,
         text=True,
@@ -1449,8 +1457,14 @@ def bucle(
     sb_f = proy / "storyboard.json"
     original = sb_f.read_text(encoding="utf-8")
     qa: dict = {}
+    # no MP4 given: every round measures a 10 fps boceto (same sampled frames, same mix) and the
+    # full render runs ONCE, after the loop (huang-exit-largo: ~16 min per full render, 22-nov)
+    final_unico = mp4 is None
+    tiempos: dict[str, float] = {}
+    t0 = time.monotonic()
     if mp4 is None:
-        mp4, qa, log = render(proy)
+        mp4, qa, log = render(proy, "--boceto")
+        tiempos["boceto_r0_s"] = round(time.monotonic() - t0)
     else:
         # MP4 dado: el index.html y el qa.json del proyecto deben ser los de ESE vídeo
         html_f = proy / "index.html"
@@ -1482,6 +1496,7 @@ def bucle(
             )
             res = {"fallos": fallos, "medidas": {}, "puntuacion": None}
         else:
+            t = time.monotonic()
             res = revisar(
                 proy,
                 foto["mp4"],
@@ -1491,6 +1506,7 @@ def bucle(
                 sb=sb,
                 html=foto["html"],
             )
+            tiempos[f"critico_r{r}_s"] = round(time.monotonic() - t)
             preparar_juicio(proy, foto["mp4"], sb, plan, res["fallos"], dir_ / f"r{r}")
         ronda = {
             "ronda": r,
@@ -1535,7 +1551,11 @@ def bucle(
         ronda["parches"] = hechos
         sb_f.write_text(volcar(sb2, original), encoding="utf-8")
         print("→ parches: " + "; ".join(hechos))
-        mp4, qa, log = render(proy)
+        t = time.monotonic()
+        mp4, qa, log = render(proy, *(("--boceto",) if final_unico else ()))
+        tiempos[f"{'boceto' if final_unico else 'render'}_r{r + 1}_s"] = round(
+            time.monotonic() - t
+        )
         if mp4 is None:
             print(
                 f"  (render de la ronda {r + 1} parado en una puerta: {log.strip().splitlines()[-1] if log.strip() else '?'})"
@@ -1544,6 +1564,25 @@ def bucle(
         mejor is not None
     ):  # el proyecto queda con el storyboard de la mejor ronda medida
         sb_f.write_text(mejor["storyboard"], encoding="utf-8")
+    final = None
+    if final_unico and mejor is not None:
+        t = time.monotonic()
+        final, _, log = render(proy, "--sin-contraste")  # contrast was measured on the boceto
+        tiempos["render_final_s"] = round(time.monotonic() - t)
+        if final is None:
+            print(
+                f"✗ render final parado: {log.strip().splitlines()[-1] if log.strip() else '?'}"
+            )
+        else:
+            # the one fast check: the final is the very page the critic measured
+            medida = (dir_ / f"r{mejor['ronda']}.index.html").read_bytes()
+            renderizada = (proy / "renders" / "render-index.html").read_bytes()
+            tiempos["misma_pagina"] = medida == renderizada
+            if medida != renderizada:
+                print(
+                    "✗ el render final no es la página medida: vuelve a pasar el crítico con --mp4"
+                )
+    tiempos["total_s"] = round(time.monotonic() - t0)
     con_juicio = [
         h["ronda"]
         for h in historia
@@ -1555,6 +1594,9 @@ def bucle(
         "rondas": historia,
         "elegida": mejor["ronda"] if mejor else None,
         "mp4_elegido": str(mejor["mp4"]) if mejor and mejor["mp4"] else None,
+        # publishing still needs this exact file reviewed: critico.py --mp4 <final> --solo-revisar
+        "final": str(final) if final else None,
+        "tiempos": tiempos,
         "juicio": f"rondas {con_juicio}"
         if con_juicio
         else "pendiente (solo medidores)",

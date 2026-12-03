@@ -17,3 +17,4 @@ assets/sfx/*.src
 assets/sfx/*.wav
 assets/clips/detalle.json
 assets/t/*.ocr.json
+_tramo.html

@@ -1024,9 +1024,11 @@
             );
             vals[h.k].setAttribute("y", y);
             // discrete series: label the last real point, never an interpolated value between two of them
-            const real = s.unidad === "%"
-              ? lineas[h.k].puntos.filter((q) => q[0] <= a).at(-1)?.[1] ?? h.v
-              : h.v;
+            const real =
+              s.unidad === "%"
+                ? (lineas[h.k].puntos.filter((q) => q[0] <= a).at(-1)?.[1] ??
+                  h.v)
+                : h.v;
             vals[h.k].textContent = `${lineas[h.k].nombre} ${fmt(real)}`;
           });
         if (s.hueco_desde != null && a > s.hueco_desde) {
@@ -1204,6 +1206,12 @@
     tl.set("#brand", { opacity: 0 }, s.t0);
     tl.set("#brand", { opacity: 1 }, s.t1);
   });
+  // 16:9 zooms the document so far its text reaches the corner brand (critic C2, huang-exit-largo s19)
+  if (P.tipo_video === "largo")
+    (P.pruebas || []).forEach((d) => {
+      tl.set("#brand", { opacity: 0 }, d.t0);
+      tl.set("#brand", { opacity: 1 }, d.t1);
+    });
   const ED = P.tema === "editorial";
   if (ED) {
     // brand and disclaimer live above the scenes: dark ink on paper, light ink on photos and dimmed documents

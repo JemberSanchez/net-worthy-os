@@ -18,6 +18,71 @@ Si este archivo y la realidad discrepan, gana la realidad (`git log`, la DB): co
 - **Queja abierta:** el piloto `interest-vs-defense` "se ve mucho más simple": 0 clips, 0 imágenes,
   0 cortes (auditoría del 3-nov, `docs/mejora/auditoria.md`; `docs/mejora/` está gitignored, solo local).
 
+## Crítico antes del render (25-nov, `huang-exit-largo`, HF 0.9.96): boceto a 10 fps
+
+`critico.py` sin `--mp4`: cada ronda mide un **boceto** (`producir.py --boceto`: render 10 fps draft +
+loudnorm, sin contraste) y el render completo va UNA vez al final. 10 fps contiene exactamente los
+cuadros que muestrean los medidores (OCR 2, ritmo/cuadros 5, parecido 1 fps; test `TestBoceto`).
+Publicar sigue exigiendo el crítico sobre el MP4 final (`--mp4 <final> --solo-revisar`): sin cambio.
+
+| paso (1 corrida, `--rondas 0`)                   | medido                                        |
+| ------------------------------------------------ | --------------------------------------------- |
+| sin MP4: G2 re-ganchos / V1 voz / Whisper limpia | 0.0 s (5 fallos) / 0.6 s (4) / 21.7 s         |
+| boceto (puertas + build + render 10 fps + loud.) | **681 s**                                     |
+| crítico sobre el boceto                          | **195 s**                                     |
+| render final (puertas + contraste 310 s + HF)    | 2417 s: HF 31m51s en la **Intel** (ver abajo) |
+| crítico sobre el final (solo para validar)       | ~5 min                                        |
+
+Fidelidad, boceto vs final de la MISMA página: **26 de 32 fallos iguales**. Distintos: 4+4 A1 "escuchar"
+(una sola medida de Whisper, el propio informe lo marca dudoso), L1 "DREAMCAST" 2.98:1 solo en el final
+(umbral 3.0, al filo), un C1 (84.2 s) solo en el boceto, el mismo M1 (~188-191 s) en escena 36 vs 37.
+Contra el r0 del 22-nov (HF 0.9.86, otra EQ de música): 24 de 37; esos 37 ya no son la referencia (sus 2
+M1 de loudness/pico desaparecen: el loudnorm actual da -14.4 LUFS / -1.85 dBTP).
+Siguiente (sin medir): boceto en `--quality high` para quitar la diferencia de codificador en los casos al filo.
+
+**`/producir` (`--auto`) igual, 25-nov, SIN PROBAR con render:** las rondas de autoarreglo miden el boceto
+(con su crítico) y el render completo va una vez al final, sin auditoría de contraste (el crítico la midió
+en los píxeles del boceto; `--sin-contraste` hace lo mismo a mano). Si queda algo pendiente, igual renderiza
+el final para revisarlo y sale con error. Antes: hasta 4 renders completos (`RONDAS_AUTO = 3`).
+
+**Render lento = GPU:** desde el 21-nov HF usa Chrome `win64-158.0.8127.88`, sin `GpuPreference=2` en
+`HKCU\Software\Microsoft\DirectX\UserGpuPreferences`: el render cayó a la Intel (31m51s vs ~16).
+Añadida a mano el 25-nov; se repetirá con cada Chrome nuevo de HF.
+
+## Render por escena (23-nov, medido en `huang-exit-largo`, HF 0.9.86): SÍ funciona, con recorte
+
+Paso 1 de `docs/PLAN-VELOCIDAD.md`. **Implementado el 24-nov** (`video-v2/motor/tramos.py`, puerta
+`render` de `producir.py`; cómo funciona: sección "Render por escena" de ese archivo). Medido sobre una copia del proyecto (rama f1, `index.html` del 22-nov):
+
+| medida                                                    | resultado                                                                                                                                                         |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| render completo `--gpu --workers 4 --quality high`        | **15m 56s** reloj (capture 13m14s; fijos: compile 33 + extract 78 + audio 105 s)                                                                                  |
+| `--start/--end` nativo sobre `index.html`                 | **falla siempre**: `PLAN_TOO_LARGE` (3.48 GiB > tope 2 GiB, no expuesto en la CLI). Planifica la película entera (64 clips, 63 s de extract) para cualquier tramo |
+| recortar la página (quitar recursos fuera del tramo)      | quitar `<section>` rompe `motor.js` (`puntos`: `appendChild` de null). Quitar solo `<video>`/`<audio>` fuera del tramo: funciona                                  |
+| 1 escena recortada (s10, 6.6 s; s11, 5.8 s)               | **1m 44s y 2m 14s** reloj (HF: 1m32s, 2m02s). ~60-70 s fijos (audio 41 s, probe 9 s, npx ~12 s) + captura                                                         |
+| fidelidad escena vs completo (198 frames)                 | SSIM medio 0.990 (mín 0.989), PSNR 46.8 dB. Diferencia de codificador: el tramo ignora `--gpu` y sale en libx264 8.7 Mbps; el completo es h264_nvenc 15.7 Mbps    |
+| unir s10+s11 por stream copy                              | 372 frames exactos (198+174), sin salto en el corte (SSIM 0.9892 → 0.9904 en el frame 1589), audio idéntico (error rel. 0.0000, desfase constante 12 ms)          |
+| empalmar el tramo en el MP4 completo (re-codificar nvenc) | **43 s**; 13288 frames (= completo); zonas sin tocar SSIM 0.9959 (mín 0.9916); cortes sin salto                                                                   |
+
+Conclusión: un parche de 1 escena pasa de ~16 min a **~2.5-3 min** (tramo ~1m45-2m15 + empalme 43 s).
+Los tramos usan `[round(a·fps), round(b·fps))`: tramos contiguos encajan sin huecos ni duplicados.
+`--resume` de HF NO sirve de caché: reusa segmentos solo con el mismo `planHash` (misma página).
+Scripts del experimento (`recortar.py`, `comparar.py`): carpeta de notas de la sesión, no en el repo.
+
+Prueba de la implementación (24-nov): parche simulado en s40 (texto + `fondo.opacidad`) →
+`render_por_tramos` eligió el tramo 200.2-213.7 s (s40 ± vecinas) y tardó **175 s** de reloj en total.
+SSIM por frame sobre 13288 frames, audio idéntico (err. 0.0000) en todos:
+
+| comparación                                | fuera del tramo | escena s40 |
+| ------------------------------------------ | --------------- | ---------- |
+| suelo: dos completos de la MISMA página    | 0.9941          | 0.9929     |
+| empalme vs completo de la página parcheada | 0.9934          | 0.9885     |
+| empalme vs original sin parche             | 0.9958          | 0.9813     |
+
+Fuera del tramo, el empalme queda en el suelo de ruido: el render completo tampoco es exacto contra sí
+mismo. En s40 se parece más a la verdad que al original: el parche entró. Lo que falta hasta 0.9929 es
+libx264 contra nvenc. Ese día el completo tardó 12m55s y 20m45s (mismo PC).
+
 ## Turnos y herramientas de /producir (21-nov, rama `claude/modest-archimedes-c779c4`)
 
 Instrumento: `tools/costo_sesion.py <proy> [--transcript X]` escribe `pasos` (minutos por paso,
@@ -51,7 +116,7 @@ week" trajo un discurso con persona reconocible). La hoja lo enseña y la sesió
 `lote` sí vale para cualquier clip que se reutilice. La columna "después" exige un `/producir` real con
 la cola instalada.
 
-## F1 long-form (18-nov, rama `claude/f1-longform-35b6f4`): previo en verde, SIN render aún
+## F1 long-form (18-nov, rama `claude/f1-longform-35b6f4`): previo en verde, render medido 22-nov (sin publicar)
 
 - **Retención sin render (19-nov):** avisos de `construir.py`, antes → después:
 
@@ -92,6 +157,36 @@ la cola instalada.
   texto. Previo completo **8.0 min** (contraste 332 s, texto 120 s), TODAS las puertas pasan: s76 y
   gancho verificados. Contraste: `check` mide como mucho 5 instantes por pasada (`CONTRAST_SAMPLES = 5`
   fijo en HyperFrames, medido: 85 `--at` → 5 muestras), ~50 s fijos cada una. Siguiente: render.
+- **Contraste por píxel DESCARTADO (22-nov):** sustituir `check` (589 s) por
+  `medir_texto.contraste_caja` sobre los fotogramas del previo (OCR de 85 en 28 s) no da el mismo
+  veredicto: `check` aprobó los 244 textos; el píxel suspende 4 de 122 líneas diseñadas a 3:1 (SIX
+  MONTHS 2.44, LATE-NINETIES PC 2.86, MICROSOFT DIRECTX 2.97, THE PC NEEDED 2.98) y el usuario los lee
+  bien en el fotograma entero. p95/p5 subestima el texto grande tenue; bajar el umbral para que cuadre
+  con n=4 sería ajustar a ojo. `check --json` no da razón ni caja por texto (solo totales).
+- **Render medido (22-nov, `--quality high`, 443 s de vídeo):** CPU **1953 s** vs `--gpu` (NVENC)
+  **1680 s** (-14 %); SSIM 0.9916 / PSNR 49.8 dB GPU contra CPU (como el Short: 0.992). El cuello
+  es la captura (CPU 1870 s, GPU 1522 s de captura) con **1 worker**: la calibración de HyperFrames
+  mide p95 2034 ms/fotograma y baja `auto` de 4 a 1 ("compositor starvation"). `--start/--end` falla
+  aquí (`PLAN_TOO_LARGE`, plan 2.98 GiB > 2 GiB): no hay tramo barato.
+- **`--gpu --workers 4` medido (23-nov):** **846 s** (-50 % vs 1 worker; captura a disco 753 s).
+  SSIM 0.9916 igual, pero 6 de 13288 fotogramas (330.3-330.5 s, PSNR mín. 31.5 dB vs 46.5) muestran
+  la píldora "BILLION · FORBES EST." aún borrosa (estado anterior de su entrada): el "starvation" que
+  la calibración temía existe, aquí 0.2 s. Adoptado en `producir.py` (RENDER_GPU) con OK del usuario.
+- **Crítico `--solo-revisar` medido (22-nov, OCR DirectML, MP4 crudo):** **940 s**. `medir_ritmo.leer_frames`
+  322 s, OCR 288 s (887 fotogramas, 0.32 s c/u), `medir_parecido` 82, loudness 78,
+  `revisar_audio` 72, `leer_grises` 34, resto < 25. Antes (OCR en CPU) sin medir; suposición con
+  4.7 s/fotograma: ~70 min solo de OCR.
+- **`medir_ritmo.leer_frames` 323 → 54 s (23-nov):** `grab()` sin convertir los fotogramas que no se
+  muestrean + blur a 270 px de ancho en vez de a 1080p. `max_s`/`desde_s` idénticos en 6 vídeos (5
+  Shorts + el long-form); `pct_quieto` ±0.5 pt, 5 cruces del umbral en ~3100 comparaciones.
+- **OCR sin clasificador de ángulo 288 → 234 s, y MÁS correcto (23-nov):** `Global.use_cls: False`.
+  El cls giraba 70 de 886 fotogramas a basura ("WOULD IT SURVIVE?" → "WOUS SUIES"): un L1 falso
+  (escena 3) desaparece, los otros 6 fallos idénticos. ⚠ `motor(img, use_cls=...)` por llamada se
+  queda pegado al motor: comparar con dos motores. Descartado con datos: reusar OCR entre fotogramas
+  consecutivos (solo 29/885 iguales) y 1 fps (7 → 11 fallos, falsos en entradas animadas).
+- **`medir_parecido.hashes_video` 94.8 → 42.3 s:** `grab()` en saltados, 443 hashes idénticos.
+- No se reproducen: loudness 8.8 s aislado (no 78); Whisper 32 s por transcripción igual con
+  0/8/12 hilos (`revisar_audio` = 2 transcripciones). Siguiente: `/producir` completo con `--workers 4`.
 - El previo añade el ref a `video-v2/usado.json`: revertirlo si no se publica (rompe
   `test_todos_los_publicados_siguen_validando`).
 

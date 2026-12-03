@@ -89,15 +89,20 @@ def leer_frames(ruta: str) -> list[np.ndarray]:
     fps_video = cap.get(cv2.CAP_PROP_FPS) or 30.0
     paso = max(1, round(fps_video / FPS_MUESTREO))
     frames, i = [], 0
-    while True:
-        ok, fr = cap.read()
-        if not ok:
-            break
+    # grab() skips the colour conversion of unsampled frames; blurring at 270 px wide instead of full
+    # size gives the same ~4 px blur: huang-exit-largo 323 -> 54 s, same max_s/desde_s on 6 videos (23-nov)
+    while cap.grab():
         if i % paso == 0:
+            ok, fr = cap.retrieve()
+            if not ok:
+                break
             g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
-            g = cv2.GaussianBlur(
-                g, (0, 0), sigmaX=g.shape[1] / 270 * 4
-            )  # ~4 px a 270 de ancho
+            g = cv2.resize(
+                g,
+                (270, round(270 * g.shape[0] / g.shape[1])),
+                interpolation=cv2.INTER_AREA,
+            )
+            g = cv2.GaussianBlur(g, (0, 0), sigmaX=4)
             frames.append(cv2.resize(g, TAMANO, interpolation=cv2.INTER_AREA))
         i += 1
     cap.release()

@@ -15,6 +15,8 @@ Encadena (cada paso es una puerta: si falla, se para y sale con código 1):
 Por defecto (`--auto`, implícito desde el 18-nov; `--sin-auto` lo apaga): antes de cada repetición aplica
 SOLO arreglos mecánicos (autoarreglo.py) y vuelve a pasar las MISMAS puertas, hasta RONDAS_AUTO veces;
 para e imprime lo que no es mecánico.
+`--boceto`: puertas + build + render a 10 fps (draft) + loudnorm, sin contraste: lo que mide el crítico
+antes del render final (`critico.py`). Nunca se publica.
 `--previo` para antes del render: puertas + una hoja de contactos por escena (<1 min). Sin `--sin-critico`,
 al final corre los medidores del crítico. Solo imprime fallos, con segundo y escena; todo queda en
 `renders/qa.json` (puertas, con su duración) y `renders/corridas.jsonl` (una línea por corrida).
@@ -605,42 +607,142 @@ def medicion_valida(d: dict) -> tuple[bool, str]:
     return True, "ok"
 
 
+# NVENC encoding: 84 vs 134 s on huang-exit, SSIM 0.992 / PSNR 49.6 dB against the CPU encode, above the
+# 0.986 of two CPU renders of the same page (22-nov). Without an NVIDIA GPU, PRODUCIR_SIN_GPU=1.
+RENDER_GPU = () if os.environ.get("PRODUCIR_SIN_GPU") else ("--gpu",)
+# auto drops to 1 worker when its calibration sees slow frames: huang-exit-largo 1680 s with 1, 846 s with 4,
+# same SSIM vs CPU but 6 of 13288 frames caught an animation one step late (user accepted, 23-nov)
+RENDER_GPU += ("--workers", "4")
+HF_CHROME = Path.home() / ".cache" / "hyperframes" / "chrome"
+GPU_PREFS = r"Software\Microsoft\DirectX\UserGpuPreferences"
+
+
+def preferir_nvidia(
+    cache: Path = HF_CHROME,
+    clave: str = GPU_PREFS,
+) -> list[str]:
+    """Sets Windows' per-app "High performance" GPU on every HyperFrames Chrome; returns the ones it set.
+    The preference is keyed to the exe path, which changes with each Chrome update: huang-exit-largo
+    rendered on the iGPU on 25-nov (render 1921 s vs ~850 s) because nobody had set it for the new build."""
+    if os.name != "nt" or "--gpu" not in RENDER_GPU:
+        return []
+    import winreg
+
+    puestos = []
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, clave) as k:
+        for exe in sorted(cache.rglob("chrome-headless-shell.exe")):
+            try:
+                valor = winreg.QueryValueEx(k, str(exe))[0]
+            except FileNotFoundError:
+                valor = ""
+            if "GpuPreference=2" not in valor:
+                winreg.SetValueEx(k, str(exe), 0, winreg.REG_SZ, "GpuPreference=2;")
+                puestos.append(str(exe))
+    return puestos
+
+
 def gpu_render(log: str) -> str | None:
     """GPU Chrome rendered on, from HyperFrames' probe line (renderer vendor="Google Inc. (NVIDIA)")."""
     m = re.search(r'renderer vendor="Google Inc\. \(([^)]+)\)', log)
     return m.group(1) if m else None
 
 
-def auditar_contraste(proy: Path, env: dict, medir=None) -> tuple[bool, str]:
-    """Contrast audit, reused when page, assets, HyperFrames and these rules match the last PASS:
-    --rapido then --sin-subir audited the same page twice (18.8 min over 33 Short runs, 20-nov)."""
-    cache = proy / "renders" / "contraste.json"
-    clave = hashlib.sha256(
-        (
-            clave_render(proy)
-            + (env.get("HF_VERSION") or hfversion.version())
-            + _sha(Path(__file__))
-        ).encode()
-    ).hexdigest()
+def fotogramas(salida: Path, instantes: list[float]) -> dict[float, Path]:
+    """{t: snapshot frame} for the wanted instants (the file name carries the second)."""
+    out = {}
+    for f in sorted(salida.glob("frame-*.png")):
+        t = float(re.search(r"-at-([\d.]+)s", f.name).group(1))
+        if any(abs(t - x) < 0.011 for x in instantes):
+            out[t] = f
+    return out
+
+
+def aprobados_contraste(proy: Path, env: dict) -> tuple[str, dict, set[str]]:
+    """(rules key, last cache, frames that passed under these rules)."""
+    reglas = (env.get("HF_VERSION") or hfversion.version()) + _sha(Path(__file__))
     try:
-        if json.loads(cache.read_text(encoding="utf-8")).get("clave") == clave:
-            return (
-                True,
-                "reutilizado: misma página, assets y HyperFrames que la última auditoría aprobada",
-            )
+        viejo = json.loads(
+            (proy / "renders" / "contraste.json").read_text(encoding="utf-8")
+        )
     except (OSError, ValueError):
-        pass
-    ok, detalle = (medir or _medir_contraste)(proy, env)
-    if ok:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps({"clave": clave}), encoding="utf-8")
+        viejo = {}
+    return (
+        reglas,
+        viejo,
+        set(viejo.get("instantes") or []) if viejo.get("reglas") == reglas else set(),
+    )
+
+
+def auditar_contraste(
+    proy: Path, env: dict, medir=None, cuadros: Path | None = None, hoja=None
+) -> tuple[bool, str]:
+    """Contrast audit, reused when page, assets, HyperFrames and these rules match the last PASS:
+    --rapido then --sin-subir audited the same page twice (18.8 min over 33 Short runs, 20-nov).
+    With the preview's snapshot frames (`cuadros`), each instant whose frame is byte-identical to one that
+    already passed is not measured again: 5 of the 6 huang-exit-largo previews re-audited all 85 scenes after
+    fixing one or two (330-1920 s each, 18/19-nov)."""
+    cache = proy / "renders" / "contraste.json"
+    reglas, viejo, aprobados = aprobados_contraste(proy, env)
+    clave = hashlib.sha256((clave_render(proy) + reglas).encode()).hexdigest()
+    if viejo.get("clave") == clave:
+        return (
+            True,
+            "reutilizado: misma página, assets y HyperFrames que la última auditoría aprobada",
+        )
+    ts = instantes_escena((proy / "index.html").read_text(encoding="utf-8"))
+
+    def huellas() -> dict[float, str]:
+        # keyed by the audit's own instant: the file name's second only matches it within 0.011 s
+        return (
+            {
+                min(ts, key=lambda x: abs(x - t)): f"{t}|{_sha(f)}"
+                for t, f in fotogramas(cuadros, ts).items()
+            }
+            if cuadros
+            else {}
+        )
+
+    # `hoja`: the snapshot still running beside the audit (nothing approved to skip yet); its frames are
+    # only hashed afterwards, so the next preview can skip what passed
+    antes = {} if hoja else huellas()
+    ok, detalle, bien = (medir or _medir_contraste)(
+        proy, env, {t for t, h in antes.items() if h in aprobados}
+    )
+    hu = huellas() if hoja and hoja.result()[0] else antes
+    # snapshots are byte-identical for the same page (5/5 frames, 22-nov): same pixels, same verdict
+    aprobados |= {hu[t] for t in bien if t in hu}
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(
+        json.dumps(
+            {
+                "clave": clave if ok else None,
+                "reglas": reglas,
+                "instantes": sorted(aprobados),
+            }
+        ),
+        encoding="utf-8",
+    )
     return ok, detalle
 
 
-def _medir_contraste(proy: Path, env: dict) -> tuple[bool, str]:
-    """WCAG AA en TODAS las escenas. `check` usa como mucho 5 instantes por pasada: se hacen varias."""
-    ts = instantes_escena((proy / "index.html").read_text(encoding="utf-8"))
-    informes, textos = [], 0
+HILOS_CHECK = 3  # whole long-form audit: 622 s with 3, 631 with 6, 579 with 9 (22-nov): the CPU is the limit, not this
+
+
+def _medir_contraste(
+    proy: Path, env: dict, ya: set[float] | frozenset[float] = frozenset()
+) -> tuple[bool, str, list[float]]:
+    """WCAG AA en TODAS las escenas salvo las de `ya` (aprobadas con los mismos píxeles). `check` usa como
+    mucho 5 instantes por pasada y tarda lo mismo con 1 que con 5 (59 vs 47 s, 22-nov): se hacen varias.
+    Devuelve también los instantes de las pasadas aprobadas."""
+    todos = instantes_escena((proy / "index.html").read_text(encoding="utf-8"))
+    ts = [t for t in todos if t not in ya]
+    if not ts:
+        return (
+            True,
+            f"{len(todos)} escenas reutilizadas: mismos fotogramas ya aprobados",
+            [],
+        )
+    informes, textos, bien = [], 0, []
 
     def pasada(i: int) -> subprocess.CompletedProcess:
         # --timeout: con 10 s (defecto) el #7 (3D + 18 capas) no llegaba a cargar y la auditoría
@@ -660,23 +762,35 @@ def _medir_contraste(proy: Path, env: dict) -> tuple[bool, str]:
             env=env,
         )
 
-    with ThreadPoolExecutor(3) as ex:
+    with ThreadPoolExecutor(HILOS_CHECK) as ex:
         pasadas = list(ex.map(pasada, range(0, len(ts), 5)))
     for i, r in zip(range(0, len(ts), 5), pasadas, strict=True):
         try:
             d = json.loads(r.stdout)
         except json.JSONDecodeError:
-            return False, "check no devolvió JSON: " + (r.stderr or r.stdout)[-300:]
+            return (
+                False,
+                "check no devolvió JSON: " + (r.stderr or r.stdout)[-300:],
+                bien,
+            )
         ok_medida, motivo = medicion_valida(d)
         if not ok_medida:
-            return False, f"la auditoría NO midió (t={ts[i : i + 5]}): {motivo}"
+            return False, f"la auditoría NO midió (t={ts[i : i + 5]}): {motivo}", bien
         informes.append(d)
         textos += d["contrast"]["checked"]
+        if not fallos_contraste([d]) + fallos_layout([d]):
+            bien += ts[i : i + 5]
     fallos = fallos_contraste(informes) + fallos_layout(informes)
-    return not fallos, (
-        f"{textos} textos en {len(ts)} escenas, todos >= AA, sin errores de maquetación"
-        if not fallos
-        else f"{len(fallos)} textos ilegibles o rotos: " + "; ".join(fallos[:5])
+    nuevas = f"{len(ts)} de {len(todos)} escenas medidas"
+    return (
+        not fallos,
+        (
+            f"{textos} textos en {nuevas}, todos >= AA, sin errores de maquetación"
+            if not fallos
+            else f"{len(fallos)} textos ilegibles o rotos ({nuevas}): "
+            + "; ".join(fallos[:5])
+        ),
+        bien,
     )
 
 
@@ -687,15 +801,11 @@ def ocr_previo(salida: Path, instantes: list[float]) -> list[dict]:
     import medir_cuadros
     import medir_texto
 
-    quiere = {}
-    for f in sorted(salida.glob("frame-*.png")):
-        t = float(re.search(r"-at-([\d.]+)s", f.name).group(1))
-        if any(abs(t - x) < 0.011 for x in instantes):
-            quiere[t] = f
+    quiere = fotogramas(salida, instantes)
     if len(quiere) <= 1:  # a process pool would only add start-up
         return [{"t": t, **medir_cuadros.ocr_imagen(f)} for t, f in quiere.items()]
     # one RapidOCR per process, as the critic's ocr_frames (same model and detection limit)
-    with ProcessPoolExecutor(min(medir_texto.PROCESOS_OCR, len(quiere))) as ex:
+    with ProcessPoolExecutor(min(medir_texto.procesos_ocr(), len(quiere))) as ex:
         lecturas = list(ex.map(medir_cuadros.ocr_imagen, quiere.values()))
     return [{"t": t, **r} for t, r in zip(quiere, lecturas, strict=True)]
 
@@ -784,7 +894,9 @@ def render_rapido(proy: Path, ref: str, env: dict, puerta) -> Path:
         clave_render(proy),
     )
     r = _run(
-        hfversion.npx("render", "--quality", "high", "--output", str(crudo)),
+        hfversion.npx(
+            "render", *RENDER_GPU, "--quality", "high", "--output", str(crudo)
+        ),
         cwd=proy,
         env=env,
     )
@@ -848,6 +960,44 @@ def medir_final(final: Path) -> tuple[dict | None, dict | None]:
             lambda: medir_ritmo.tramo_quieto(medir_ritmo.leer_frames(str(final)))
         )
         return loud.result(), ritmo
+
+
+FPS_BOCETO = 10  # every frame the critic samples (OCR 2 fps, ritmo/cuadros 5 fps, parecido 1 fps)
+
+
+def render_boceto(proy: Path, ref: str, env: dict, puerta) -> Path:
+    """--boceto: the page at FPS_BOCETO plus the full, normalised mix, for the critic BEFORE the one
+    final render. The meters pick frame round(i * FPS_BOCETO / fps): the same instants as at 30 fps."""
+    crudo, bos = (
+        proy / "renders" / f"{ref}-boceto-crudo.mp4",
+        proy / "renders" / f"{ref}-boceto.mp4",
+    )
+    r = _run(
+        hfversion.npx(
+            "render",
+            *RENDER_GPU,
+            "--fps",
+            str(FPS_BOCETO),
+            "--quality",
+            "draft",
+            "--output",
+            str(crudo),
+        ),
+        cwd=proy,
+        env=env,
+    )
+    puerta(
+        "render",
+        r.returncode == 0 and crudo.exists(),
+        (re.findall(r"rendered in [^\n]+", r.stdout) or [r.stderr[-300:]])[0],
+    )
+    ok, det = loudnorm_2pasos(crudo, bos)
+    if ok:  # same chain as the final: the critic's loudness check must see what ships
+        ok, det_pico = asegurar_pico(bos)
+        det = f"{det.strip().splitlines()[-1] if det.strip() else ''} · {det_pico}"
+    puerta("loudnorm", ok, det)
+    crudo.unlink(missing_ok=True)
+    return bos
 
 
 def gancho_temprano(proy: Path, env: dict, u: dict) -> tuple[bool, str]:
@@ -937,20 +1087,143 @@ def _sha(ruta: Path) -> str:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def clave_render(proy: Path) -> str:
-    """What the render depends on: the built page and every asset it can load. Raw clips (*.src, up to
-    hundreds of MB) by name and size; the rest by content.
+def huellas_assets(proy: Path) -> dict[str, str]:
+    """Every asset the page can load: raw clips (*.src, up to hundreds of MB) by size, the rest by content.
     shortcut: a raw clip replaced by another of the exact same size is missed; hash it too if that bites."""
+    return {
+        f.relative_to(proy).as_posix(): (
+            f":{f.stat().st_size}" if f.suffix == ".src" else _sha(f)
+        )
+        for f in sorted((proy / "assets").rglob("*"))
+        if f.is_file()
+    }
+
+
+def clave_render(proy: Path, huellas: dict[str, str] | None = None) -> str:
+    """What the render depends on: the built page and every asset it can load."""
     h = hashlib.sha256((proy / "index.html").read_bytes())
-    for f in sorted((proy / "assets").rglob("*")):
-        if f.is_file():
-            rel = f.relative_to(proy).as_posix()
-            h.update(
-                f"{rel}:{f.stat().st_size}".encode()
-                if f.suffix == ".src"
-                else (rel + _sha(f)).encode()
-            )
+    for rel, huella in (huellas or huellas_assets(proy)).items():
+        h.update((rel + huella).encode())
     return h.hexdigest()
+
+
+def render_por_tramos(
+    proy: Path,
+    env: dict,
+    final: Path,
+    crudo: Path,
+    cache: Path,
+    huellas: dict[str, str],
+) -> tuple[str, bool] | None:
+    """Re-render only the scenes whose page changed since the last good render and splice them into its
+    final MP4 (tramos.py). (the gate's detail, whether the audio changed) on success: with new audio the
+    result is written to `crudo` for loudnorm, else straight to `final`. None (reason printed) when the
+    whole film must render: no previous render, another HyperFrames, a change it cannot place in time,
+    or a failed span."""
+    import tramos
+
+    previa = cache.with_name("render-index.html")
+    if "--completo" in sys.argv or not (
+        cache.exists() and final.exists() and previa.exists()
+    ):
+        return None
+    c = json.loads(cache.read_text(encoding="utf-8"))
+    if (
+        "assets" not in c
+        or c.get("final_sha") != _sha(final)
+        or c.get("hf") != (env.get("HF_VERSION") or hfversion.version())
+    ):
+        return None
+    nuevo = (proy / "index.html").read_text(encoding="utf-8")
+    try:  # a page this diff does not expect must cost a whole render, never the production
+        spans, motivo, audio = tramos.cambios(
+            previa.read_text(encoding="utf-8"), nuevo, c["assets"], huellas
+        )
+        ventanas: list[tuple[float, float]] | None = None
+        if spans:
+            ventanas, motivo = tramos.ventanas(spans, tramos._plan(nuevo)[0])
+        elif spans is not None:
+            ventanas, motivo = ([], "") if audio else (None, "sin cambios visibles")
+    except (KeyError, ValueError, TypeError) as e:  # JSONDecodeError is a ValueError
+        ventanas, motivo, audio = None, f"diff fallido: {e!r}", False
+    if ventanas is None:
+        print(f"· render completo: {motivo}")
+        return None
+    t0, partes, fps = time.time(), [], tramos.fps_de(nuevo)
+    carpeta, espejo = proy / "renders" / "tramos", tramos.espejo(proy)
+    carpeta.mkdir(exist_ok=True)
+    try:
+        for a, b in ventanas:
+            (espejo / "_tramo.html").write_text(
+                tramos.recortar(nuevo, a, b), encoding="utf-8"
+            )
+            out = carpeta / f"{a:.3f}-{b:.3f}.mp4"
+            r = _run(
+                hfversion.npx(
+                    "render",
+                    "-c",
+                    "_tramo.html",
+                    *RENDER_GPU,
+                    "--quality",
+                    "high",
+                    "--start",
+                    str(a),
+                    "--end",
+                    str(b),
+                    "--output",
+                    str(out),
+                ),
+                cwd=espejo,
+                env=env,
+            )
+            if r.returncode or not out.exists():
+                print(
+                    f"· render completo: el tramo {a}-{b} falló: {(r.stdout + r.stderr)[-400:]}"
+                )
+                return None
+            partes.append((a, b, out))
+        video, det = final, "sin cambios de imagen"
+        if partes:
+            video = carpeta / "empalme.mp4"
+            ok, det = tramos.empalmar(final, partes, fps, video, "--gpu" in RENDER_GPU)
+            if not ok:
+                print(f"· render completo: empalme fallido: {det}")
+                return None
+        if audio:
+            # the mix is time-based: 1 fps captures ~1/30 of the frames for the same track
+            pista = carpeta / "audio.mp4"
+            r = _run(
+                hfversion.npx(
+                    "render",
+                    *RENDER_GPU,
+                    "--fps",
+                    "1",
+                    "--quality",
+                    "high",
+                    "--output",
+                    str(pista),
+                ),
+                cwd=espejo,
+                env=env,
+            )
+            if r.returncode or not pista.exists():
+                print(
+                    f"· render completo: el audio a 1 fps falló: {(r.stdout + r.stderr)[-400:]}"
+                )
+                return None
+            ok, det_a = tramos.con_audio(video, pista, fps, crudo)
+            if not ok:
+                crudo.unlink(missing_ok=True)
+                print(f"· render completo: {det_a}")
+                return None
+            det = f"{det} + {det_a}"
+        else:
+            video.replace(final)
+    finally:
+        shutil.rmtree(espejo, ignore_errors=True)
+        shutil.rmtree(carpeta, ignore_errors=True)
+    lista = ", ".join(f"{a:.1f}-{b:.1f}" for a, b in ventanas) or "ninguno"
+    return f"tramos {lista} s: {det} en {time.time() - t0:.0f} s", audio
 
 
 def clave_critico(proy: Path, final: Path) -> str:
@@ -975,10 +1248,15 @@ def render_reutilizable(cache: Path, clave: str, final: Path) -> bool:
     return c.get("clave") == clave and c.get("final_sha") == _sha(final)
 
 
-def guardar_render(cache: Path, clave: str, final: Path) -> str:
-    """What render_reutilizable checks next time; returns the final's sha."""
+def guardar_render(
+    cache: Path, clave: str, final: Path, extra: dict | None = None
+) -> str:
+    """What render_reutilizable (and, with `extra`, render_por_tramos) checks next time; returns the final's sha."""
     sha = _sha(final)
-    cache.write_text(json.dumps({"clave": clave, "final_sha": sha}), encoding="utf-8")
+    cache.write_text(
+        json.dumps({"clave": clave, "final_sha": sha, **(extra or {})}),
+        encoding="utf-8",
+    )
     return sha
 
 
@@ -1012,7 +1290,7 @@ def critico_en_paralelo(proy: Path, final: Path) -> tuple[list[str], float, bool
     return fallos, round(time.monotonic() - t, 1), False
 
 
-def producir(proy: Path) -> dict:
+def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
     proy = proy.resolve()
     sb = json.loads((proy / "storyboard.json").read_text(encoding="utf-8"))
     ref = sb.get("ref") or proy.name
@@ -1022,6 +1300,8 @@ def producir(proy: Path) -> dict:
     )  # one production, one version: children inherit it
     todo = {**os.environ, **env}
     hfversion.alinear_core(todo.get("HF_CORE"))
+    for exe in preferir_nvidia():
+        print(f"GPU: Alto rendimiento puesto para {exe}")
     qa: dict = {
         "ref": ref,
         "hyperframes": {
@@ -1134,14 +1414,35 @@ def producir(proy: Path) -> dict:
         }
         # first and alone: a dark hook found after the full preview cost ~24 min (huang-exit-largo, 18-nov)
         puerta("gancho", *gancho_temprano(proy, env, u))
-    with ThreadPoolExecutor(1) as ex:
-        hoja = (
-            ex.submit(hoja_previa, proy, env, muestreo and muestreo["todos"])
-            if previo
-            else None
+    if boceto or "--boceto" in sys.argv:
+        # no contrast gate: the critic measures contrast on the boceto's own pixels
+        bos = render_boceto(proy, ref, env, puerta)
+        qa["final"] = str(bos)
+        if "--sin-critico" not in sys.argv:  # --auto reads its informe.json to patch
+            _, qa["critico_s"], qa["critico_reutilizado"] = critico_en_paralelo(
+                proy, bos
+            )
+        (renders / "qa.json").write_text(
+            json.dumps(qa, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        puerta("contraste", *auditar_contraste(proy, env), seguir=previo)
-        if hoja:
+        print(f"✓ boceto en {sum(p['s'] for p in qa['puertas']):.0f} s · {bos}")
+        return qa
+    cuadros = proy / "renders" / "previo"
+    # a page the critic already measured on its boceto skips the ~5-10 min audit before the final render
+    if not previo:
+        if contraste and "--sin-contraste" not in sys.argv:
+            puerta("contraste", *auditar_contraste(proy, env))
+    elif aprobados_contraste(proy, env)[2]:
+        # frames first: the audit skips every scene whose frame already passed byte for byte
+        ok_hoja, detalle = hoja_previa(proy, env, muestreo and muestreo["todos"])
+        puerta("hoja", ok_hoja, detalle, seguir=True)
+        c = auditar_contraste(proy, env, cuadros=cuadros if ok_hoja else None)
+        puerta("contraste", *c, seguir=True)
+    else:  # nothing to skip: frames and audit side by side (234 + 622 s serial, 22-nov)
+        with ThreadPoolExecutor(1) as ex:
+            hoja = ex.submit(hoja_previa, proy, env, muestreo and muestreo["todos"])
+            c = auditar_contraste(proy, env, cuadros=cuadros, hoja=hoja)
+            puerta("contraste", *c, seguir=True)
             ok_hoja, detalle = hoja.result()
             puerta("hoja", ok_hoja, detalle, seguir=True)
     if previo:
@@ -1162,17 +1463,27 @@ def producir(proy: Path) -> dict:
         renders / f"{ref}-final.mp4",
         renders / f"{ref}-preview.mp4",
     )
-    cache_render, clave = renders / "render.json", clave_render(proy)
+    huellas = huellas_assets(proy)
+    cache_render, clave = renders / "render.json", clave_render(proy, huellas)
     reusar = render_reutilizable(cache_render, clave, final)
     # the carousel does not need the video (only the story does): it is made while the video renders
     car_ex = ThreadPoolExecutor(1)
     car_f = car_ex.submit(social_previo, proy, env, True) if sb.get("social") else None
     carrusel = None
+    tramo = (
+        None
+        if reusar
+        else render_por_tramos(proy, env, final, crudo, cache_render, huellas)
+    )
     if reusar:
         puerta("render", True, "reutilizado: mismo HTML y assets que el último render")
+    elif tramo:
+        puerta("render", True, tramo[0])
     else:
         r = _run(
-            hfversion.npx("render", "--quality", "high", "--output", str(crudo)),
+            hfversion.npx(
+                "render", *RENDER_GPU, "--quality", "high", "--output", str(crudo)
+            ),
             cwd=proy,
             env=env,
         )
@@ -1183,10 +1494,24 @@ def producir(proy: Path) -> dict:
             r.returncode == 0 and crudo.exists(),
             (re.findall(r"rendered in [^\n]+", r.stdout) or [r.stderr[-300:]])[0],
         )
-    qa["hyperframes"]["gpu"] = None if reusar else avisar_gpu(r)
-    puerta("loudnorm", *((True, "reutilizado") if reusar else normalizar(crudo, final)))
+    qa["hyperframes"]["gpu"] = None if reusar or tramo else avisar_gpu(r)
+    if reusar:
+        ok_ln, det_ln = True, "reutilizado"
+    elif tramo and not tramo[1]:
+        # no audio changed: the spliced final keeps the old, already normalised track
+        ok_ln, det_ln = True, "audio del render anterior"
+    else:
+        ok_ln, det_ln = normalizar(crudo, final)
+    puerta("loudnorm", ok_ln, det_ln)
     crudo.unlink(missing_ok=True)  # 40-60 MB; only input of loudnorm, the final ships
-    sha_final = guardar_render(cache_render, clave, final)
+    # render_por_tramos diffs the next page against this one and needs the asset hashes and HF version
+    shutil.copyfile(proy / "index.html", cache_render.with_name("render-index.html"))
+    sha_final = guardar_render(
+        cache_render,
+        clave,
+        final,
+        {"hf": env.get("HF_VERSION") or hfversion.version(), "assets": huellas},
+    )
     # the preview encode (~10 s) needs only the final: it runs beside the measurements below
     prev_ex = ThreadPoolExecutor(1)
     prev_f = prev_ex.submit(
@@ -1226,8 +1551,8 @@ def producir(proy: Path) -> dict:
         )
     finally:  # never leave the round with the carousel still writing social/
         if (
-            reusar
-        ):  # no render to wait on: it ran beside the measurements and now the critic
+            reusar or tramo
+        ):  # no full render to wait on: it ran beside the measurements and now the critic
             carrusel = car_f.result() if car_f else None
         car_ex.shutdown()
     puerta(
@@ -1386,6 +1711,8 @@ def registrar_corrida(
         "s": round(time.time() - t0),
         "previo": "--previo" in argv,
         "rapido": "--rapido" in argv,
+        "boceto": "--boceto" in argv,
+        "auto": "--sin-auto" not in argv,
         "fallo": fallo,
     }
     if reglas := reglas_fallidas(detalles):
@@ -1408,16 +1735,39 @@ def registrar_corrida(
 
 
 def producir_auto(proy: Path, critico_: bool = True) -> dict:
-    """--auto: mechanical fixes BEFORE the same gates, never instead of them. Each round runs the
-    whole production; a failed gate or a blocking critic fault goes to autoarreglo; whatever it
-    cannot fix stops the loop and is printed for Claude."""
+    """--auto: mechanical fixes BEFORE the same gates, never instead of them. With the critic on, the
+    rounds measure a 10 fps boceto and the full render runs ONCE at the end (each full round cost ~16 min
+    on huang-exit-largo); its own critic then measures the file that ships, with no further round."""
+    boceto = critico_ and not {"--rapido", "--boceto"} & set(sys.argv)
+    if not boceto:
+        return _rondas_auto(proy, critico_, False)
+    pendiente = None
+    try:
+        _rondas_auto(proy, critico_, True)
+    except SystemExit as e:
+        if not PENDIENTES:
+            raise  # a gate or a crash with nothing pending: the final would stop the same way
+        pendiente = e  # left for a person: render anyway so there is a video to review
+    t0 = time.time()
+    try:
+        qa = producir(
+            proy, contraste=False
+        )  # the critic measured contrast on the boceto's pixels
+    finally:
+        RONDAS.append(ronda_medida(proy / "renders" / "qa.json", t0))
+    if pendiente is not None:
+        raise pendiente
+    return qa
+
+
+def _rondas_auto(proy: Path, critico_: bool, boceto: bool) -> dict:
     import autoarreglo
 
     bloquean, voz_rehecha = ("alta",), False
     for ronda in range(RONDAS_AUTO + 1):
         t0, fallo, qa = time.time(), None, None
         try:
-            qa = producir(proy)
+            qa = producir(proy, boceto=boceto)
         except SystemExit as e:
             fallo = e
         RONDAS.append(ronda_medida(proy / "renders" / "qa.json", t0))
