@@ -28,6 +28,7 @@ Umbral (PROVISIONAL, docs/RUBRICA.md): voz >= 10 dB sobre el fondo en su banda. 
 guías de diálogo de TV piden que el fondo quede claramente por debajo del diálogo; el número se
 calibra con las notas del usuario, no se toma como ley.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,12 +42,13 @@ SR = 16000
 BANDA = (300.0, 3400.0)
 VENTANA_S = 0.5
 UMBRAL_DB = 10.0
-TECHO_DB = 30.0         # por encima, el número lo limita el códec, no la mezcla
+TECHO_DB = 30.0  # por encima, el número lo limita el códec, no la mezcla
 
 
 def decodificar(ruta: Path, sr: int = SR) -> np.ndarray:
     """Audio mono float64 a `sr` Hz (con `av`, como medir_loudness)."""
     import av
+
     cont = av.open(str(ruta))
     st = cont.streams.audio[0]
     rs = av.AudioResampler(format="flt", layout="mono", rate=sr)
@@ -60,14 +62,16 @@ def decodificar(ruta: Path, sr: int = SR) -> np.ndarray:
     return np.concatenate(trozos).astype(np.float64) if trozos else np.zeros(0)
 
 
-def retardo(mezcla: np.ndarray, voz: np.ndarray, max_s: float = 0.5, sr: int = SR) -> int:
+def retardo(
+    mezcla: np.ndarray, voz: np.ndarray, max_s: float = 0.5, sr: int = SR
+) -> int:
     """Muestras que la voz va retrasada dentro de la mezcla (puede ser negativo). Correlación FFT."""
     n = min(len(mezcla), len(voz))
     a, b = mezcla[:n], voz[:n]
     N = 1 << (2 * n - 1).bit_length()
     c = np.fft.irfft(np.fft.rfft(a, N) * np.conj(np.fft.rfft(b, N)), N)
     m = int(max_s * sr)
-    cand = np.concatenate([c[-m:], c[:m + 1]])        # lags -m..m
+    cand = np.concatenate([c[-m:], c[: m + 1]])  # lags -m..m
     return int(np.argmax(cand)) - m
 
 
@@ -76,11 +80,11 @@ def alinear(voz: np.ndarray, lag: int, n: int) -> np.ndarray:
     if lag >= 0:
         k = min(n - lag, len(voz))
         if k > 0:
-            out[lag:lag + k] = voz[:k]
+            out[lag : lag + k] = voz[:k]
     else:
         k = min(n, len(voz) + lag)
         if k > 0:
-            out[:k] = voz[-lag:-lag + k]
+            out[:k] = voz[-lag : -lag + k]
     return out
 
 
@@ -93,8 +97,13 @@ def energia_banda(x: np.ndarray, sr: int = SR, banda=BANDA) -> float:
     return float(np.sum(np.abs(X[sel]) ** 2))
 
 
-def medir(mezcla: np.ndarray, voz: np.ndarray, tramos_voz: list[tuple[float, float]] | None = None,
-          sr: int = SR, umbral_db: float = UMBRAL_DB) -> dict:
+def medir(
+    mezcla: np.ndarray,
+    voz: np.ndarray,
+    tramos_voz: list[tuple[float, float]] | None = None,
+    sr: int = SR,
+    umbral_db: float = UMBRAL_DB,
+) -> dict:
     """Función pura sobre señales mono a `sr`. `tramos_voz` = [(t0, t1)] con habla (si None, se
     usan las ventanas donde la voz alineada tiene energía). Devuelve relación voz/fondo por ventana."""
     lag = retardo(mezcla, voz, sr=sr)
@@ -103,28 +112,57 @@ def medir(mezcla: np.ndarray, voz: np.ndarray, tramos_voz: list[tuple[float, flo
     resto = mezcla - g * v
     w = int(VENTANA_S * sr)
     ventanas = []
-    ref = max(energia_banda(g * v[i:i + w], sr) for i in range(0, max(1, len(v) - w), w)) if len(v) > w else 1.0
+    ref = (
+        max(
+            energia_banda(g * v[i : i + w], sr) for i in range(0, max(1, len(v) - w), w)
+        )
+        if len(v) > w
+        else 1.0
+    )
+    # speech = 50 ms frames inside a word span AND with voice energy (> -40 dB of the loudest frame;
+    # -30 dB also dropped 16/56 windows holding >= 0.25 s of quiet speech, measured on 8 Shorts):
+    # word spans alone overlap at their margins and stretch over pauses (grace-groner 7.0 s, 24.5 s)
+    c = int(0.05 * sr)
+    e = np.array([energia_banda(v[j : j + c], sr) for j in range(0, len(v) - c + 1, c)])
+    t = np.arange(len(e)) * c / sr
+    habla = e > e.max(initial=0.0) * 1e-4
+    if tramos_voz is not None:
+        en_tramo = np.zeros(len(e), bool)
+        for a, b in tramos_voz:
+            en_tramo |= (t >= a) & (t + c / sr <= b)
+        habla &= en_tramo
     for i in range(0, len(mezcla) - w + 1, w):
         t0 = i / sr
-        if tramos_voz is not None:
-            # al menos media ventana con voz: una ventana con la cola de una palabra y un efecto
-            # entero no dice nada de inteligibilidad (medido en el #7: "dollars." acaba a 2,56 s y
-            # la caja registradora llena el resto -> -29,9 dB de un instante sin voz)
-            if sum(max(0.0, min(b, t0 + VENTANA_S) - max(a, t0)) for a, b in tramos_voz) < VENTANA_S / 2:
-                continue
-        ev = energia_banda(g * v[i:i + w], sr)
-        if tramos_voz is None and ev < ref * 1e-3:     # ventana sin voz (-30 dB del máximo)
+        # al menos media ventana con voz: una ventana con la cola de una palabra y un efecto
+        # entero no dice nada de inteligibilidad (medido en el #7: "dollars." acaba a 2,56 s y
+        # la caja registradora llena el resto -> -29,9 dB de un instante sin voz)
+        if (
+            tramos_voz is not None
+            and habla[(t >= t0) & (t < t0 + VENTANA_S)].sum() * c / sr < VENTANA_S / 2
+        ):
             continue
-        er = energia_banda(resto[i:i + w], sr)
+        ev = energia_banda(g * v[i : i + w], sr)
+        if (
+            tramos_voz is None and ev < ref * 1e-3
+        ):  # ventana sin voz (-30 dB del máximo)
+            continue
+        er = energia_banda(resto[i : i + w], sr)
         db = TECHO_DB if er <= 0 else min(TECHO_DB, 10 * np.log10(max(ev, 1e-20) / er))
         ventanas.append({"t": round(t0, 2), "db": round(float(db), 1)})
     dbs = np.array([x["db"] for x in ventanas]) if ventanas else np.array([TECHO_DB])
     malas = [x for x in ventanas if x["db"] < umbral_db]
-    return {"retardo_ms": round(1000 * lag / sr, 1), "ganancia": round(g, 3),
-            "mediana_db": round(float(np.median(dbs)), 1), "p10_db": round(float(np.percentile(dbs, 10)), 1),
-            "min_db": round(float(dbs.min()), 1), "n_ventanas": len(ventanas),
-            "pct_tapada": round(100 * len(malas) / max(1, len(ventanas)), 1),
-            "tapada": _tramos(malas), "umbral_db": umbral_db, "ventanas": ventanas}
+    return {
+        "retardo_ms": round(1000 * lag / sr, 1),
+        "ganancia": round(g, 3),
+        "mediana_db": round(float(np.median(dbs)), 1),
+        "p10_db": round(float(np.percentile(dbs, 10)), 1),
+        "min_db": round(float(dbs.min()), 1),
+        "n_ventanas": len(ventanas),
+        "pct_tapada": round(100 * len(malas) / max(1, len(ventanas)), 1),
+        "tapada": _tramos(malas),
+        "umbral_db": umbral_db,
+        "ventanas": ventanas,
+    }
 
 
 def _tramos(malas: list[dict]) -> list[dict]:
@@ -141,8 +179,12 @@ def _tramos(malas: list[dict]) -> list[dict]:
     return out
 
 
-def tramos_de_words(words: list[dict], margen: float = 0.05) -> list[tuple[float, float]]:
-    return [(w["start"] - margen, w["end"] + margen) for w in words if w["end"] > w["start"]]
+def tramos_de_words(
+    words: list[dict], margen: float = 0.05
+) -> list[tuple[float, float]]:
+    return [
+        (w["start"] - margen, w["end"] + margen) for w in words if w["end"] > w["start"]
+    ]
 
 
 def main() -> int:
@@ -153,16 +195,30 @@ def main() -> int:
     ap.add_argument("--umbral", type=float, default=UMBRAL_DB)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
-    tr = tramos_de_words(json.loads(Path(a.words).read_text(encoding="utf-8"))) if a.words else None
-    r = medir(decodificar(Path(a.mp4)), decodificar(Path(a.voz)), tr, umbral_db=a.umbral)
+    tr = (
+        tramos_de_words(json.loads(Path(a.words).read_text(encoding="utf-8")))
+        if a.words
+        else None
+    )
+    r = medir(
+        decodificar(Path(a.mp4)), decodificar(Path(a.voz)), tr, umbral_db=a.umbral
+    )
     if a.json:
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0
-    print(f"Voz sobre el fondo (banda 300-3400 Hz): mediana {r['mediana_db']} dB · p10 {r['p10_db']} dB · "
-          f"mín {r['min_db']} dB  (objetivo >= {r['umbral_db']} dB)")
-    print(f"Tiempo con la voz tapada: {r['pct_tapada']} % de {r['n_ventanas']} ventanas" +
-          "".join(f"\n  t={x['t']}-{x['t_fin']}s ({x['min_db']} dB)" for x in r["tapada"][:5]))
-    print(f"(retardo {r['retardo_ms']} ms, ganancia de la voz en la mezcla {r['ganancia']})")
+    print(
+        f"Voz sobre el fondo (banda 300-3400 Hz): mediana {r['mediana_db']} dB · p10 {r['p10_db']} dB · "
+        f"mín {r['min_db']} dB  (objetivo >= {r['umbral_db']} dB)"
+    )
+    print(
+        f"Tiempo con la voz tapada: {r['pct_tapada']} % de {r['n_ventanas']} ventanas"
+        + "".join(
+            f"\n  t={x['t']}-{x['t_fin']}s ({x['min_db']} dB)" for x in r["tapada"][:5]
+        )
+    )
+    print(
+        f"(retardo {r['retardo_ms']} ms, ganancia de la voz en la mezcla {r['ganancia']})"
+    )
     return 0
 
 
