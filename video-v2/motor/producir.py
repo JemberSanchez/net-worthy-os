@@ -1007,6 +1007,30 @@ def gancho_temprano(proy: Path, env: dict, u: dict) -> tuple[bool, str]:
     return gancho_previo(salida, u) if ok else (False, detalle)
 
 
+def captura_por_escena(proy: Path, sb: dict, env: dict, puerta) -> None:
+    """--auto, before the boceto: C1 dark hook, C2 and L1 on one snapshot per scene and text (the --previo
+    gates). Every failed full render on 3-dic carried a layout failure; a snapshot finds it without any render.
+    Stops before the boceto when one fails; L1 only warns here (see texto_previo)."""
+    import critico
+
+    html = (proy / "index.html").read_text(encoding="utf-8")
+    words = json.loads((proy / "assets" / "words.json").read_text(encoding="utf-8"))
+    m = critico.muestreo_previo(
+        sb, critico.plan_de_html(html), words, instantes_escena(html)
+    )
+    rub = critico.cargar_rubrica(proy)
+    u = {k: v for c in rub["criterios"].values() for k, v in c.items() if k != "nombre"}
+    puerta("gancho", *gancho_temprano(proy, env, u), seguir=True)
+    ok, detalle = hoja_previa(proy, env, m["todos"])
+    puerta("hoja", ok, detalle, seguir=True)
+    if ok:
+        puerta("texto", *texto_previo(proy, sb, m), seguir=True)
+    if malas := [
+        n for n in ("gancho", "hoja", "texto") if not DETALLES.get(n, (True,))[0]
+    ]:
+        raise SystemExit(f"✗ puertas fallidas: {', '.join(malas)}")
+
+
 def hoja_previa(
     proy: Path, env: dict, ts: list[float] | None = None, salida: Path | None = None
 ) -> tuple[bool, str]:
@@ -1420,6 +1444,8 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
         # first and alone: a dark hook found after the full preview cost ~24 min (huang-exit-largo, 18-nov)
         puerta("gancho", *gancho_temprano(proy, env, u))
     if boceto or "--boceto" in sys.argv:
+        if boceto and not exento and "--sin-critico" not in sys.argv:
+            captura_por_escena(proy, sb, env, puerta)
         # no contrast gate: the critic measures contrast on the boceto's own pixels
         # the carousel needs no video: measured beside the boceto, not found after the full render (5 runs, 3-dic)
         with ThreadPoolExecutor(1) as car_ex:
