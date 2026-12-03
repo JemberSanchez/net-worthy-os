@@ -1,0 +1,32 @@
+[
+  {
+    "ref": "newton-bubble",
+    "nombre": "Isaac Newton",
+    "gancho": "the genius who lost at least £10,000 in the South Sea bubble",
+    "fuentes": [
+      "https://physicstoday.aip.org/features/isaac-newton-and-the-perils-of-the-financial-south-sea",
+      "https://www-users.cse.umn.edu/~odlyzko/doc/mania13c.pdf"
+    ]
+  },
+  {
+    "ref": "grace-groner",
+    "nombre": "Grace Groner",
+    "gancho": "secretary who died with $7.2M (built; script fails G-COMODIN and G-TU: rewrite before render)",
+    "fuentes": ["https://en.wikipedia.org/wiki/Grace_Groner"]
+  },
+  {
+    "ref": "read-janitor",
+    "nombre": "Ronald Read",
+    "gancho": "janitor who died with $8M (v1 piece #7; script fails G-COMODIN and G-TU: rewrite before render)",
+    "fuentes": [
+      "https://en.wikipedia.org/wiki/Ronald_Read_(philanthropist)",
+      "https://www.cnbc.com/2016/08/29/janitor-secretly-amassed-an-8-million-fortune.html"
+    ]
+  },
+  {
+    "ref": "hetty-green",
+    "nombre": "Hetty Green",
+    "gancho": "'Witch of Wall Street', richest woman in America who lived like a pauper (figures still to verify)",
+    "fuentes": ["https://en.wikipedia.org/wiki/Hetty_Green"]
+  }
+]

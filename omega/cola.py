@@ -193,7 +193,9 @@ def _medios(tema: str, carpeta: Path) -> list[dict]:
 def preparar() -> str:
     t0 = time.time()
     clon = estado._clon()
-    print(estado.bajar())  # cloud: no local DB, so it restores; PC: never overwrites unsynced work
+    print(
+        estado.bajar()
+    )  # cloud: no local DB, so it restores; PC: never overwrites unsynced work
     pasos = []
     for p in PASOS:
         pasos.append(_correr(p))
@@ -244,11 +246,42 @@ def preparar() -> str:
     return f"{r} · cola con {len(temas)} tema(s) en {cola['segundos']} s"
 
 
-def mostrar(cola: dict, raiz: Path) -> str:
-    """The queue as /producir reads it: one block per topic, failures only for the pipeline."""
-    lineas = [
-        f"Cola preparada {cola['preparada']} UTC ({cola['segundos']} s en la nube)"
+def turno(con: sqlite3.Connection, banco) -> dict:
+    """News only after 3 character stories in a row (user decision 11-nov, docs/VIRALIDAD.md §7).
+
+    The scanner only sees news, so characters come from `video-v2/personajes.json`, in order.
+    """
+    ultimos = [
+        (st or "").startswith("character")
+        for (st,) in con.execute(
+            "SELECT d.story_type FROM production_video v LEFT JOIN production_dna d USING(production_ref)"
+            " WHERE v.platform='youtube' GROUP BY v.production_ref ORDER BY MIN(v.publish_at) DESC LIMIT 3"
+        )
     ]
+    if len(ultimos) == 3 and all(ultimos):
+        return {"tipo": "noticia", "personaje": None}
+    hechos = {r for (r,) in con.execute("SELECT production_ref FROM production_video")}
+    return {
+        "tipo": "personaje",
+        "personaje": next((p for p in banco if p["ref"] not in hechos), None),
+    }
+
+
+def _linea_turno(t: dict) -> str:
+    if t["tipo"] == "noticia":
+        return "TURNO: NOTICIA → tema 1 de la cola"
+    p = t["personaje"]
+    if not p:
+        return "TURNO: PERSONAJE, pero banco vacío (video-v2/personajes.json): añade personajes o usa la noticia"
+    return f"TURNO: PERSONAJE → {p['ref']} ({p['nombre']}): {p.get('gancho', '')} · fuentes: {' '.join(p.get('fuentes', []))}"
+
+
+def mostrar(cola: dict, raiz: Path, turno_: dict | None = None) -> str:
+    """The queue as /producir reads it: one block per topic, failures only for the pipeline."""
+    lineas = [_linea_turno(turno_)] if turno_ else []
+    lineas.append(
+        f"Cola preparada {cola['preparada']} UTC ({cola['segundos']} s en la nube)"
+    )
     for p in cola["pasos"]:
         if not p["ok"]:
             lineas.append(f"✗ {p['paso']}: {' | '.join(p['salida'][-3:])}")
@@ -286,9 +319,7 @@ def hojas_previas(decl: dict, cola_medios: Path) -> dict[str, Path]:
         return {}
     for t in json.loads(actual.read_text(encoding="utf-8"))["temas"]:
         for m in t.get("medios", []):
-            por_origen[_origen(m)] = (
-                cola_medios / t["ref"] / m["hoja"]
-            )
+            por_origen[_origen(m)] = cola_medios / t["ref"] / m["hoja"]
     out = {}
     for k, v in decl.items():
         h = por_origen.get(_origen(v))
