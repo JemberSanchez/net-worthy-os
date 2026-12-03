@@ -337,6 +337,15 @@ class PrevioTest(unittest.TestCase):
         self.assertEqual(len(fallos), 1, fallos)
         self.assertTrue(fallos[0]["detalle"].startswith('"Net Worthy" encima'), fallos[0]["detalle"])
 
+    def test_text_at_the_edge_is_a_warning_not_a_rerender(self):
+        """stefan-mandel: 12 C2 'toca el borde' over 11 renders, none a designed text cut (OCR glued the dimmed
+        document's 'a.' to the highlight; the ink sat 52 px in). `baja` never reaches severidad_bloquea."""
+        u = json.loads((RAIZ / "video-v2" / "motor" / "rubrica.json").read_text(encoding="utf-8"))["criterios"]["C1"]
+        frames = [self._frame(t, ("The pot was $27 million", [0, 645, 995, 753])) for t in (18.5, 19.0)]
+        diseno = [{"texto": "The pot was $27 million", "t0": 18.0, "t1": 20.0}]
+        fallos = pf.revisar_cajas(frames, diseno, {"pruebas": []}, [], u, lambda c, s, d, **k: {"criterio": c, "severidad": s, "detalle": d, **k}, lambda _t, _v: None)
+        self.assertEqual([(f["criterio"], f["severidad"]) for f in fallos], [("C2", "baja")], fallos)
+
     def test_preview_frames_are_matched_by_their_second(self):
         with tempfile.TemporaryDirectory() as d:
             for n in ("frame-00-at-1.99s.png", "frame-01-at-14.5s.png"):

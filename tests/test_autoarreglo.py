@@ -367,7 +367,9 @@ class ProyectoTemporal(unittest.TestCase):
         )
         carpeta = self.tmp / "anne-scheiber" / "assets" / "clips"
         carpeta.mkdir(parents=True)
-        shutil.copy(V2 / "anne-scheiber" / "index.html", carpeta.parents[1] / "index.html")
+        shutil.copy(
+            V2 / "anne-scheiber" / "index.html", carpeta.parents[1] / "index.html"
+        )
         lumas = {
             "maquina": 96.4,
             "apt": 168.1,
@@ -453,6 +455,16 @@ class ProyectoTemporal(unittest.TestCase):
         self.assertEqual(
             (self.proy / "storyboard.json").read_text(encoding="utf-8"), antes
         )
+
+
+NEGRO = {
+    "criterio": "C1",
+    "severidad": "alta",
+    "t": 30.6,
+    "t_fin": 30.8,
+    "escena": 12,
+    "detalle": "cuadros en negro",
+}
 
 
 class BucleProducirTest(unittest.TestCase):
@@ -543,7 +555,8 @@ class BucleProducirTest(unittest.TestCase):
         A.arreglar = arreglar
         orig_run = producir._run
         producir._run = lambda cmd: (
-            voces.append(cmd) or type("R", (), {"returncode": 0})
+            voces.append(cmd)
+            or type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})
         )
         try:
             with redirect_stdout(io.StringIO()):
@@ -565,6 +578,92 @@ class BucleProducirTest(unittest.TestCase):
         self.assertEqual(
             llamadas, [True, False]
         )  # one boceto, then the video to review
+
+    def critico_siempre(self, fallos):
+        """The critic reports the same `fallos` every round (a fix that does not hold)."""
+        inf = self.tmp / "renders" / "critica" / "informe.json"
+        inf.parent.mkdir(parents=True, exist_ok=True)
+        (self.tmp / "rubrica.json").write_text(
+            '{"severidad_bloquea": ["alta", "media"]}', encoding="utf-8"
+        )
+        llamadas = []
+
+        def falso(proy, **kw):
+            llamadas.append(kw.get("boceto", False))
+            producir.DETALLES.clear()
+            inf.write_text(
+                json.dumps({"rondas": [{"fallos": fallos}]}), encoding="utf-8"
+            )
+            t = time.time() + 1
+            os.utime(inf, (t, t))
+            return {"ok": True}
+
+        producir.producir = falso
+        return llamadas
+
+    def test_mismo_fallo_tras_2_renders_para(self):
+        """stefan-mandel: the same C1 'fixed' and re-rendered 4 times in one run, 11 renders in a day."""
+        llamadas = self.critico_siempre([NEGRO])
+        A.arreglar = lambda *a, **k: (
+            ["escena 12: fondo al clip más oscuro"],
+            [],
+            False,
+        )
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit):
+            producir.producir_auto(self.tmp)
+        self.assertEqual(llamadas, [True, True, False])  # 2 bocetos, then the video
+        self.assertTrue(
+            any("C1" in p and "escena 12" in p for p in producir.PENDIENTES)
+        )
+
+    def test_fallo_que_quedo_en_la_corrida_anterior_cuenta(self):
+        llamadas = self.critico_siempre([NEGRO])
+        (self.tmp / "renders" / "corridas.jsonl").write_text(
+            json.dumps(
+                {"pendientes": ["[alta] C1 t=30.6s-30.8s escena 12 · cuadros en negro"]}
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        A.arreglar = lambda *a, **k: (
+            ["escena 12: fondo al clip más oscuro"],
+            [],
+            False,
+        )
+        with redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+            producir.producir_auto(self.tmp)
+        self.assertEqual(llamadas, [True, False])
+
+    def test_voz_rehecha_que_sigue_con_v1_no_re_renderiza(self):
+        """voz.py already says when the silence stays ('⚠ V1 queda'): no render to find that out."""
+        v1 = {
+            "criterio": "V1",
+            "severidad": "media",
+            "t": 20.4,
+            "t_fin": 21.0,
+            "escena": 9,
+            "detalle": 'silencio de 0.62s dentro de frase tras "closed:"',
+        }
+        llamadas = self.critico_siempre([v1])
+        A.arreglar = lambda *a, **k: ([], ["[media] V1 ..."], True)
+        orig_run = producir._run
+        producir._run = lambda cmd: type(
+            "R",
+            (),
+            {
+                "returncode": 0,
+                "stdout": '⚠ V1 queda: silencio de 0.62s tras "closed:" (t=20.4s)\n',
+                "stderr": "",
+            },
+        )
+        try:
+            with redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                producir.producir_auto(self.tmp)
+        finally:
+            producir._run = orig_run
+        self.assertEqual(llamadas, [True, False])
+        self.assertTrue(any("V1 queda" in p for p in producir.PENDIENTES))
 
     def test_informe_viejo_del_critico_no_cuenta(self):
         llamadas = self.critico_falla(0)

@@ -1366,7 +1366,9 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
         )
     if malas := [p["puerta"] for p in qa["puertas"] if not p["ok"]]:
         raise SystemExit(f"✗ puertas fallidas: {', '.join(malas)}")
-    if "--puertas" in sys.argv:  # A4: Claude checks the storyboard while writing, no voice or render
+    if (
+        "--puertas" in sys.argv
+    ):  # A4: Claude checks the storyboard while writing, no voice or render
         print("✓ puertas estáticas en verde")
         return qa
     if not (proy / "assets" / "voice.mp3").exists():
@@ -1763,10 +1765,37 @@ def producir_auto(proy: Path, critico_: bool = True) -> dict:
     return qa
 
 
+CLAVE_RX = re.compile(r"\[\w+\] ([A-Z]+\d+) (?:t=\S+ )?(?:escena (\d+) · )?")
+
+
+def _claves(fallos: list[dict], bloquean: tuple) -> dict:
+    """(code, scene) of the blocking critic failures: what 'the same failure' means across renders."""
+    return {
+        (f["criterio"], f.get("escena")): f
+        for f in fallos
+        if f.get("criterio") and f.get("severidad") in bloquean
+    }
+
+
+def _claves_corrida_anterior(proy: Path) -> set:
+    """Failures the last run left pending: its render counts as the first of two (stefan-mandel ran
+    the same C2/V1/A1 three runs in a row)."""
+    reg = proy / "renders" / "corridas.jsonl"
+    lineas = reg.read_text(encoding="utf-8").splitlines() if reg.exists() else []
+    if not lineas:
+        return set()
+    out = set()
+    for p in json.loads(lineas[-1]).get("pendientes") or []:
+        if m := CLAVE_RX.search(p):
+            out.add((m.group(1), int(m.group(2)) if m.group(2) else None))
+    return out
+
+
 def _rondas_auto(proy: Path, critico_: bool, boceto: bool) -> dict:
     import autoarreglo
 
     bloquean, voz_rehecha = ("alta",), False
+    vistos = _claves_corrida_anterior(proy)
     for ronda in range(RONDAS_AUTO + 1):
         t0, fallo, qa = time.time(), None, None
         try:
@@ -1797,7 +1826,39 @@ def _rondas_auto(proy: Path, critico_: bool, boceto: bool) -> dict:
         rehacer_voz = rehacer_voz and not voz_rehecha
         for h in hechos:
             print(f"🔧 auto {ronda + 1}: {h}")
-        if not (hechos or rehacer_voz) or ronda == RONDAS_AUTO:
+        claves = _claves(
+            (informe.get("rondas") or [informe])[-1].get("fallos") or []
+            if informe
+            else [],
+            bloquean,
+        )
+        # the same code+scene after 2 renders: a 3rd render of the same fix will not hold either
+        repetidos = [f for k, f in claves.items() if k in vistos]
+        vistos |= set(claves)
+        if repetidos:
+            import critico
+
+            pendientes += [
+                f"se repite tras 2 renders: {critico.linea(f)}"
+                for f in repetidos
+                if critico.linea(f) not in pendientes
+            ]
+        if rehacer_voz and not repetidos and ronda < RONDAS_AUTO:
+            voz_rehecha = True
+            r = _run([PY, str(MOTOR / "voz.py"), str(proy), "--forzar"])
+            print(f"🔧 auto {ronda + 1}: voz re-sintetizada ({r.returncode})")
+            # voz.py measures the same V1 rule itself: if the silence stays, a render only repeats that
+            queda = [
+                x
+                for x in (r.stdout or "").splitlines()
+                if "V1 queda" in x or x.startswith("✗")
+            ] + (
+                [] if r.returncode == 0 else (r.stderr or "").strip().splitlines()[-1:]
+            )
+            if queda:
+                pendientes += queda
+                rehacer_voz = False
+        if not (hechos or rehacer_voz) or ronda == RONDAS_AUTO or repetidos:
             PENDIENTES[:] = pendientes
             for x in pendientes:
                 print(f"  pendiente: {x}")
@@ -1805,10 +1866,6 @@ def _rondas_auto(proy: Path, critico_: bool, boceto: bool) -> dict:
                 f"✗ --auto: {len(pendientes)} fallo(s) sin arreglo mecánico tras {ronda + 1} ronda(s)"
                 + (" (el último arreglo no se volvió a medir)" if hechos else "")
             )
-        if rehacer_voz:
-            voz_rehecha = True
-            r = _run([PY, str(MOTOR / "voz.py"), str(proy), "--forzar"])
-            print(f"🔧 auto {ronda + 1}: voz re-sintetizada ({r.returncode})")
     raise AssertionError("unreachable")
 
 

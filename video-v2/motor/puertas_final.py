@@ -204,8 +204,8 @@ def revisar_cajas(
         out.append(
             fallo(
                 "C2",
-                "media",
-                f'"{c["texto"]}" toca el borde según el OCR: mira si está cortado (OCR infla las cajas; 2 de 2 avisos en 11 vídeos fueron falsos)',
+                "baja",  # a warning, never a re-render: 0 of 5 measured hits were designed text cut (stefan-mandel, 3-dec)
+                f'"{c["texto"]}" toca el borde según el OCR: mira si está cortado (OCR infla las cajas o lee el documento recortado por el zoom; 0 de 5 avisos medidos eran un rótulo cortado)',
                 t=c["t"],
                 t_fin=c["t_fin"],
                 escena=escena_en(c["t"], vs),
