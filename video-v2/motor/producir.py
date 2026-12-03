@@ -376,12 +376,35 @@ def loudnorm_2pasos(crudo: Path, final: Path) -> tuple[bool, str]:
             if lufs is None or tp is None or tp > TP_MAX:
                 break  # este techo no aguanta el pico: siguiente
             if abs(lufs - LUFS_OBJ) <= 0.8:
+                ok, det = comprimir_video(final)
+                if not ok:
+                    return False, det
                 return True, (
                     f"entrada {med['input_i']} LUFS / {med['input_tp']} dBTP · +{g:.2f} dB, "
                     f"techo {lim:g} dB -> {lufs} LUFS / {tp} dBTP"
                 )
             g += LUFS_OBJ - lufs
     return False, "ningún techo cumple pico y loudness a la vez: " + "; ".join(probado)
+
+
+def comprimir_video(mp4: Path) -> tuple[bool, str]:
+    """Caps the video at 8 Mbps, audio copied (loudness untouched). The render's ~15 Mbps (63 MB) took ~8 min to
+    YouTube and stalled Instagram twice on 3-dic; capped: 17 MB, SSIM 0.993 vs the original, +7.8 s (grace-groner).
+    The platforms re-encode anyway."""
+    tmp = mp4.with_name(mp4.stem + ".tope.mp4")
+    r = _run(
+        [
+            "ffmpeg", "-v", "error", "-y", "-i", str(mp4),
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p",
+            "-c:a", "copy", "-movflags", "+faststart", str(tmp),
+        ]
+    )  # fmt: skip
+    if r.returncode != 0:
+        tmp.unlink(missing_ok=True)
+        return False, "comprimir vídeo: " + r.stderr[-300:]
+    tmp.replace(mp4)
+    return True, ""
 
 
 def lufs_y_pico(mp4: Path) -> tuple[float | None, float | None]:
