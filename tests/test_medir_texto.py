@@ -211,6 +211,55 @@ class ConfirmarContrasteTest(unittest.TestCase):
         )
         self.assertEqual(len(out), 1)
 
+    def test_reencontrado_en_trozos_se_confirma_bien(self):
+        # james-howells 4-dic t=21.0: after the fade-in the OCR split the plated caption at its highlight
+        bc = [
+            {
+                "t": 21.0,
+                "t_fin": 21.0,
+                "texto": "the landfill infstead",
+                "contraste": 2.56,
+            }
+        ]
+        trozos = [
+            {"texto": "the landfill", "contraste": 14.68},
+            {"texto": "instead", "contraste": 12.0},
+        ]
+        self.assertEqual(T.confirmar_contraste(bc, lambda t: trozos), [])
+
+    def test_trozo_bajo_mantiene_el_fallo(self):
+        bc = [
+            {
+                "t": 21.0,
+                "t_fin": 21.0,
+                "texto": "the landfill infstead",
+                "contraste": 2.56,
+            }
+        ]
+        trozos = [
+            {"texto": "the landfill", "contraste": 14.68},
+            {"texto": "instead", "contraste": 2.1},
+        ]
+        self.assertEqual(len(T.confirmar_contraste(bc, lambda t: trozos)), 1)
+
+    def test_trozo_corto_no_basta(self):
+        bc = [
+            {
+                "t": 21.0,
+                "t_fin": 21.0,
+                "texto": "the landfill infstead",
+                "contraste": 2.56,
+            }
+        ]
+        self.assertEqual(
+            len(
+                T.confirmar_contraste(
+                    bc, lambda t: [{"texto": "the", "contraste": 9.0}]
+                )
+            ),
+            1,
+        )
+
     def test_varios_frames_no_se_remide(self):
         visto = []
         bc = [{"t": 5.0, "t_fin": 6.0, "texto": "JUST QUIT", "contraste": 2.0}]
