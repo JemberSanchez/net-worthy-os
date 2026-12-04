@@ -102,9 +102,24 @@ class StoryboardError(ValueError):
 
 
 # ───────────────────────────── utilidades de texto ─────────────────────────────
+# shortcut: set by _html for the page it is building (one build at a time); a parameter if that changes
+_PLACA = False
+
+
 def txt(s: str) -> str:
-    """Escapa HTML y convierte *énfasis* en dorado."""
-    return re.sub(r"\*([^*]+)\*", r'<span class="gold">\1</span>', html.escape(s or ""))
+    """Escapa HTML y convierte *énfasis* en dorado (con placa por línea si la página la lleva)."""
+    t = re.sub(r"\*([^*]+)\*", r'<span class="gold">\1</span>', html.escape(s or ""))
+    return f'<span class="pl">{t}</span>' if _PLACA else t
+
+
+def con_placa(sb: dict, publicadas: list[str] | None = None) -> bool:
+    """`texto_placa` decides; by default only unpublished refs, so published pages never change."""
+    if "texto_placa" in sb:
+        return bool(sb["texto_placa"])
+    import guionista
+
+    pub = guionista.refs_publicadas() if publicadas is None else publicadas
+    return sb.get("ref") not in pub
 
 
 def nrm(w: str) -> str:
@@ -1177,9 +1192,7 @@ def plan(sb: dict, words: list[dict]) -> dict:
                             OPACIDAD_NITIDO if nitido else OPACIDAD_AUTO,
                         ),
                         desenfoque=(
-                            "fuerte"
-                            if s.get("fondo_suave") or suave_siempre
-                            else False
+                            "fuerte" if s.get("fondo_suave") or suave_siempre else False
                         )
                         if nitido
                         else True,
@@ -1297,6 +1310,9 @@ def plan(sb: dict, words: list[dict]) -> dict:
             for j, x in enumerate(sb.get("pruebas") or [])
         ],
     }
+    # only when on: the plan is inlined in the page, so published hashes stay
+    if con_placa(sb):
+        out["placa"] = True
     if largo:  # short plans stay byte-identical (tests/test_formato_regresion.py)
         out.update(tipo_video="largo", W=dims[0], H=dims[1])
     if ed:
@@ -1673,6 +1689,15 @@ def lista_sfx(p: dict) -> list[tuple[str, float, float]]:
 
 
 def _html(p: dict) -> str:
+    global _PLACA
+    _PLACA = bool(p.get("placa"))
+    try:
+        return _pagina(p)
+    finally:
+        _PLACA = False
+
+
+def _pagina(p: dict) -> str:
     tpl = (MOTOR / "plantilla.tpl").read_text(encoding="utf-8")
     esc_html = []
     for k, s in enumerate(p["escenas"]):
@@ -1717,11 +1742,14 @@ def _html(p: dict) -> str:
     rep = {
         "__W__": str(p.get("W", 1080)),
         "__H__": str(p.get("H", 1920)),
-        "__CSSANCHO__": (MOTOR / "plantilla-ancho.css")
-        .read_text(encoding="utf-8")
-        .rstrip()
-        if largo
-        else "",
+        "__CSSANCHO__": "\n".join(
+            (MOTOR / f).read_text(encoding="utf-8").rstrip()
+            for f, si in (
+                ("plantilla-ancho.css", largo),
+                ("plantilla-placa.css", p.get("placa")),
+            )
+            if si
+        ),
         "__PRUEBAS__": html_pruebas(p),
         "__TEMA__": f"{p['tema']} {p.get('aspecto', '')} tipo-{p['tipografia']}{' ancho' if largo else ''}".strip(),
         "__AVISOFIN__": (

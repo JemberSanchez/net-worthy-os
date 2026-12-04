@@ -1,0 +1,44 @@
+/* texto_placa: each text block sits on its own plate, so legibility no longer depends on the footage (tests/test_texto_placa.py).
+   inline-block, not inline: an inline background spans the font's tall content box and, with tight display
+   line-heights, covered the line above and the kicker (hetty-green snapshot, 4-dic). */
+.pl {
+  display: inline-block;
+  max-width: 100%;
+  background: rgba(10, 26, 20, 0.9);
+  padding: 0.14em 0.22em;
+}
+/* counters: motor.js rewrites their textContent, so the plate goes on the element itself */
+.money,
+.yr,
+.cnt .n {
+  background: rgba(10, 26, 20, 0.9);
+  padding: 0.14em 0.22em;
+}
+.money {
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
+}
+.cnt .n {
+  display: inline-block;
+}
+#root.claro .pl,
+#root.claro .money,
+#root.claro .yr,
+#root.claro .cnt .n {
+  background: rgba(242, 236, 223, 0.9);
+}
+.scene.papel .pl,
+.scene.papel .money,
+.scene.papel .yr,
+.scene.papel .cnt .n {
+  background: rgba(242, 236, 223, 0.9);
+}
+.plate .pl,
+.pill .pl,
+.cheque .pl,
+.boton .pl {
+  background: none;
+  padding: 0;
+}
