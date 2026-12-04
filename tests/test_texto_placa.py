@@ -86,6 +86,16 @@ class Contraste(unittest.TestCase):
             self.assertEqual(_placa(sel), _placa("#root.claro .pl"), sel)
 
 
+class Ancho(unittest.TestCase):
+    def test_la_placa_no_quita_ancho_al_texto(self):
+        """E17 (james-howells): 0.22em of side padding cost a 210 px title ~92 px, so 24-27 letter titles
+        wrapped into 3-4 lines and ran into the kicker. A matching negative margin keeps the wrap of a page
+        without plates; the plate overhangs instead."""
+        regla = re.search(r"(?m)^\.pl\s*\{([^}]*)\}", CSS).group(1)
+        lado = re.search(r"padding:\s*[\d.]+em\s+([\d.]+em)", regla).group(1)
+        self.assertRegex(regla, rf"margin:\s*0\s+-{re.escape(lado)}\s*;")
+
+
 class Marcado(unittest.TestCase):
     def setUp(self):
         self.addCleanup(setattr, c, "_PLACA", False)
