@@ -6,6 +6,8 @@
   max-width: 100%;
   background: rgba(10, 26, 20, 0.9);
   padding: 0.14em 0.22em;
+  /* the side padding overhangs instead of narrowing the text: same line breaks as without plates (E17) */
+  margin: 0 -0.22em;
 }
 /* counters: motor.js rewrites their textContent, so the plate goes on the element itself */
 .money,
@@ -41,4 +43,5 @@
 .boton .pl {
   background: none;
   padding: 0;
+  margin: 0;
 }
