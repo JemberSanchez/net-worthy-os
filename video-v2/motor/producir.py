@@ -1424,14 +1424,10 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
     if (
         proy.name not in puertas.ANTERIORES
     ):  # voz.py leaves its best take when none passes: it does not get built
-        rotas = voz.pausas_rotas(
-            json.loads((proy / "assets" / "words.json").read_text(encoding="utf-8"))
-        )
-        puerta(
-            "pausas",
-            not rotas,
-            "\n".join(r["detalle"] for r in rotas) or "sin pausas rotas",
-        )
+        words = json.loads((proy / "assets" / "words.json").read_text(encoding="utf-8"))
+        malas = [r["detalle"] for r in voz.pausas_rotas(words)]
+        malas += [v] if (v := voz.velocidad_fuera(words)) else []
+        puerta("pausas", not malas, "\n".join(malas) or "sin pausas rotas")
     r = _run([PY, str(MOTOR / "construir.py"), str(proy)], env=env)
     puerta(
         "build",

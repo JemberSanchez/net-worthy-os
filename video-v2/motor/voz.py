@@ -107,7 +107,6 @@ def _a_words(palabras: list[dict]) -> list[dict]:
 def pausas_rotas(words: list[dict]) -> list[dict]:
     """V1 over the aligned words: the same function the critic runs, here before anything is built."""
     import medir_voz
-
     import puertas_final as pf
 
     u = _v1()
@@ -116,6 +115,23 @@ def pausas_rotas(words: list[dict]) -> list[dict]:
     )
     return pf.pausas_sin_puntuacion(
         rv, [], u, lambda _c, _s, d, **k: {"detalle": d, **k}, lambda _t, _vs: None
+    )
+
+
+def velocidad_fuera(words: list[dict]) -> str | None:
+    """V1 speed over the aligned words, the number the critic reads (same words.json), before any build."""
+    import medir_voz
+
+    u = _v1()
+    wpm = medir_voz.medir(words)["wpm"]
+    if u["wpm_min"] <= wpm <= u["wpm_max"]:
+        return None
+    if wpm <= 0:
+        return "voz sin palabras alineadas: velocidad no medida"
+    meta = (u["wpm_min"] + u["wpm_max"]) / 2
+    return (
+        f"voz a {wpm:.0f} palabras/min (fuera de {u['wpm_min']}-{u['wpm_max']}): "
+        f"multiplica `voz.speed` por {meta / wpm:.2f} y re-sintetiza (--forzar)"
     )
 
 

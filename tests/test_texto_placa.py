@@ -1,0 +1,109 @@
+"""texto_placa: every text line on its own plate, so legibility holds over ANY footage (L1/E9/E22).
+
+The guarantee is computed, not eyeballed: each theme's text colours over its plate composited on pure
+white and pure black. Body text (ink, mute) >= 4.5:1; accents (gold/green/red, only used on large
+type) >= 3:1, the WCAG AA large-text bar the contrast gate enforces.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(RAIZ), str(RAIZ / "video-v2" / "motor"), str(RAIZ / "tools")]
+
+import construir as c
+
+TPL = (c.MOTOR / "plantilla.tpl").read_text(encoding="utf-8")
+CSS = (c.MOTOR / "plantilla-placa.css").read_text(encoding="utf-8")
+
+
+def _lum(h: str) -> float:
+    v = [int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    v = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+
+
+def _ratio(a: str, b: str) -> float:
+    x, y = sorted((_lum(a), _lum(b)))
+    return (y + 0.05) / (x + 0.05)
+
+
+def _vars(selector: str) -> dict[str, str]:
+    bloque = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", TPL).group(1)
+    return dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6})", bloque))
+
+
+def _placa(selector: str) -> tuple[tuple[int, ...], float]:
+    m = re.search(
+        re.escape(selector)
+        + r"[^{]*\{[^}]*background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)",
+        CSS,
+    )
+    return tuple(int(x) for x in m.groups()[:3]), float(m.group(4))
+
+
+def _peor(texto: str, placa: tuple[tuple[int, ...], float]) -> float:
+    rgb, a = placa
+    return min(
+        _ratio(texto, "#" + "".join(f"{round(a * x + (1 - a) * u):02x}" for x in rgb))
+        for u in (0, 255)
+    )
+
+
+class Contraste(unittest.TestCase):
+    def test_cada_color_de_cada_tema_se_lee_sobre_cualquier_fondo(self):
+        base = _vars(":root")
+        temas = {
+            "oscuro": (base, _placa(".pl")),
+            "editorial": ({**base, **_vars("#root.editorial")}, _placa(".pl")),
+            "claro": ({**base, **_vars("#root.claro")}, _placa("#root.claro .pl")),
+        }
+        fallos = []
+        for tema, (v, placa) in temas.items():
+            colores = {
+                "ink": v["ink"],
+                "mute": v["mute"],
+                "gold": v["gold"],
+                "green": v["green"],
+                "red": v["red-txt"],
+            }
+            for nombre, hexa in colores.items():
+                minimo = 4.5 if nombre in ("ink", "mute") else 3.0
+                r = _peor(hexa, placa)
+                if r < minimo:
+                    fallos.append(f"{tema}/{nombre} {r:.2f} < {minimo}")
+        self.assertEqual(fallos, [])
+
+    def test_papel_editorial_usa_la_placa_clara(self):
+        self.assertEqual(_placa(".scene.papel .pl"), _placa("#root.claro .pl"))
+
+    def test_contadores_claros_llevan_placa_clara(self):
+        for sel in ("#root.claro .yr", ".scene.papel .money"):
+            self.assertEqual(_placa(sel), _placa("#root.claro .pl"), sel)
+
+
+class Marcado(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(setattr, c, "_PLACA", False)
+
+    def test_txt_envuelve_solo_con_placa(self):
+        self.assertEqual(c.txt("a *b*"), 'a <span class="gold">b</span>')
+        c._PLACA = True
+        self.assertEqual(
+            c.txt("a *b*"), '<span class="pl">a <span class="gold">b</span></span>'
+        )
+
+    def test_placa_por_defecto_solo_en_refs_no_publicadas(self):
+        sb = {"ref": "nueva"}
+        self.assertTrue(c.con_placa(sb, publicadas=[]))
+        self.assertFalse(c.con_placa(sb, publicadas=["nueva"]))
+        self.assertFalse(c.con_placa({**sb, "texto_placa": False}, publicadas=[]))
+        self.assertTrue(c.con_placa({**sb, "texto_placa": True}, publicadas=["nueva"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
