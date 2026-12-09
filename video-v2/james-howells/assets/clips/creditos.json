@@ -1,0 +1,46 @@
+[
+ {
+  "archivo": "dron.src",
+  "origen": "pexels",
+  "titulo": "pexels:12159333",
+  "autor": "Andrey Kirievskiy",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/drone-footage-of-a-large-landfill-12159333/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "vertedero.src",
+  "origen": "pexels",
+  "titulo": "pexels:11843113",
+  "autor": "Ivan A",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/top-view-of-a-landfill-11843113/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "disco.src",
+  "origen": "pexels",
+  "titulo": "pexels:7841655",
+  "autor": "Mario Aranda",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/close-up-shot-of-a-hard-drive-7841655/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "excavadora.src",
+  "origen": "pexels",
+  "titulo": "pexels:31264430",
+  "autor": "Adem Albayrak",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/aerial-shot-of-excavator-in-action-digging-soil-31264430/",
+  "desde": 0.0
+ }
+]

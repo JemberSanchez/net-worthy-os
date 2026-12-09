@@ -1,0 +1,46 @@
+[
+ {
+  "archivo": "monedas.src",
+  "origen": "pexels",
+  "titulo": "pexels:12033695",
+  "autor": "Towfiqu barbhuiya",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/pulling-coins-out-of-jar-12033695/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "imprenta.src",
+  "origen": "pexels",
+  "titulo": "pexels:29906415",
+  "autor": "Everett Bumstead",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/industrial-printing-press-in-operation-with-machinery-29906415/",
+  "desde": 2.0
+ },
+ {
+  "archivo": "contar.src",
+  "origen": "pexels",
+  "titulo": "pexels:6326929",
+  "autor": "kaboompics",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/person-couting-money-6326929/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "frasco.src",
+  "origen": "pexels",
+  "titulo": "pexels:34282980",
+  "autor": "Just For Music And Film",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/euro-coins-falling-into-glass-jar-for-savings-34282980/",
+  "desde": 0.0
+ }
+]

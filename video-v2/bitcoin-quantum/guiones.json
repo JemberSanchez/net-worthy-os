@@ -1,0 +1,147 @@
+{
+  "estructuras": [
+    {
+      "id": "contradiccion",
+      "nombre": "contradiccion",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "The NSA, America's codebreaking agency, says the encryption you rely on faces no immediate threat."
+        },
+        {
+          "id": "f2",
+          "texto": "Bitcoin fell twelve percent anyway."
+        },
+        {
+          "id": "f3",
+          "texto": "Because AI labs found cracks in some encryption, so the NSA urged quantum-proof codes."
+        },
+        {
+          "id": "f4",
+          "texto": "Then Apple, Google and Microsoft backed that call.",
+          "giro": true
+        },
+        {
+          "id": "f5",
+          "texto": "Traders ran, and over two billion dollars in bullish bets got wiped out."
+        },
+        {
+          "id": "f6",
+          "texto": "Then coins from the Satoshi era, mined in 2009, started moving."
+        },
+        {
+          "id": "f7",
+          "texto": "The bull case: there's no public evidence bitcoin's code is broken.",
+          "giro": true
+        },
+        {
+          "id": "f8",
+          "texto": "The risk: fixing it needs the whole network to agree."
+        },
+        {
+          "id": "f9",
+          "texto": "Crypto can crash on a warning, not a hack. This is not advice.",
+          "giro": true
+        },
+        {
+          "id": "f10",
+          "texto": "So if there's no immediate threat, who's really panicking?"
+        }
+      ]
+    },
+    {
+      "id": "error",
+      "nombre": "error comun",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Bitcoin, the coin sold as unbreakable math, just fell twelve percent on a warning."
+        },
+        {
+          "id": "f2",
+          "texto": "Most people think a hacker broke it."
+        },
+        {
+          "id": "f3",
+          "texto": "Nobody did. But AI labs found cracks in some encryption, so the NSA told agencies to hurry to quantum-proof codes.",
+          "giro": true
+        },
+        {
+          "id": "f4",
+          "texto": "Then Apple, Google and Microsoft backed that call."
+        },
+        {
+          "id": "f5",
+          "texto": "So traders ran, and over two billion dollars in bullish bets got wiped out."
+        },
+        {
+          "id": "f6",
+          "texto": "Then coins from 2009, the Satoshi era, started moving."
+        },
+        {
+          "id": "f7",
+          "texto": "The bull case: the NSA itself says there's no immediate threat.",
+          "giro": true
+        },
+        {
+          "id": "f8",
+          "texto": "The risk: fixing bitcoin needs the whole network to agree."
+        },
+        {
+          "id": "f9",
+          "texto": "This is not advice."
+        },
+        {
+          "id": "f10",
+          "texto": "So is bitcoin's math broken, or just its nerves?"
+        }
+      ]
+    }
+  ],
+  "ganchos": [
+    {
+      "id": "g1",
+      "texto": "The NSA, America's codebreaking agency, says the encryption you rely on faces no immediate threat."
+    },
+    {
+      "id": "g2",
+      "texto": "Bitcoin, the coin sold as unbreakable math, just fell twelve percent on a warning."
+    },
+    {
+      "id": "g3",
+      "texto": "Cloudflare's boss, Matthew Prince, told you not to ignore this, and bitcoin fell twelve percent."
+    }
+  ],
+  "juicio": {
+    "contradiccion": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Gancho plantea contradiccion (sin amenaza, pero cae 12%); mitad avanza historia (traders huyen, monedas Satoshi se mueven)."
+    },
+    "error": {
+      "una_idea": 4,
+      "bucle_abierto": 3,
+      "giro": 4,
+      "nota": "Error comun claro, pero la respuesta (nadie lo hackeo) llega en f3: bucle se cierra pronto."
+    },
+    "contradiccion+g1": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Mitad (f5-f6) avanza la historia: huyen traders, se mueven monedas de 2009."
+    },
+    "contradiccion+g2": {
+      "una_idea": 3,
+      "bucle_abierto": 3,
+      "giro": 4,
+      "nota": "Pierde la contradiccion del gancho; sin espectador ni bucle."
+    },
+    "contradiccion+g3": {
+      "una_idea": 3,
+      "bucle_abierto": 3,
+      "giro": 4,
+      "nota": "Nombre poco conocido sin explicar; sin bucle."
+    }
+  }
+}

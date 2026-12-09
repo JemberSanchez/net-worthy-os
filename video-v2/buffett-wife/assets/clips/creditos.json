@@ -1,0 +1,57 @@
+[
+ {
+  "archivo": "pareja.src",
+  "origen": "pexels",
+  "titulo": "pexels:8971157",
+  "autor": "SHVETS production",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/elderly-couple-holding-hands-8971157/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "firma.src",
+  "origen": "pexels",
+  "titulo": "pexels:8439245",
+  "autor": "Kampus Production",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/a-person-signing-a-document-8439245/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "calculadora.src",
+  "origen": "pexels",
+  "titulo": "pexels:7710766",
+  "autor": "kaboompics",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/a-person-using-a-calculator-7710766/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "monedas.src",
+  "origen": "pexels",
+  "titulo": "pexels:5651783",
+  "autor": "Tima Miroshnichenko",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/close-up-video-of-coins-5651783/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "reloj.src",
+  "origen": "pexels",
+  "titulo": "pexels:7703941",
+  "autor": "Ivan S",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/an-hourglass-on-a-stone-slab-7703941/",
+  "desde": 0.0
+ }
+]

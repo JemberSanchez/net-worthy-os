@@ -1,0 +1,60 @@
+{
+  "production_ref": "buffett-wife",
+  "hook_type": "contrast",
+  "story_type": "character_life",
+  "cta_type": "share",
+  "renderer_version": "v2-hyperframes",
+  "length_s": 40,
+  "blocks": [
+    {
+      "block": "f1",
+      "technique": "anios",
+      "length_s": 8.28
+    },
+    {
+      "block": "f2",
+      "technique": "revelacion",
+      "length_s": 4.06
+    },
+    {
+      "block": "f3",
+      "technique": "foto",
+      "length_s": 2.04
+    },
+    {
+      "block": "f4",
+      "technique": "puntos",
+      "length_s": 2.91
+    },
+    {
+      "block": "f5",
+      "technique": "v2-storyboard",
+      "length_s": 4.13
+    },
+    {
+      "block": "f6",
+      "technique": "titulo",
+      "length_s": 2.58
+    },
+    {
+      "block": "f7",
+      "technique": "revelacion",
+      "length_s": 2.08
+    },
+    {
+      "block": "f8",
+      "technique": "lista",
+      "length_s": 5.02
+    },
+    {
+      "block": "f9",
+      "technique": "titulo",
+      "length_s": 4.6
+    },
+    {
+      "block": "f10",
+      "technique": "titulo",
+      "length_s": 4.44
+    }
+  ]
+}

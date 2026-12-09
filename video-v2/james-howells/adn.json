@@ -1,0 +1,60 @@
+{
+  "production_ref": "james-howells",
+  "hook_type": "mystery",
+  "story_type": "character",
+  "cta_type": "none",
+  "renderer_version": "v2-hyperframes",
+  "length_s": 34,
+  "blocks": [
+    {
+      "block": "f1",
+      "technique": "foto+clip",
+      "length_s": 3.7
+    },
+    {
+      "block": "f2",
+      "technique": "foto+clip",
+      "length_s": 3.6
+    },
+    {
+      "block": "f3",
+      "technique": "foto+clip",
+      "length_s": 4.48
+    },
+    {
+      "block": "f4",
+      "technique": "revelacion",
+      "length_s": 2.98
+    },
+    {
+      "block": "f5",
+      "technique": "foto+clip",
+      "length_s": 2.88
+    },
+    {
+      "block": "f6",
+      "technique": "lista",
+      "length_s": 2.32
+    },
+    {
+      "block": "f7",
+      "technique": "foto+clip",
+      "length_s": 2.7
+    },
+    {
+      "block": "f8",
+      "technique": "revelacion",
+      "length_s": 2.34
+    },
+    {
+      "block": "f9",
+      "technique": "titulo",
+      "length_s": 3.44
+    },
+    {
+      "block": "f10",
+      "technique": "contador3d",
+      "length_s": 5.66
+    }
+  ]
+}

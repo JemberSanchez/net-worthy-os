@@ -1,0 +1,32 @@
+[
+ {
+  "archivo": "chip.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Google Sycamore Chip 001.png",
+  "autor": "Google (https://www.youtube.com/channel/UCK8sQmJBp8GCxrOtXWBpyEA)",
+  "licencia": "CC BY 3.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/3.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Google_Sycamore_Chip_001.png"
+ },
+ {
+  "archivo": "rack.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Rear of rack at NERSC data center - closeup.jpg",
+  "autor": "Derrick Coetzee from Berkeley, CA, USA",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Rear_of_rack_at_NERSC_data_center_-_closeup.jpg"
+ },
+ {
+  "archivo": "fridge.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Dilution Fridge with Quantum Processors Enclosed 008 8K.png",
+  "autor": "OJB Quantum",
+  "licencia": "CC BY 4.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Dilution_Fridge_with_Quantum_Processors_Enclosed_008_8K.png"
+ }
+]

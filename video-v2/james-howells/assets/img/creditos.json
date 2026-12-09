@@ -1,0 +1,32 @@
+[
+ {
+  "archivo": "puente.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Newport Transporter Bridge (16634544154).jpg",
+  "autor": "Alex Liivet from Chester, United Kingdom",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Newport_Transporter_Bridge_(16634544154).jpg"
+ },
+ {
+  "archivo": "newport.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Newport, Monmouthshire (1128779).jpg",
+  "autor": "Gastineau, Henry G., 1791-1876 Lacey, Samuel, fl. 1818-1857",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Newport,_Monmouthshire_(1128779).jpg"
+ },
+ {
+  "archivo": "whitepaper.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Bitcoin-whitepaper-poster page-0001.jpg",
+  "autor": "Satoshi Nakamoto",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Bitcoin-whitepaper-poster_page-0001.jpg"
+ }
+]

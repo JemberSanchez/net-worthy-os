@@ -1,0 +1,154 @@
+{
+  "estructuras": [
+    {
+      "id": "contra",
+      "nombre": "contradiccion",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Hetty Green, the richest woman in America, lived cheaper than you."
+        },
+        {
+          "id": "f2",
+          "texto": "She kept moving apartments to dodge New York's tax man."
+        },
+        {
+          "id": "f3",
+          "texto": "Reporters called her the Witch of Wall Street.",
+          "giro": true
+        },
+        {
+          "id": "f4",
+          "texto": "In nineteen-oh-seven, New York City needed cash to stay afloat."
+        },
+        {
+          "id": "f5",
+          "texto": "So it went to the woman hiding from its tax collectors.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "She wrote a check for one point one million."
+        },
+        {
+          "id": "f7",
+          "texto": "Her thrift was strategy: cash ready while others panicked.",
+          "giro": true
+        },
+        {
+          "id": "f8",
+          "texto": "She died worth at least a hundred million dollars."
+        },
+        {
+          "id": "f9",
+          "texto": "But critics blamed her penny-pinching for her son losing a leg.",
+          "giro": true
+        },
+        {
+          "id": "f10",
+          "texto": "Most misers just die cheap."
+        },
+        {
+          "id": "f11",
+          "texto": "Guinness says the richest woman in America died arguing with a maid about skimmed milk."
+        }
+      ]
+    },
+    {
+      "id": "misterio",
+      "nombre": "misterio",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Hetty Green, a widow always dressed in black, kept moving from one cheap room to the next."
+        },
+        {
+          "id": "f2",
+          "texto": "You'd think she was broke. She was hiding from New York's tax collectors."
+        },
+        {
+          "id": "f3",
+          "texto": "Because she was the richest woman in America.",
+          "giro": true
+        },
+        {
+          "id": "f4",
+          "texto": "In nineteen-oh-seven, the city itself ran short of cash."
+        },
+        {
+          "id": "f5",
+          "texto": "And it came knocking on her door.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "She wrote a check for one point one million."
+        },
+        {
+          "id": "f7",
+          "texto": "The thrift was the plan: cash ready while others panicked.",
+          "giro": true
+        },
+        {
+          "id": "f8",
+          "texto": "She died worth at least a hundred million dollars."
+        },
+        {
+          "id": "f9",
+          "texto": "But critics blamed her penny-pinching for her son losing a leg, and most misers just die cheap.",
+          "giro": true
+        },
+        {
+          "id": "f10",
+          "texto": "The widow in black ended up lending money to the city she hid from."
+        }
+      ]
+    }
+  ],
+  "ganchos": [
+    {
+      "id": "g1",
+      "texto": "Hetty Green, the richest woman in America, lived cheaper than you."
+    },
+    {
+      "id": "g2",
+      "texto": "Hetty Green, the Witch of Wall Street, bailed out New York while hiding from its tax collectors."
+    },
+    {
+      "id": "g3",
+      "texto": "Hetty Green, a widow in one black dress, once lent New York City over a million dollars."
+    }
+  ],
+  "juicio": {
+    "contra": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Mid-video line advances the story: the city comes to the woman hiding from it."
+    },
+    "misterio": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 3,
+      "nota": "Reveal of wealth comes at sentence 3, weaker hook than leading with the contradiction."
+    },
+    "contra+g1": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Contradiction hook with viewer comparison; mid line (city comes to the woman hiding from it) advances the story; absurd Guinness ending is shareable."
+    },
+    "contra+g2": {
+      "una_idea": 3,
+      "bucle_abierto": 3,
+      "giro": 3,
+      "nota": "Fails gates: no viewer, too long, loop broken."
+    },
+    "contra+g3": {
+      "una_idea": 3,
+      "bucle_abierto": 3,
+      "giro": 3,
+      "nota": "Fails gates: no viewer, too long, loop broken."
+    }
+  }
+}

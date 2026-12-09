@@ -1,0 +1,46 @@
+[
+ {
+  "archivo": "monedas.src",
+  "origen": "pexels",
+  "titulo": "pexels:38905687",
+  "autor": "Rafael Minguet Delgado",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/dynamic-bitcoin-cryptocurrency-trading-visuals-38905687/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "mano.src",
+  "origen": "pexels",
+  "titulo": "pexels:8134704",
+  "autor": "kaboompics",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/a-person-holding-bitcoin-8134704/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "candado.src",
+  "origen": "pexels",
+  "titulo": "pexels:40607898",
+  "autor": "Chandresh Uike",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/futuristic-digital-security-concept-animation-40607898/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "server.src",
+  "origen": "pexels",
+  "titulo": "pexels:33503696",
+  "autor": "Nicola Narracci",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/green-code-digital-abstract-background-animation-33503696/",
+  "desde": 0.0
+ }
+]

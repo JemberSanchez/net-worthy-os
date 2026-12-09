@@ -1,0 +1,499 @@
+{
+  "ref": "bitcoin-quantum",
+  "guion": [
+    {
+      "id": "f1",
+      "texto": "The NSA, America's codebreaking agency, says the encryption you rely on faces no immediate threat."
+    },
+    {
+      "id": "f2",
+      "texto": "Bitcoin fell twelve percent anyway."
+    },
+    {
+      "id": "f3",
+      "texto": "Because AI labs found cracks in some encryption, so the NSA urged quantum-proof codes."
+    },
+    {
+      "id": "f4",
+      "texto": "Then Apple, Google and Microsoft backed that call.",
+      "giro": true
+    },
+    {
+      "id": "f5",
+      "texto": "Traders ran, and over two billion dollars in bullish bets got wiped out."
+    },
+    {
+      "id": "f6",
+      "texto": "Then coins from the Satoshi era, mined in 2009, started moving."
+    },
+    {
+      "id": "f7",
+      "texto": "The bull case: there's no public evidence bitcoin's code is broken.",
+      "giro": true
+    },
+    {
+      "id": "f8",
+      "texto": "The risk: fixing it needs the whole network to agree."
+    },
+    {
+      "id": "f9",
+      "texto": "Crypto can crash on a warning, not a hack. This is not advice.",
+      "giro": true
+    },
+    {
+      "id": "f10",
+      "texto": "So if there's no immediate threat, who's really panicking?"
+    }
+  ],
+  "pronuncia_ok": [
+    "Microsoft",
+    "codebreaking"
+  ],
+  "voz": {
+    "motor": "kokoro",
+    "voz": "am_adam"
+  },
+  "formato": "documental-editorial",
+  "adn": {
+    "hook_type": "contradiction",
+    "story_type": "news_explainer",
+    "cta_type": "question",
+    "renderer_version": "v2-hyperframes"
+  },
+  "cifras": [
+    {
+      "dato": "NSA, CISA and ONCD joint statement (Dec 2, 2026): the advances 'do not present an immediate and widespread threat to that cryptography'",
+      "fuente": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html"
+    },
+    {
+      "dato": "Bitcoin lower by 12% at $52,124.24 on Dec 3, 2026; low of $50,910.18, lowest since August 2024",
+      "fuente": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html"
+    },
+    {
+      "dato": "AI firms disclosed discoveries affecting security of some cryptographic systems; NSA told national security system owners to 'immediately accelerate' post-quantum adoption",
+      "fuente": "https://www.coindesk.com/markets/2026/12/03/u-s-government-urges-faster-move-to-quantum-resistant-encryption-bitcoin-crashes-to-usd52-000"
+    },
+    {
+      "dato": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle issued a joint statement backing the guidance",
+      "fuente": "https://www.coindesk.com/markets/2026/12/03/u-s-government-urges-faster-move-to-quantum-resistant-encryption-bitcoin-crashes-to-usd52-000"
+    },
+    {
+      "dato": "Liquidations hit more than $2 billion in the past 24 hours (Coinglass), mostly longs",
+      "fuente": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html"
+    },
+    {
+      "dato": "Several dormant addresses from the Satoshi era, dating back to 2009, began moving coins",
+      "fuente": "https://www.coindesk.com/markets/2026/12/03/u-s-government-urges-faster-move-to-quantum-resistant-encryption-bitcoin-crashes-to-usd52-000"
+    },
+    {
+      "dato": "QCP Group: 'no public evidence that this encryption has been broken'",
+      "fuente": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html"
+    }
+  ],
+  "aviso": {
+    "lineas": [
+      "CNBC · CoinDesk, Dec 3, 2026",
+      "Not financial advice"
+    ],
+    "ventanas": [
+      [
+        "1",
+        "2"
+      ]
+    ],
+    "final": true,
+    "placa": true,
+    "tam": 33,
+    "completo": "Not financial advice. Sources: CNBC and CoinDesk (Dec 3, 2026); joint NSA/CISA/ONCD statement (Dec 2, 2026). Bitcoin's move is intraday and may change."
+  },
+  "subtitulos": [
+    "0",
+    "9"
+  ],
+  "calientes": [
+    "threat",
+    "twelve",
+    "cracks",
+    "quantum-proof",
+    "billion",
+    "evidence",
+    "agree",
+    "hack",
+    "panicking",
+    "Satoshi"
+  ],
+  "golpes": [
+    "5:2009",
+    "8:hack"
+  ],
+  "musica": {
+    "oscuro": [
+      "1",
+      "4"
+    ],
+    "pista": {
+      "mood": "tension"
+    },
+    "volumen": 0.4
+  },
+  "sonidos": [
+    {
+      "sfx": "escaner",
+      "en": "0:encryption"
+    },
+    {
+      "sfx": "timbal",
+      "en": "1:twelve",
+      "vol": 0.25
+    },
+    {
+      "sfx": "sala_servidores",
+      "en": "2:cracks",
+      "vol": 0.1,
+      "dur": 2
+    },
+    {
+      "sfx": "monedas",
+      "en": "4:billion"
+    },
+    {
+      "sfx": "tick",
+      "en": "5:2009"
+    },
+    {
+      "sfx": "gong_sub",
+      "en": "10:panicking",
+      "vol": 0.15
+    }
+  ],
+  "imagenes": {
+    "chip": {
+      "commons": "File:Google Sycamore Chip 001.png",
+      "color": true
+    },
+    "rack": {
+      "commons": "File:Rear of rack at NERSC data center - closeup.jpg",
+      "color": true
+    },
+    "fridge": {
+      "commons": "File:Dilution Fridge with Quantum Processors Enclosed 008 8K.png",
+      "color": true
+    },
+    "nsa": {
+      "documento": true,
+      "color": true
+    }
+  },
+  "clips": {
+    "monedas": {
+      "pexels": 38905687,
+      "desde": 0,
+      "visto": true
+    },
+    "mano": {
+      "pexels": 8134704,
+      "desde": 0,
+      "visto": true
+    },
+    "candado": {
+      "pexels": 40607898,
+      "desde": 0,
+      "visto": true
+    },
+    "server": {
+      "pexels": 33503696,
+      "desde": 0,
+      "visto": true
+    }
+  },
+  "escenas": [
+    {
+      "tipo": "revelacion",
+      "en": "0-0.4",
+      "linea1": {
+        "texto": "NSA: no immediate threat"
+      },
+      "linea2": {
+        "texto": "to encryption",
+        "en": "0:encryption-0.41"
+      },
+      "fondo": {
+        "clip": "mano",
+        "opacidad": 0.8
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "0:you",
+      "clip": "mano",
+      "titulo": {
+        "texto": "\"No immediate threat\"",
+        "en": "0:immediate"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "1",
+      "linea1": {
+        "texto": "Bitcoin, Dec 3"
+      },
+      "linea2": {
+        "texto": "−12%",
+        "en": "1:twelve"
+      },
+      "golpe": "1:twelve",
+      "fondo": {
+        "clip": "monedas",
+        "opacidad": 0.35
+      }
+    },
+    {
+      "tipo": "titulo",
+      "en": "2",
+      "fondo": {
+        "img": "chip",
+        "opacidad": 0.35
+      },
+      "kicker": {
+        "texto": "NSA · CISA · White House cyber office",
+        "en": "2"
+      },
+      "lineas": [
+        {
+          "texto": "AI labs found",
+          "en": "2",
+          "estilo": "mid",
+          "color": "ink"
+        },
+        {
+          "texto": "*cracks in some encryption*",
+          "en": "2:cracks",
+          "estilo": "big",
+          "color": "ink"
+        },
+        {
+          "texto": "Switch to quantum-proof, faster",
+          "en": "2:quantum-proof",
+          "estilo": "mid",
+          "color": "mute"
+        }
+      ]
+    },
+    {
+      "tipo": "lista",
+      "en": "3",
+      "icono": "check",
+      "items": [
+        {
+          "texto": "Apple",
+          "en": "3:apple"
+        },
+        {
+          "texto": "Google",
+          "en": "3:google"
+        },
+        {
+          "texto": "Microsoft",
+          "en": "3:microsoft"
+        }
+      ],
+      "fondo": {
+        "img": "rack",
+        "opacidad": 0.3
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "4",
+      "linea1": {
+        "texto": "Bullish bets wiped out, 24h"
+      },
+      "linea2": {
+        "texto": "$2B+",
+        "en": "4:billion"
+      },
+      "golpe": "4:billion",
+      "fondo": {
+        "clip": "server",
+        "opacidad": 0.35
+      }
+    },
+    {
+      "tipo": "anios",
+      "en": "5",
+      "desde": 2009,
+      "hasta": 2026,
+      "cuenta": {
+        "en": "5:2009"
+      },
+      "fin": "5:moving",
+      "kicker": "Satoshi-era wallets",
+      "hitos": [
+        [
+          2009,
+          "Coins mined"
+        ],
+        [
+          2026,
+          "They moved"
+        ]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "en": "7",
+      "fondo": {
+        "clip": "server",
+        "opacidad": 0.3
+      },
+      "kicker": {
+        "texto": "The risk",
+        "en": "7"
+      },
+      "lineas": [
+        {
+          "texto": "The *whole network*",
+          "en": "7:whole",
+          "estilo": "big",
+          "color": "ink"
+        },
+        {
+          "texto": "must agree",
+          "en": "7:agree",
+          "estilo": "mid",
+          "color": "ink"
+        }
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "en": "8",
+      "fondo": {
+        "clip": "candado",
+        "opacidad": 0.4
+      },
+      "lineas": [
+        {
+          "texto": "A warning,",
+          "en": "8",
+          "estilo": "mid",
+          "color": "mute"
+        },
+        {
+          "texto": "*not a hack.*",
+          "en": "8:hack",
+          "estilo": "big",
+          "color": "ink"
+        }
+      ]
+    },
+    {
+      "tipo": "foto",
+      "en": "9:this",
+      "clip": "monedas"
+    },
+    {
+      "tipo": "titulo",
+      "en": "10",
+      "fondo": {
+        "img": "fridge",
+        "opacidad": 0.4
+      },
+      "lineas": [
+        {
+          "texto": "No immediate threat.",
+          "en": "10",
+          "estilo": "mid",
+          "color": "mute"
+        },
+        {
+          "texto": "*So who's panicking?*",
+          "en": "10:panicking",
+          "estilo": "big",
+          "color": "ink"
+        }
+      ]
+    }
+  ],
+  "publicacion": {
+    "titulo": "The NSA said no threat. Bitcoin fell 12% anyway.",
+    "descripcion": "On Dec 2, 2026, the NSA, CISA and the White House's Office of the National Cyber Director said AI labs had disclosed discoveries affecting some cryptographic systems, but that they do not present an immediate and widespread threat. The NSA still told national security systems to accelerate the move to post-quantum encryption, and Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle backed the call.\n\nOn Dec 3, bitcoin fell about 12% (low of $50,910, its lowest since August 2024, per CNBC). Liquidations topped $2 billion in 24 hours, and dormant Satoshi-era wallets from 2009 started moving coins. Bull case: there's no public evidence bitcoin's encryption has been broken. Risk: any fix needs the whole network to agree.\n\nSources: CNBC (Dec 3, 2026); CoinDesk (Dec 3, 2026). Not financial advice.",
+    "tags": [
+      "bitcoin",
+      "bitcoin crash",
+      "quantum computing",
+      "bitcoin quantum",
+      "nsa",
+      "encryption",
+      "post-quantum",
+      "crypto",
+      "crypto news",
+      "btc"
+    ],
+    "hashtags": [
+      "#shorts",
+      "#bitcoin",
+      "#crypto",
+      "#quantum"
+    ],
+    "comentario": "The NSA says there's no immediate threat to encryption, yet bitcoin dropped 12% and over $2B in bets got liquidated. Rational caution or panic? What do you think?"
+  },
+  "social": {
+    "carrusel": [
+      {
+        "fondo": "clip:candado@1",
+        "kicker": "Dec 2, 2026",
+        "titulo": "NSA: *no immediate threat*",
+        "texto": "So why did bitcoin fall 12% the next day?"
+      },
+      {
+        "fondo": "img:chip",
+        "kicker": "NSA · CISA · ONCD",
+        "titulo": "AI labs found *cracks*",
+        "texto": "In some encryption. The NSA told national security systems to speed up post-quantum upgrades."
+      },
+      {
+        "fondo": "img:rack",
+        "kicker": "Joint statement",
+        "titulo": "Big Tech *backed it*",
+        "texto": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle (CoinDesk)."
+      },
+      {
+        "fondo": "clip:mano@1",
+        "kicker": "Dec 3, 2026",
+        "titulo": "*$2B+* liquidated",
+        "texto": "Bitcoin hit $50,910, its lowest since August 2024 (CNBC)."
+      },
+      {
+        "fondo": "img:fridge",
+        "kicker": "Bull vs risk",
+        "titulo": "No proof it's *broken*",
+        "texto": "But any fix needs the whole network to agree. Not financial advice."
+      },
+      {
+        "fondo": "clip:monedas@2",
+        "kicker": "Your turn",
+        "titulo": "Caution *or* panic?",
+        "texto": "No immediate threat, yet a 12% drop. Who's right?"
+      }
+    ],
+    "caption": "The NSA said there's no immediate threat to encryption. Bitcoin fell 12% anyway.\n\nCaution or panic? 👇",
+    "historia": {
+      "hasta": "0:threat$",
+      "cierre": "Caution *or* panic?"
+    }
+  },
+  "mezcla": {
+    "whoosh": 0.057,
+    "impacto": 0.15
+  },
+  "pruebas": [
+    {
+      "img": "nsa",
+      "texto": "no public evidence that this",
+      "en": "6",
+      "marca": "6:evidence",
+      "hasta": "7"
+    }
+  ]
+}
