@@ -29,6 +29,7 @@
 ## Puertas del ganador
 
 - ✓ G-GANCHO: se entiende sin contexto
+- ✓ G-PORTADA: Nick + 827 en «Nick Leeson, who hid £827»
 - ✓ G-REPITE: sin frases de 4 palabras repetidas
 - ✓ G-TU: espectador en la palabra 15 (≤19)
 - ✓ G-CIFRAS: 2 cifras dichas (≤3): 827 million; 88888

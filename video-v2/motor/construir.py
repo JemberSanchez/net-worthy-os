@@ -52,6 +52,7 @@ import puertas
 from omega import canales
 
 CATALOGO = (
+    "portada",
     "foto",
     "revelacion",
     "lista",
@@ -97,6 +98,18 @@ TRAMO_FONDO = 2.5  # s: cada reutilización de un clip como fondo arranca más a
 SEP_CORTES = 1.2  # s mínimos entre cortes con whoosh + transición (más seguido marea)
 RISER_S = 1.0  # el riser (assets/riser.wav) termina justo en el golpe
 MOVS = ("push", "izq", "sube", "der", "pull")
+# Cover (palanca A, 9-dic): a close shot of a real face. Zoom starts at ZOOM_PORTADA on frame 0 and grows
+# by ZOOM_PORTADA_CRECE, fast first (power2.out: the 0-0.5 s motion is what the gate measures), around `foco`
+# (fraction of the image; portraits keep the face high). GAMMA lifts the midtones of the treated photo
+# (assets/t): archive portraits are low-key (hetty-green retrato, luma 36); CSS brightness burnt the face to 245.
+ZOOM_PORTADA = 1.6
+ZOOM_PORTADA_CRECE = 1.2
+FOCO_PORTADA = (0.5, 0.3)
+CARA_Y = 0.33  # frame height where the face (`foco`) sits: the figure goes below it (m_portada)
+# Inline, not in plantilla.tpl: published pages stay byte-identical, and it beats the themes' `.ph .shade`
+# (#root.editorial darkened the top 44 %, the face, on hetty-green)
+SOMBRA_PORTADA = "linear-gradient(180deg, rgba(10,26,20,0) 50%, rgba(10,26,20,0.55) 70%, rgba(10,26,20,0.35) 100%)"
+GAMMA_PORTADA = 0.5
 
 
 class StoryboardError(ValueError):
@@ -338,6 +351,21 @@ def validar(sb: dict, words: list[dict]) -> list[str]:
                 errores.append(
                     f"escena {k} ({tipo}): clip {ref!r} no declarado en `clips`"
                 )
+        foco = s.get("foco", FOCO_PORTADA)
+        if tipo == "portada" and (
+            k
+            or not s.get("img")
+            or not str((s.get("cifra") or {}).get("texto", "")).strip()
+            or not (
+                isinstance(foco, list | tuple)
+                and len(foco) == 2
+                and all(isinstance(v, int | float) and 0 <= v <= 1 for v in foco)
+            )
+            or not isinstance(s.get("zoom", ZOOM_PORTADA), int | float)
+        ):
+            errores.append(
+                f'escena {k} (portada): solo la escena 0, {{"img": <cara real>, "cifra": {{"texto": "$8 million"}}, [foco: [x, y] en 0-1], [zoom: número]}}'
+            )
         if tipo == "foto" and bool(s.get("img")) == bool(s.get("clip")):
             errores.append(f"escena {k} (foto): lleva `img` O `clip` (uno de los dos)")
         if sb.get("aspecto") != "cine":
@@ -434,7 +462,7 @@ def validar(sb: dict, words: list[dict]) -> list[str]:
 
 # Tipos con movimiento continuo propio (Ken Burns, contador, 3D, años que corren): no se quedan
 # quietos aunque no haya eventos anclados dentro.
-_CONTINUOS = {"foto", "contador3d", "anios", "curva", "puntos", "tarjetas"}
+_CONTINUOS = {"portada", "foto", "contador3d", "anios", "curva", "puntos", "tarjetas"}
 
 
 # s tras la voz. 0.6 cortaba la tarjeta final: sus botones entran hasta fin+0.55 s, así que se veía
@@ -452,7 +480,7 @@ def avisos_retencion(p: dict) -> list[str]:
     puede tener un buen motivo). Gancho con imagen en movimiento y texto en <0,8 s; re-gancho
     (golpe, impacto o revelación) al menos cada REGANCHO_MAX s."""
     avisos, e0 = [], p["escenas"][0]
-    if e0["tipo"] != "foto" and not e0.get("fondo"):
+    if e0["tipo"] not in ("foto", "portada") and not e0.get("fondo"):
         avisos.append(
             "gancho sin imagen: la escena 0 debería ser `foto` (mejor con `clip`) — el primer segundo decide el scroll"
         )
@@ -466,6 +494,8 @@ def avisos_retencion(p: dict) -> list[str]:
         if isinstance(e0.get(k), dict) and "en" in e0[k]
     ] + [r["en"] for r in e0.get("rotulos") or [] if "en" in r]
     textos += [x["en"] for x in e0.get("lineas") or [] if "en" in x]
+    if e0["tipo"] == "portada":  # the figure is there on frame 0
+        textos.append(0.0)
     if isinstance(e0.get("linea1"), dict):  # revelacion: linea1 opens with the scene
         textos.append(e0["linea1"].get("en", e0.get("en", 0)))
     if not textos or min(textos) > 0.3:
@@ -586,7 +616,7 @@ def _tiempos(obj) -> list[float]:
 
 def _imagenes_usadas(s: dict) -> list[str]:
     refs = []
-    if s.get("tipo") == "foto":
+    if s.get("tipo") in ("foto", "portada"):
         refs.append(s.get("img"))
     f = s.get("fondo")
     if f:
@@ -692,6 +722,14 @@ def m_foto(s, id_):
         + (f'<div class="stack abajo">{k}{sub}</div>' if k or sub else "")
         + scrim
         + rotulos_html(s, id_)
+    )
+
+
+def m_portada(s, id_):
+    """No entrance (motor.js animates nothing here): the figure is on screen from frame 0."""
+    return (
+        f'<div class="stack" style="top:1060px;height:480px"><div id="{id_}-cifra" class="huge gold shadow">'
+        f"{txt(s['cifra']['texto'])}</div></div>"
     )
 
 
@@ -987,6 +1025,7 @@ def m_grafica(s, id_):
 
 
 MARKUP = {
+    "portada": m_portada,
     "foto": m_foto,
     "revelacion": m_revelacion,
     "lista": m_lista,
@@ -1002,6 +1041,21 @@ MARKUP = {
 
 
 # ───────────────────────────── imágenes ─────────────────────────────
+def asegurar_portada(proy: Path, sb: dict) -> None:
+    """The cover's own copy of its treated photo (assets/t), midtones lifted by GAMMA_PORTADA."""
+    e0 = (sb.get("escenas") or [{}])[0]
+    t = proy / "assets" / "t"
+    dst = t / f"{e0.get('img')}-portada-g{GAMMA_PORTADA:g}.jpg"
+    if e0.get("tipo") != "portada" or dst.exists():
+        return
+    from PIL import Image
+
+    lut = [round(255 * (i / 255) ** GAMMA_PORTADA) for i in range(256)]
+    Image.open(t / f"{e0['img']}.jpg").convert("RGB").point(lut * 3).save(
+        dst, quality=86
+    )
+
+
 def asegurar_imagenes(proy: Path, imagenes: dict) -> None:
     faltan = {
         k: v
@@ -1122,6 +1176,26 @@ def plan(sb: dict, words: list[dict]) -> dict:
     ai, usos_clip = 0, {}
 
     for k, s in enumerate(esc):
+        if s["tipo"] == "portada":
+            z = float(s.get("zoom", ZOOM_PORTADA))
+            fx, fy = s.get("foco", FOCO_PORTADA)
+            # object-position and transform-origin keep `foco` at fy of the frame; move it to CARA_Y,
+            # never so far that the scaled image uncovers the top edge (moving down) or the bottom one (moving up)
+            dy = round(max(min(CARA_Y, fy * z) - fy, 1 - fy - (1 - fy) * z) * 1920)
+            fotos.append(
+                capa(f"ph{k}", s, s["t0"], min(END, s["t1"] + 0.3), "push", 1)
+                | {
+                    "cam": {
+                        "a": {"scale": z, "y": dy},
+                        "b": {"scale": round(z * ZOOM_PORTADA_CRECE, 3), "y": dy},
+                        "ease": "power2.out",
+                    },
+                    "foco": [fx, fy],
+                    "archivo": f"{s['img']}-portada-g{GAMMA_PORTADA:g}",
+                    "capa": "portada",
+                    "primer_plano": True,
+                }
+            )
         if s["tipo"] == "foto":
             fotos.append(
                 capa(
@@ -1487,12 +1561,25 @@ def _sombra(f: dict) -> str:
     )
 
 
+def _foco(f: dict) -> str:
+    """Crop and zoom around the same point: object-position and transform-origin share it."""
+    if not f.get("foco"):
+        return ""
+    x, y = (round(100 * v, 1) for v in f["foco"])
+    return f' style="object-position:{x:g}% {y:g}%;transform-origin:{x:g}% {y:g}%"'
+
+
 def _capa_html(f: dict, j: int) -> str:
     tiempo = f'data-start="{f["t0"]:.3f}" data-duration="{f["t1"] - f["t0"]:.3f}"'
+    sombra = (  # the cover's face keeps its light: only the band behind the figure darkens
+        f'<div class="shade" style="background:{SOMBRA_PORTADA}"></div>'
+        if f.get("capa") == "portada"
+        else f'<div class="{_sombra(f)}"></div>'
+    )
     if not f.get("video"):
         return (
             f'      <div id="{f["id"]}" class="clip ph" {tiempo} data-track-index="{2 + j}">'
-            f'<img id="{f["id"]}-img" src="assets/t/{f.get("archivo", f["img"])}.jpg" alt="" /><div class="{_sombra(f)}"></div></div>'
+            f'<img id="{f["id"]}-img" src="assets/t/{f.get("archivo", f["img"])}.jpg" alt=""{_foco(f)} />{sombra}</div>'
         )
     # Vídeo: el tiempo va en el <video> y NO en su contenedor (lint `video_nested_in_timed_element`:
     # con los dos, el extractor saca fotogramas desplazados). El contenedor, sin tiempo, es el que
@@ -1713,7 +1800,7 @@ def _pagina(p: dict) -> str:
     for k, s in enumerate(p["escenas"]):
         a, b = s["t0"], s["t1"]
         scrim = (
-            '<div class="scrim"></div>' if s["tipo"] != "foto" else ""
+            '<div class="scrim"></div>' if s["tipo"] not in ("foto", "portada") else ""
         )  # sombra local tras el texto
         esc_html.append(
             f'      <section id="s{k}" class="clip scene{" papel" if s.get("papel") else ""}" data-start="{a:.3f}" data-duration="{b - a:.3f}" '
@@ -1793,6 +1880,7 @@ def _puertas(
     )  # by folder: older storyboards have no `ref` or another one
     if not exento:
         errores += puertas.clips_sin_ver(sb, proy)
+        errores += puertas.sin_portada(sb, proy)
     if not sin_plan:
         p = plan(sb, words)
         errores += [] if exento else puertas.errores(sb, p)
@@ -1907,6 +1995,7 @@ def construir(
         )
         return proy / "storyboard.json"
     asegurar_imagenes(proy, sb.get("imagenes") or {})
+    asegurar_portada(proy, sb)
     asegurar_desenfoques(proy, p)
     asegurar_clips(proy, sb, p)
     asegurar_parallax(proy, p)

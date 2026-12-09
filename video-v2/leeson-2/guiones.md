@@ -30,6 +30,7 @@
 ## Puertas del ganador
 
 - ✓ G-GANCHO: se entiende sin contexto
+- ✓ G-PORTADA: Leeson + 827 million en «Leeson, who lost £827 million,»
 - ✓ G-REPITE: sin frases de 4 palabras repetidas
 - ✓ G-TU: espectador en la palabra 13 (≤19)
 - ✓ G-CIFRAS: 2 cifras dichas (≤3): 827 million; 1
