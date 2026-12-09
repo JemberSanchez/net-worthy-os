@@ -127,14 +127,10 @@ def txt(s: str) -> str:
     return f'<span class="pl">{t}</span>' if _PLACA else t
 
 
-def con_placa(sb: dict, publicadas: list[str] | None = None) -> bool:
-    """`texto_placa` decides; by default only unpublished refs, so published pages never change."""
-    if "texto_placa" in sb:
-        return bool(sb["texto_placa"])
-    import guionista
-
-    pub = guionista.refs_publicadas() if publicadas is None else publicadas
-    return sb.get("ref") not in pub
+def con_placa(sb: dict) -> bool:
+    """On unless the storyboard says `texto_placa: false` (every page from before the plate pins it). Never
+    from data/omega.sqlite: publishing a ref turned its plate off and changed its page (9-dic)."""
+    return bool(sb.get("texto_placa", True))
 
 
 def nrm(w: str) -> str:
