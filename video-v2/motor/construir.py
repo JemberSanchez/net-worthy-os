@@ -39,6 +39,8 @@ from pathlib import Path
 MOTOR = Path(__file__).resolve().parent
 RAIZ = MOTOR.parents[1]
 sys.path.insert(0, str(MOTOR))
+import serie as motor_serie
+
 sys.path.insert(0, str(RAIZ / "tools"))
 sys.path.append(str(RAIZ))  # omega.canales: the channel decides the YMYL notice
 
@@ -1347,16 +1349,9 @@ def plan(sb: dict, words: list[dict]) -> dict:
     oscuro = (sb.get("musica") or {}).get("oscuro")
     cta = next((s["t0"] for s in esc if s["tipo"] == "cta"), None)
     sr = sb.get("serie")
-    serie = None
-    if sr:  # sello de serie en el gancho: hasta el final de la 1ª frase (máx. 3 s)
-        fin0 = words[fr[0][-1]]["end"]
-        # the cover's figure is its only text: the stamp waits for the cover to end
-        t0 = esc[0]["t1"] if esc[0]["tipo"] == "portada" else 0.1
-        serie = {
-            "texto": f"{sr['nombre']} · EP {sr['ep']}",
-            "t0": t0,
-            "t1": round(max(t0 + 1.5, min(3.0, max(1.6, fin0 + 0.3))), 3),
-        }
+    # series chip in the brand area for the whole video (9-dec: replaced the hook stamp and its
+    # sound logo, which sat on the first second, the portada's)
+    serie = {"texto": motor_serie.chip(sr)} if sr else None
     largo = sb.get("tipo_video") == "largo"
     dims = (1920, 1080) if largo else (1080, 1920)
     out = {
@@ -1784,8 +1779,6 @@ def lista_sfx(p: dict) -> list[tuple[str, float, float]]:
         ]
         sfx += [("impact.wav", t, round(0.45 * k_imp, 3)) for t in p["impactos"]]
     sfx = [(f"assets/_motor/{f}", t, v) for f, t, v in sfx]
-    if p.get("serie"):  # logo sonoro: la firma de la serie, igual en cada episodio
-        sfx.append(("assets/_motor/logo.wav", p["serie"]["t0"], 0.32))
     sfx += [
         (f"assets/sfx/{u['archivo']}", u["t"], u["vol"]) for u in p.get("sonidos") or []
     ]
@@ -1834,14 +1827,7 @@ def _pagina(p: dict) -> str:
         s["tipo"] == "contador3d" and s.get("monedas3d") for s in p["escenas"]
     )
     sr = p.get("serie")
-    serie = (
-        (
-            f'      <div id="serieclip" class="clip" data-start="{sr["t0"]:.3f}" data-duration="{sr["t1"] - sr["t0"]:.3f}" '
-            f'data-track-index="63"><div id="serie">{html.escape(sr["texto"])}</div></div>'
-        )
-        if sr
-        else ""
-    )
+    serie = f'<br><span class="ep">{html.escape(sr["texto"])}</span>' if sr else ""
     largo = p.get("tipo_video") == "largo"
     rep = {
         "__W__": str(p.get("W", 1080)),

@@ -668,6 +668,9 @@ def cmd_record_dna() -> None:
         cta_type=data.get("cta_type"),
         length_s=data.get("length_s"),
         renderer_version=data.get("renderer_version"),
+        serie=data.get("serie"),
+        episodio=data.get("episodio"),
+        parte=data.get("parte"),
     )
     print(
         f"ADN registrado: {data['production_ref']} — {len(data.get('blocks', []))} bloques "
@@ -1146,6 +1149,9 @@ def _asegurar_adn(con, ref: str) -> None:
         cta_type=data.get("cta_type"),
         length_s=data.get("length_s"),
         renderer_version=data.get("renderer_version"),
+        serie=data.get("serie"),
+        episodio=data.get("episodio"),
+        parte=data.get("parte"),
     )
 
 
@@ -1257,7 +1263,28 @@ def cmd_learnings() -> None:
         )
         for c in cal:
             print(f"  {c['pattern']:<18} {c['success_rate']:.0%}   (n={c['n']})")
+    _informe_seguidores(con)
     con.close()
+
+
+def _informe_seguidores(con) -> None:
+    """Follow engine report: subs per 1,000 YouTube views and comments per video, by group."""
+    from .creative import production_dna
+
+    production_dna.init(con)
+    filas = production_dna.follow_report(con)
+    if not filas:
+        return
+    print(
+        "\nSeguidores (subs por 1.000 vistas de YouTube · comentarios YT+FB+IG por vídeo; PROVISIONAL n<10):"
+    )
+    for r in filas:
+        spm = "-" if r["subs_per_1000"] is None else f"{r['subs_per_1000']:.2f}"
+        print(
+            f"  {r['dimension']:<7} {r['grupo']:<20} n={r['n']:<3} {r['views']:>6} vistas  "
+            f"{r['subs']:>3} subs  {spm:>5}/1000  {r['comentarios_por_video']:.2f} com/vídeo "
+            f"(YT medidos {r['yt_comentarios_medidos']}/{r['n']})"
+        )
 
 
 def cmd_status() -> None:
@@ -1463,6 +1490,7 @@ def cmd_publicar() -> None:
     print(f"{ref} · crítico: {motivo or 'aprobado'}")
     for red, e in estado.items():
         print(f"  {red}: {e} {_video_id(ref, red) or ''}")
+    serie = _plan_serie(ref, d)
     if "--publicar" not in sys.argv:
         print(
             "Plan: no se envió nada (--publicar, con confirmación en el chat). Instagram no programa: sale al momento."
@@ -1491,6 +1519,10 @@ def cmd_publicar() -> None:
         # always up private first: the schedule below is what opens it
         fresco["privacy_status"] = "private"
         fresco.pop("publish_at", None)
+        if serie and serie["vid_otra"]:  # Part 2 goes up already linking Part 1
+            fresco["description"] = serie["mod"].enlazar(
+                fresco["description"], serie["sr"], serie["vid_otra"]
+            )
         ruta.write_text(
             json.dumps(fresco, ensure_ascii=False, indent=2), encoding="utf-8"
         )
@@ -1499,6 +1531,8 @@ def cmd_publicar() -> None:
     # cmd_publish reports a failed upload without raising: scheduling now would open the old render
     if subir("youtube") and (d.get("subido") or {}).get("youtube") != sha:
         raise SystemExit("✗ YouTube no recibió este MP4: no programo nada")
+    if serie and serie["vid_otra"] and serie["sr"].get("parte") == 2:
+        _enlazar_parte1(serie, _video_id(ref))
     if (
         estado["youtube"] == "sin huella"
     ):  # may already be public: scheduling would hide it
@@ -1531,6 +1565,78 @@ def cmd_publicar() -> None:
         raise SystemExit(1)
 
 
+def _plan_serie(ref: str, d: dict) -> dict | None:
+    """The series part of the publish plan (title, playlist, links between parts, order, the 1-minute
+    pin). Returns what the live run needs, None outside the series."""
+
+    motor = config.ROOT / "video-v2" / "motor"
+    if str(motor) not in sys.path:
+        sys.path.insert(0, str(motor))
+    import serie as ms
+
+    try:
+        proy = _proyecto_de(ref)
+    except SystemExit:
+        return None
+    sr = ms.leer_sb(proy).get("serie")
+    if not sr or sr.get("nombre") != ms.SERIE:
+        return None
+
+    def ref_de(p) -> str:
+        return ms.leer_sb(p).get("ref") or p.name
+
+    otra = ms.otra_parte(proy)
+    ref_otra = ref_de(otra) if otra else None
+    vid_otra = _video_id(ref_otra) if ref_otra else None
+    pub = [
+        o["ep"]
+        for n, o in ms.historial(proy.parent, salvo=proy)
+        if _video_id(ref_de(proy.parent / n))
+    ]
+    print(f"  serie: {ms.etiqueta(sr)} · título: {d['title']}")
+    print(
+        f"  lista «{sr['nombre']}»: se crea si falta y se añade al aprobar (programar)"
+    )
+    if pub and sr["ep"] > max(pub) + 1:
+        print(f"  ⚠ orden: último episodio publicado #{max(pub)}, este es #{sr['ep']}")
+    if sr.get("parte") == 2:
+        print(
+            f"  Parte 1 ({ref_otra}): "
+            + (
+                f"se enlaza https://youtu.be/{vid_otra} en esta descripción y, tras subir, "
+                "la Parte 1 recibe «Part 2: <enlace>» (videos.update)"
+                if vid_otra
+                else "⚠ aún no está en YouTube: publícala antes (Part 2 la enlaza)"
+            )
+        )
+    elif sr.get("parte") == 1:
+        print(
+            f"  Parte 2 ({ref_otra or 'sin producir'}): al publicarla, esta descripción recibe su enlace"
+        )
+    print(
+        "  paso manual (1 min): tras publicar, fija el comentario en Studio (⋮ > Fijar)"
+    )
+    return {"mod": ms, "sr": sr, "ref_otra": ref_otra, "vid_otra": vid_otra}
+
+
+def _enlazar_parte1(serie: dict, vid_parte2: str | None) -> None:
+    """Part 2 is on YouTube: Part 1's description gets 'Part 2: <link>' (idempotent, never blocks)."""
+    from . import publish
+
+    if not vid_parte2:
+        return
+    sr1 = {**serie["sr"], "parte": 1}
+    try:
+        cambio = publish.cambiar_descripcion(
+            serie["vid_otra"], lambda t: serie["mod"].enlazar(t, sr1, vid_parte2)
+        )
+        print(
+            f"✓ Parte 1 ({serie['ref_otra']}): {'enlazada a la Parte 2' if cambio else 'ya enlazaba'}"
+        )
+    except Exception as e:  # noqa: BLE001 -- the link is a courtesy, never blocks publishing
+        print(f"⚠ no se pudo enlazar la Parte 1: {e}")
+
+
 def _proyecto_de(ref: str):
     """video-v2/<proyecto> cuyo storyboard tiene ese `ref` (o cuyo nombre de carpeta es ref)."""
     import json
@@ -1559,7 +1665,9 @@ def cmd_publish_social() -> None:
         raise SystemExit(
             "Uso: python -m omega.cli publish-social <ref> [--publicar] [--solo carrusel|historia] [--red ig|fb]"
         )
-    ref = sys.argv[2]  # publish_<ref>.json and the log are keyed by ref; the folder may differ (lote)
+    ref = sys.argv[
+        2
+    ]  # publish_<ref>.json and the log are keyed by ref; the folder may differ (lote)
     proy = _proyecto_de(ref)
     plan = pm.plan_social(proy / "social")
     solo = sys.argv[sys.argv.index("--solo") + 1] if "--solo" in sys.argv else None

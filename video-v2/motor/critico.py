@@ -698,15 +698,6 @@ def eventos_sonido(plan: dict, proy: Path, sb: dict, words: list[dict]) -> list[
         for g in (plan.get("golpes") or [] if motor_sint else [])
         if g - 1.0 >= 0.5
     ]
-    if plan.get("serie"):
-        t = float(plan["serie"]["t0"])
-        ev.append(
-            {
-                "t0": t,
-                "t1": t + dur(proy / "assets" / "_motor" / "logo.wav", 1.5),
-                "fuente": "motor logo de serie",
-            }
-        )
     return ev
 
 

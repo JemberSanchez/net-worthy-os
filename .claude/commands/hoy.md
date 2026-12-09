@@ -10,4 +10,6 @@ Objetivo: < 15 min del usuario. Nada se produce aquí: lo hizo `python video-v2/
    Un pendiente se arregla en el storyboard y se repite `producir.py <proy> --sin-subir` solo si el usuario lo pide.
 3. Solo con aprobación explícita en el chat: `python -m omega.cli publicar <ref>` (plan) y, con confirmación para
    Meta, `--publicar` (paso 13-14 de `.claude/commands/producir.md`) para cada proyecto aprobado.
-4. `python video-v2/motor/lote.py --revisado <nombre>` (aprobado o descartado: el siguiente `--hoy` pasa al otro).
+4. Paso manual del usuario (1 min) cuando el Short ya es público: fijar el comentario de la serie en Studio
+   (⋮ > Fijar). Lo publica `python -m omega.cli comentar <ref>` (o `analytics-sync`); la API no fija.
+5. `python video-v2/motor/lote.py --revisado <nombre>` (aprobado o descartado: el siguiente `--hoy` pasa al otro).

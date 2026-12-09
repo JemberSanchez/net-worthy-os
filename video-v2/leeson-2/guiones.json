@@ -1,0 +1,138 @@
+{
+  "fuentes": [
+    "https://en.wikipedia.org/wiki/Nick_Leeson",
+    "https://en.wikipedia.org/wiki/Barings_Bank"
+  ],
+  "estructuras": [
+    {
+      "id": "huida",
+      "nombre": "the escape, the £1 sale, the arrest, the sentence",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Leeson, who lost £827 million, ran."
+        },
+        {
+          "id": "f2",
+          "texto": "He left his bosses a note you could fit on a stamp: \"I'm sorry.\""
+        },
+        {
+          "id": "f3",
+          "texto": "But his hole was so deep that the bank went broke within days.",
+          "giro": true
+        },
+        {
+          "id": "f4",
+          "texto": "So a Dutch bank, ING, bought the whole thing for £1."
+        },
+        {
+          "id": "f5",
+          "texto": "Then German police arrested Leeson the moment he landed in Frankfurt.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "A Singapore judge gave him six and a half years behind bars."
+        },
+        {
+          "id": "f7",
+          "texto": "Look at what Leeson lost: a bank older than America, sold for less than a candy bar.",
+          "giro": true
+        },
+        {
+          "id": "f8",
+          "texto": "Did he get off too easy?",
+          "cierre": "pregunta"
+        }
+      ]
+    },
+    {
+      "id": "castigo",
+      "nombre": "the escape, the arrest and sentence first, the bank's price last",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Leeson, who lost £827 million, ran."
+        },
+        {
+          "id": "f2",
+          "texto": "He left his bosses a note you could fit on a stamp: \"I'm sorry.\""
+        },
+        {
+          "id": "f3",
+          "texto": "Then German police arrested Leeson the moment he landed in Frankfurt.",
+          "giro": true
+        },
+        {
+          "id": "f4",
+          "texto": "A Singapore judge gave him six and a half years behind bars."
+        },
+        {
+          "id": "f5",
+          "texto": "But the bank got the harsher sentence, because it went broke within days.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "So a Dutch bank, ING, bought what was left for £1."
+        },
+        {
+          "id": "f7",
+          "texto": "Look at what Leeson lost: a bank older than America, sold for less than a candy bar.",
+          "giro": true
+        },
+        {
+          "id": "f8",
+          "texto": "Did he get off too easy?",
+          "cierre": "pregunta"
+        }
+      ]
+    }
+  ],
+  "ganchos": [
+    {
+      "id": "g1",
+      "texto": "Leeson, who lost £827 million, ran."
+    },
+    {
+      "id": "g2",
+      "texto": "Leeson, who owed £827 million, fled."
+    },
+    {
+      "id": "g3",
+      "texto": "Leeson, who sank £827 million, vanished."
+    }
+  ],
+  "juicio": {
+    "huida": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 5,
+      "nota": "the fall in order: note, collapse, £1 sale, arrest, sentence; the remate turns the £1 into a candy bar"
+    },
+    "castigo": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "sentence before the sale makes the question 'too easy?' less fresh at the end"
+    },
+    "huida+g1": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 5,
+      "nota": "'lost ... ran' is the whole Part 1 in six words, then the escape"
+    },
+    "huida+g2": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "'owed' is less exact: the bank lost it, he did not owe it"
+    },
+    "huida+g3": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "'sank £827 million' reads oddly; 'vanished' oversells a flight that ended in Frankfurt"
+    }
+  }
+}

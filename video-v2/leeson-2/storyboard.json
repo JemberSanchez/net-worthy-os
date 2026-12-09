@@ -1,0 +1,47 @@
+{
+  "ref": "leeson-2",
+  "guion": [
+    {
+      "id": "f1",
+      "texto": "Leeson, who lost £827 million, ran."
+    },
+    {
+      "id": "f2",
+      "texto": "He left his bosses a note you could fit on a stamp: \"I'm sorry.\""
+    },
+    {
+      "id": "f3",
+      "texto": "But his hole was so deep that the bank went broke within days.",
+      "giro": true
+    },
+    {
+      "id": "f4",
+      "texto": "So a Dutch bank, ING, bought the whole thing for £1."
+    },
+    {
+      "id": "f5",
+      "texto": "Then German police arrested Leeson the moment he landed in Frankfurt.",
+      "giro": true
+    },
+    {
+      "id": "f6",
+      "texto": "A Singapore judge gave him six and a half years behind bars."
+    },
+    {
+      "id": "f7",
+      "texto": "Look at what Leeson lost: a bank older than America, sold for less than a candy bar.",
+      "giro": true
+    },
+    {
+      "id": "f8",
+      "texto": "Did he get off too easy?",
+      "cierre": "pregunta"
+    }
+  ],
+  "serie": {
+    "nombre": "The Money Files",
+    "ep": 1,
+    "parte": 2,
+    "partes": 2
+  }
+}
