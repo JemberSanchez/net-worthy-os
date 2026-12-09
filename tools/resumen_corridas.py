@@ -129,6 +129,68 @@ def etapas(lineas: list[dict]) -> dict:
     }
 
 
+# gate triage (9-dec): storyboard lines that construir now prints as warnings (variety, script style)
+AVISO_SB = re.compile(
+    r"repite los últimos vídeos|mismo final|misma apertura|pantalla repite|parecido \w+ \d|"
+    r"guion repite|misma música|G-[A-Z]+:|falta `formato`"
+)
+SEV_RX = re.compile(
+    r"\[(alta|media|baja)\] ([A-Z]+\d*) (?:t=\S+ )?(?:escena \S+ · )?(.*)"
+)
+
+
+def bloquea(puerta: str, regla: str) -> bool:
+    """Would this logged rule still stop a run under the 9-dec triage (critico.triaje + PUERTAS_AVISO)?"""
+    sys.path.insert(0, str(RAIZ / "video-v2" / "motor"))
+    import critico
+    import producir
+
+    if m := SEV_RX.search(regla):
+        sev, cod, det = m.groups()
+        if cod == "QA":
+            g = re.search(r"puerta '(\w+)'", det)
+            return not (g and g[1] in producir.PUERTAS_AVISO)
+        return critico.triaje(cod, sev, det) == "alta"
+    if "V1 queda" in regla:  # re-synth after a mid-phrase V1 that no longer blocks
+        return False
+    if (
+        puerta == "auto"
+        and (g := re.match(r"(\w+):", regla))
+        and g[1] in producir.PUERTAS_AVISO
+    ):
+        return False  # "<gate>: detail" pending line of an advisory gate
+    if puerta in producir.PUERTAS_AVISO:
+        return False
+    if puerta == "pausas":  # it held the speed check too, now its own advisory gate
+        return "palabras/min" not in regla
+    if puerta in ("storyboard", "auto") or puerta not in ETAPA_PUERTA:
+        return not AVISO_SB.search(regla)
+    return True
+
+
+def triaje(lineas: list[dict]) -> dict:
+    """Failed runs re-read through the new triage: rule classes that block vs warn, and runs whose every
+    logged failure is advisory (they would not have stopped THERE; later stages of a run were never seen)."""
+    clases: dict = {}
+    pasan, sin_reglas = 0, 0
+    for x in lineas:
+        if not x.get("fallo"):
+            continue
+        rs = [(p, r) for p, v in (x.get("reglas") or {}).items() for r in v]
+        rs += [("auto", r) for r in x.get("pendientes") or []]
+        if not rs:
+            sin_reglas += 1
+            continue
+        b = [bloquea(p, r) for p, r in rs]
+        pasan += not any(b)
+        for (p, r), bl in zip(rs, b, strict=True):
+            m = SEV_RX.search(r)
+            k = f"{m[2]} [{m[1]}]" if m else f"{p}: {clase(r.split(': ', 1)[-1])[:60]}"
+            c = clases.setdefault(k, [0, bl])
+            c[0] += 1
+    return {"clases": clases, "pasan": pasan, "sin_reglas": sin_reglas}
+
+
 def leer_lineas() -> list[dict]:
     """Every Short's runs, worktrees included; a run copied into several checkouts counts once."""
     vistas = {}
@@ -172,11 +234,29 @@ def main() -> int:
     ap.add_argument(
         "--etapas", action="store_true", help="tabla por etapa más temprana"
     )
+    ap.add_argument(
+        "--triaje",
+        action="store_true",
+        help="historial releído con el triaje del 9-dic",
+    )
     a = ap.parse_args()
     t0 = datetime.fromisoformat(a.desde).timestamp() if a.desde else 0
     lineas = [x for x in leer_lineas() if x.get("t", 0) >= t0]
     if a.etapas:
         imprimir_etapas(etapas(lineas))
+        return 0
+    if a.triaje:
+        t = triaje(lineas)
+        malas = sum(bool(x.get("fallo")) for x in lineas)
+        print("| regla | veces | con el triaje |\n|---|---|---|")
+        for k, (n, bl) in sorted(
+            t["clases"].items(), key=lambda kv: (not kv[1][1], -kv[1][0])
+        ):
+            print(f"| {k} | {n} | {'BLOQUEA' if bl else 'aviso'} |")
+        print(
+            f"\n{malas}/{len(lineas)} corridas fallidas · {t['pasan']} solo con avisos (no paran ahí) · "
+            f"{t['sin_reglas']} sin reglas registradas · {malas - t['pasan']} siguen bloqueadas"
+        )
         return 0
     r = resumir(lineas)
     print(

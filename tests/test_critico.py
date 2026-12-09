@@ -88,7 +88,8 @@ class RevisionesTest(unittest.TestCase):
         f = C.revisar_gancho(
             WORDS, [{"t": 0.0, "lineas": []}, {"t": 0.5, "lineas": []}], U
         )
-        self.assertEqual([(x["criterio"], x["severidad"]) for x in f], [("G1", "alta")])
+        # hook style is advisory since the 9-dec triage: listed for /hoy, never blocks
+        self.assertEqual([(x["criterio"], x["severidad"]) for x in f], [("G1", "media")])
 
     def test_gancho_con_cifra_sola_falla_y_con_contraste_no(self):
         sola = [

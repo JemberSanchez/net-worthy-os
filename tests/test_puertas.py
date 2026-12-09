@@ -7,6 +7,8 @@ v2 is what was republished after those fixes: the gates must flag v1 and leave v
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import shutil
 import sys
@@ -160,10 +162,14 @@ class ValidarDeUnaVezTest(unittest.TestCase):
             mock.patch.object(
                 c, "errores_contraste", return_value=list(contraste)
             ) as con,
+            contextlib.redirect_stdout(io.StringIO()) as out,
             self.assertRaises(c.StoryboardError) as ctx,
         ):
             c.construir(proy, solo_validar=True)
-        return str(ctx.exception), con
+        # gate triage 9-dec: repetition and script style are printed warnings, not errors
+        self.assertNotIn("repite X", str(ctx.exception))
+        self.assertIn("⚠ aviso: repite X", out.getvalue())
+        return str(ctx.exception) + out.getvalue(), con
 
     def test_reporta_todos_los_fallos_juntos(self):
         msg, con = self._validar(self._proyecto("v1"))
@@ -268,11 +274,12 @@ class VeredictoTest(unittest.TestCase):
         self.assertEqual(len(v["bloqueantes"]), 1)
 
     def test_la_rubrica_bloquea_fallos_medios(self):
-        """User decision 12-nov: medium faults (voice masked, mid-phrase silence) do not ship.
-        Low stays a warning until L1's Shorts-UI zone is checked against a real phone capture."""
+        """Gate triage 9-dec (supersedes 12-nov's "medium does not ship"): only `alta` blocks; the broken
+        take and the word lost in the mix are `alta` themselves (critico.triaje)."""
         rubrica = Path(critico.__file__).with_name("rubrica.json")
         bloquean = json.loads(rubrica.read_text(encoding="utf-8"))["severidad_bloquea"]
-        self.assertFalse(
+        self.assertEqual(bloquean, ["alta"])
+        self.assertTrue(
             critico.veredicto(self._ronda("media"), bloquean, con_juicio=True)[
                 "aprobado"
             ]

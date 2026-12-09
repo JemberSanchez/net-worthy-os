@@ -1,0 +1,60 @@
+{
+  "production_ref": "volcker-cut",
+  "hook_type": "contrast",
+  "story_type": "character",
+  "cta_type": "none",
+  "renderer_version": "v2-hyperframes",
+  "length_s": 38,
+  "blocks": [
+    {
+      "block": "f1",
+      "technique": "portada,foto+clip",
+      "length_s": 4.66
+    },
+    {
+      "block": "f2",
+      "technique": "foto",
+      "length_s": 3.73
+    },
+    {
+      "block": "f3",
+      "technique": "titulo",
+      "length_s": 2.67
+    },
+    {
+      "block": "f4",
+      "technique": "foto+clip",
+      "length_s": 3.72
+    },
+    {
+      "block": "f5",
+      "technique": "revelacion",
+      "length_s": 3.78
+    },
+    {
+      "block": "f6",
+      "technique": "lista",
+      "length_s": 4.4
+    },
+    {
+      "block": "f7",
+      "technique": "titulo",
+      "length_s": 3.68
+    },
+    {
+      "block": "f8",
+      "technique": "revelacion",
+      "length_s": 4.2
+    },
+    {
+      "block": "f9",
+      "technique": "lista",
+      "length_s": 3.55
+    },
+    {
+      "block": "f10",
+      "technique": "foto+clip",
+      "length_s": 3.83
+    }
+  ]
+}

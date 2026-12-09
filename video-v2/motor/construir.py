@@ -1887,10 +1887,10 @@ def _puertas(
         if not exento:
             g = puertas.GANCHO_S
             errores += puertas.gancho_clip_oscuro(p, lumas_gancho(proy, sb, p, g), g)
+        # gate triage (9-dec): variety against past videos and script style warn, never block
         if sb.get("_edicion"):
-            errores += [
-                f"repite los últimos vídeos: {m}" for m in edicion.puerta(proy, p, sb)
-            ]
+            for m in edicion.puerta(proy, p, sb):
+                print(f"⚠ aviso: repite los últimos vídeos: {m}")
     elif not exento:
         errores += puertas.pronunciacion(sb)
     if solo_validar and not exento:
@@ -1901,7 +1901,8 @@ def _puertas(
             medir_parecido.puerta_repeticion(proy),
             guionista.puerta_guion(proy),
         ):
-            errores += [] if ok else [detalle]
+            if not ok:
+                print(f"⚠ aviso: {detalle}")
     return errores
 
 

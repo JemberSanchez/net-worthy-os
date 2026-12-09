@@ -413,6 +413,21 @@ class ProyectoTemporal(unittest.TestCase):
         self.assertTrue(hechos and hechos[0].startswith("golpe"))
         self.assertEqual(pend, [])
 
+    def test_toma_rota_alta_resintetiza(self):
+        """9-dec triage: the `alta` broken take is the only V1 that blocks; its detail says re-synthesise."""
+        f = {
+            "criterio": "V1",
+            "severidad": "alta",
+            "t": 3.0,
+            "t_fin": 3.7,
+            "escena": 1,
+            "detalle": 'silencio de 0.7s sin puntuación tras "the": toma rota, re-sintetiza',
+            "parche": None,
+        }
+        _, pend, voz = A.arreglar(self.proy, {}, {"rondas": [{"fallos": [f]}]})
+        self.assertTrue(voz)
+        self.assertEqual(len(pend), 1)  # pending until the new take is measured
+
     def test_critico_v1_resintetiza_m1_parchea_resto_pendiente(self):
         def f(crit, sev, det, parche=None):
             return {

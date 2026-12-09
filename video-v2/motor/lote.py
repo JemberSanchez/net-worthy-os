@@ -1,6 +1,6 @@
 """Batch ("lote", docs/PLAN-VELOCIDAD.md §C): one command YOU launch, N daily packages, no one watching.
 
-    python video-v2/motor/lote.py [--dias N] [--largo] # produce N packages (default 1), one after another
+    python video-v2/motor/lote.py [--dias N] [--largo] [--sin-guardar] # N packages (default 1), one after another
     python video-v2/motor/lote.py --hoy               # "haz lo de hoy": the oldest package not yet reviewed
     python video-v2/motor/lote.py --revisado <nombre> # mark it reviewed (after approving / publishing)
 
@@ -10,7 +10,9 @@ The topic follows cola.turno (3 character stories per news piece), counting unre
    storyboards, voices. It writes video-v2/lote/<nombre>.json with the projects, Short first.
 2. `producir.py --sin-subir` (--auto: boceto rounds + critic, one final render, carousel, story) per project.
 3. `claude -p` writes the critic's judgment on every final that exists (/producir step 10).
-Whatever fails goes to `pendientes` in video-v2/lote/<nombre>.md and never stops the next project or day.
+Whatever fails goes to `pendientes` in video-v2/lote/<nombre>.md and never stops the next project or day; advisory
+findings (gate triage, 9-dec) go to `avisos`, and `tiempos` keeps the wall seconds of every stage.
+--sin-guardar skips step 11 of the judgment (estado-subir, produccion-guardar): a trial run that pushes nothing.
 Nothing is uploaded or published: that waits for the user's approval in chat.
 """
 
@@ -21,6 +23,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 MOTOR = Path(__file__).resolve().parent
@@ -36,11 +39,12 @@ PY = sys.executable
 HORAS_CLAUDE = 4  # shortcut: a hung `claude -p` costs up to 4 h of the batch; lower it once writing is measured
 
 ESCRIBIR = """Batch mode (video-v2/motor/lote.py), nobody is watching: never ask, decide and note why.
-Follow .claude/commands/producir.md steps 0-3 (state, topic, script, storyboard, voice) for ONE topic and {que}.
+Follow .claude/commands/producir.md steps 0-3 (state, topic, script, the spec that
+video-v2/motor/compilar.py compiles into the storyboard, voice) for ONE topic and {que}.
 This package's turn, which overrides the TURNO line `cola` prints (it already counts packages not yet published):
 {turno}
 Before finishing each project run `python video-v2/motor/producir.py <proyecto> --puertas`
-until it prints the green line (fix the storyboard, never a threshold). Stop after voz.py: do NOT run
+until it prints the green line (fix the spec and recompile; never edit the storyboard by hand, never a threshold). Stop after voz.py: do NOT run
 producir.py, do NOT upload or publish anything. Last step, write the file {plan} as JSON
 {{"tema": "...", "por_que": "...", "proyectos": [{proyectos}]}}.
 If you cannot finish a project, leave it out of "proyectos" and say why in "por_que". """
@@ -60,7 +64,8 @@ CON_LARGO = (
 JUZGAR = """Batch mode (video-v2/motor/lote.py), nobody is watching: never ask. For each project in {proyectos},
 do .claude/commands/producir.md step 10 on its final render renders/<ref>-final.mp4: write the judgment
 (juicio.json with mp4_sha256) and run critico.py --mp4 on that file with --solo-revisar so aprobacion.json
-covers it. Then step 11 (estado-subir, produccion-guardar). Do NOT upload or publish anything. """
+covers it.{guardar} Do NOT upload or publish anything. """
+GUARDAR = " Then step 11 (estado-subir, produccion-guardar)."
 
 
 def claude(prompt: str, run) -> str:
@@ -78,10 +83,12 @@ def claude(prompt: str, run) -> str:
     return "" if r.returncode == 0 else f"claude -p salió {r.returncode}"
 
 
-def ultima_corrida(proy: Path) -> dict:
+def ultima_corrida(proy: Path, desde: float = 0) -> dict:
+    """Last logged run started at/after `desde` (epoch s): a producir that died unlogged gets {}, not an old run."""
     f = proy / "renders" / "corridas.jsonl"
     lineas = f.read_text(encoding="utf-8").splitlines() if f.exists() else []
-    return json.loads(lineas[-1]) if lineas else {}
+    u = json.loads(lineas[-1]) if lineas else {}
+    return u if u.get("t", 0) >= int(desde) else {}
 
 
 def final_de(proy: Path) -> Path:
@@ -126,13 +133,40 @@ def turno_siguiente() -> dict:
         con.close()
 
 
+def avisos_de(proy: Path) -> list[str]:
+    """Advisory findings of the last run: producir's gates in qa.json and the critic's non-blocking lines."""
+    qa, inf = (
+        proy / "renders" / "qa.json",
+        proy / "renders" / "critica" / "informe.json",
+    )
+    out = (
+        json.loads(qa.read_text(encoding="utf-8")).get("avisos", [])
+        if qa.exists()
+        else []
+    )
+    if inf.exists():
+        ronda = (json.loads(inf.read_text(encoding="utf-8")).get("rondas") or [{}])[-1]
+        out += [
+            f"[{f['severidad']}] {f['criterio']} {f['detalle']}"[:200]
+            for f in ronda.get("fallos") or []
+            if f.get("severidad") != "alta"
+        ]
+    return out
+
+
 def dia(
-    nombre: str, run=subprocess.run, turno: dict | None = None, largo=False
+    nombre: str,
+    run=subprocess.run,
+    turno: dict | None = None,
+    largo=False,
+    guardar=True,
 ) -> dict:
     """One package. Never raises for a failed step: it lands in `pendientes` and the batch goes on."""
     LOTES.mkdir(parents=True, exist_ok=True)
     f = LOTES / f"{nombre}.json"
     res = {"revisado": False, "proyectos": {}, "pendientes": [], "turno": turno}
+    res["avisos"], tiempos, t0 = {}, {}, time.monotonic()
+    res["tiempos"] = tiempos
     que, proyectos = CON_LARGO if largo else SOLO_SHORT
     texto_turno = (
         cola.linea_turno(turno) if turno else "use the TURNO line `cola` prints"
@@ -146,6 +180,7 @@ def dia(
         ),
         run,
     )
+    tiempos["escritura_s"] = round(time.monotonic() - t0)
     try:
         plan = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     except json.JSONDecodeError:  # half-written by a claude that hung: same as no plan
@@ -157,12 +192,18 @@ def dia(
     else:
         res.update(tema=plan.get("tema"), por_que=plan.get("por_que"))
         for p in plan.get("proyectos") or []:
-            proy = RAIZ / p
+            proy, t, arranque = RAIZ / p, time.monotonic(), time.time()
             r = run(
                 [PY, str(MOTOR / "producir.py"), str(proy), "--sin-subir"], cwd=RAIZ
             )
+            u = ultima_corrida(proy, arranque)
+            tiempos[p] = {
+                "producir_s": round(time.monotonic() - t),
+                "puertas_s": u.get("puertas") or {},
+                "critico_s": u.get("critico_s"),
+            }
+            res["avisos"][p] = avisos_de(proy)
             if r.returncode:
-                u = ultima_corrida(proy)
                 motivos = u.get("pendientes") or [
                     u.get("fallo") or f"producir.py salió {r.returncode}"
                 ]
@@ -172,13 +213,21 @@ def dia(
                 str(final.relative_to(RAIZ)) if final.exists() else None
             )
         listos = [p for p, mp4 in res["proyectos"].items() if mp4]
+        t = time.monotonic()
         if listos and (
-            error := claude(JUZGAR.format(proyectos=", ".join(listos)), run)
+            error := claude(
+                JUZGAR.format(
+                    proyectos=", ".join(listos), guardar=GUARDAR if guardar else ""
+                ),
+                run,
+            )
         ):
             res["pendientes"].append(f"juicio: {error}")
+        tiempos["juicio_s"] = round(time.monotonic() - t)
         for p in listos:
             if motivo := aprobacion(Path(p).name, RAIZ / res["proyectos"][p]):
                 res["pendientes"].append(f"{p}: {motivo}")
+    tiempos["total_s"] = round(time.monotonic() - t0)
     f.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     (LOTES / f"{nombre}.md").write_text(resumen(nombre, res), encoding="utf-8")
     return res
@@ -200,6 +249,22 @@ def resumen(nombre: str, res: dict) -> str:
             )
     out += ["", f"## Pendientes ({len(res['pendientes'])})", ""]
     out += [f"- {x}" for x in res["pendientes"]] or ["- ninguno"]
+    avisos = [
+        f"- `{p}`: {a}" for p, xs in (res.get("avisos") or {}).items() for a in xs
+    ]
+    out += ["", f"## Avisos, no bloquean ({len(avisos)})", ""] + (
+        avisos or ["- ninguno"]
+    )
+    t = res.get("tiempos") or {}
+    out += ["", "## Tiempos (s de reloj)", ""]
+    for k, v in t.items():
+        if isinstance(v, dict):
+            etapas = " · ".join(f"{g} {s:.0f}" for g, s in v["puertas_s"].items())
+            out.append(
+                f"- `{k}`: producir {v['producir_s']} (crítico {v['critico_s']}; {etapas or '-'})"
+            )
+        else:
+            out.append(f"- {k}: {v}")
     return "\n".join(out) + "\n"
 
 
@@ -228,7 +293,12 @@ def main(argv: list[str]) -> None:
     hoy = datetime.date.today().isoformat()
     previos = len(list(LOTES.glob(f"{hoy}-*.json")))
     for k in range(previos + 1, previos + dias + 1):
-        r = dia(f"{hoy}-{k}", turno=turno_siguiente(), largo="--largo" in argv)
+        r = dia(
+            f"{hoy}-{k}",
+            turno=turno_siguiente(),
+            largo="--largo" in argv,
+            guardar="--sin-guardar" not in argv,
+        )
         print(
             f"■ {hoy}-{k}: {r.get('tema')} · {len(r['pendientes'])} pendiente(s) · {LOTES / f'{hoy}-{k}.md'}"
         )

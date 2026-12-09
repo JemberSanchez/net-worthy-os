@@ -1,0 +1,46 @@
+[
+ {
+  "archivo": "llaves.src",
+  "origen": "pexels",
+  "titulo": "pexels:8293504",
+  "autor": "RDNE Stock project",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/couple-holding-house-keys-8293504/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "cerrado.src",
+  "origen": "pexels",
+  "titulo": "pexels:7320524",
+  "autor": "Pavel Danilyuk",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/a-closed-outlet-shop-7320524/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "fabrica.src",
+  "origen": "pexels",
+  "titulo": "pexels:3557443",
+  "autor": "Nazar Matveichev",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/a-man-walking-a-the-side-of-an-abandoned-factory-3557443/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "obra.src",
+  "origen": "pexels",
+  "titulo": "pexels:18197211",
+  "autor": "Marc Espejo",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/an-aerial-view-of-a-construction-site-with-a-crane-18197211/",
+  "desde": 0.0
+ }
+]

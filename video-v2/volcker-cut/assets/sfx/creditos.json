@@ -1,0 +1,92 @@
+[
+ {
+  "archivo": "baqueta.src",
+  "origen": "wikimedia",
+  "titulo": "File:Hollow stick hit 2 (Gravity Sound).wav",
+  "autor": "Gravity Sound",
+  "licencia": "CC BY 4.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Hollow_stick_hit_2_(Gravity_Sound).wav"
+ },
+ {
+  "archivo": "clic_fino.src",
+  "origen": "wikimedia",
+  "titulo": "File:Computer mouse single click.ogg",
+  "autor": "Darklanlan",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Computer_mouse_single_click.ogg"
+ },
+ {
+  "archivo": "portazo.src",
+  "origen": "wikimedia",
+  "titulo": "File:Slam closet door (Gravity Sound).wav",
+  "autor": "Gravity Sound",
+  "licencia": "CC BY 4.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Slam_closet_door_(Gravity_Sound).wav"
+ },
+ {
+  "archivo": "riser_cuerdas.src",
+  "origen": "wikimedia",
+  "titulo": "File:ARP-Solina Crescendo clean.ogg",
+  "autor": "MFbay",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:ARP-Solina_Crescendo_clean.ogg"
+ },
+ {
+  "archivo": "tack.src",
+  "origen": "wikimedia",
+  "titulo": "File:Mechanical tack.ogg",
+  "autor": "stephan",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Mechanical_tack.ogg"
+ },
+ {
+  "archivo": "thud.src",
+  "origen": "wikimedia",
+  "titulo": "File:Dull thud.ogg",
+  "autor": "gregoryweir",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Dull_thud.ogg"
+ },
+ {
+  "archivo": "tick.src",
+  "origen": "wikimedia",
+  "titulo": "File:Watch tick.ogg",
+  "autor": "Marble Toast",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Watch_tick.ogg"
+ },
+ {
+  "archivo": "timbal.src",
+  "origen": "wikimedia",
+  "titulo": "File:Timpani 64-c-p5.wav",
+  "autor": "spt3125",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Timpani_64-c-p5.wav"
+ },
+ {
+  "archivo": "ventana.src",
+  "origen": "wikimedia",
+  "titulo": "File:Flapping window closing.ogg",
+  "autor": "ezwa",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Flapping_window_closing.ogg"
+ }
+]
