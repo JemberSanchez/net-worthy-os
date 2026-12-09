@@ -699,13 +699,18 @@ class SonidoYSerieTest(unittest.TestCase):
     def test_sin_sonidos_no_toca_nada(self):
         self.assertEqual(c.plan(sb(), W)["sonidos"], [])
 
-    def test_serie_sello_y_logo(self):
-        p = c.plan(sb(serie={"nombre": "Quiet Millionaires", "ep": 3}), W)
-        self.assertEqual(p["serie"]["texto"], "Quiet Millionaires · EP 3")
-        self.assertTrue(1.6 <= p["serie"]["t1"] <= 3.0)  # solo el gancho
+    def test_serie_chip_en_la_marca_sin_logo(self):
+        # 9-dec: a chip under the brand for the whole video; nothing extra on the first second
+        sr = {"nombre": "The Money Files", "ep": 3, "parte": 1, "partes": 2}
+        p = c.plan(sb(serie=sr), W)
+        self.assertEqual(p["serie"]["texto"], "The Money Files · EP 3 · 1/2")
         h = c._html(p)
-        self.assertIn('id="serie">Quiet Millionaires · EP 3<', h)
-        self.assertIn('assets/_motor/logo.wav" data-start="0.100"', h)
+        self.assertIn(
+            '<div id="brand"><span>Net Worthy</span><br><span class="ep">The Money Files · EP 3 · 1/2</span></div>',
+            h,
+        )
+        self.assertNotIn("logo.wav", h)
+        self.assertNotIn('id="serieclip"', h)
 
     def test_arranque_del_golpe(self):
         import numpy as np

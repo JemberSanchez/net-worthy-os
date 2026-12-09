@@ -1,0 +1,43 @@
+{
+  "ref": "leeson-1",
+  "guion": [
+    {
+      "id": "f1",
+      "texto": "Nick Leeson, who hid £827 million in losses, did it with one secret account."
+    },
+    {
+      "id": "f2",
+      "texto": "You would think his bank would check, but every losing trade vanished into account 88888."
+    },
+    {
+      "id": "f3",
+      "texto": "So on paper he was the bank's star, and nobody checked his books."
+    },
+    {
+      "id": "f4",
+      "texto": "Then an earthquake hit Kobe, Japan, and the market he'd bet on fell apart.",
+      "giro": true
+    },
+    {
+      "id": "f5",
+      "texto": "A sane trader cuts his losses, but Leeson doubled his bet.",
+      "giro": true
+    },
+    {
+      "id": "f6",
+      "texto": "So the hole in that secret account grew until it could swallow the whole bank.",
+      "giro": true
+    },
+    {
+      "id": "f7",
+      "texto": "Part 2 tomorrow. Follow so you don't miss it.",
+      "cierre": "seguir"
+    }
+  ],
+  "serie": {
+    "nombre": "The Money Files",
+    "ep": 1,
+    "parte": 1,
+    "partes": 2
+  }
+}

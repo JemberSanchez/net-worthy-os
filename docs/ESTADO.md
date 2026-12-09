@@ -75,6 +75,25 @@ diciembre. Fallidas hoy 1 de 2 (la E32, rotura de dependencia, no de contenido).
 57/97). No medido: el pase de juicio del lote (no corrió: no había final en la corrida 1) ni minutos del usuario en /hoy.
 Trampa: el pendiente de `build` mostró la cabeza de la salida, no `✗ carve falló`; E32 nació con un patrón inútil.
 
+## Motor de seguidores: serie "The Money Files" (9-dic, palanca B, rama `claude/seguidores-c656c5`)
+
+- **Por qué:** 29 Shorts, 3.778 vistas, 3 subs = **0,79 subs/1.000** y 0 comentarios en 87 posts
+  (`learnings` sobre una copia de la base, 9-dic). Éxito tras 10 Shorts nuevos: ≥5 subs/1.000, >0
+  comentarios, "se quedaron" ≥0,50; si no mueve su métrica, se revierte.
+- **Qué hace:** cada Short nuevo es un episodio (`video-v2/motor/serie.py`: número y parte salen de los
+  storyboards, nunca a mano). Alterna historia en 2 partes ↔ pieza única. Parte 1 acaba en el giro + cola
+  `{"cierre": "seguir"}`; Parte 2 abre con resumen ≤6 palabras; el resto cierra con pregunta binaria
+  `{"cierre": "pregunta"}` (G-SERIE en `guionista.py`). Chip en `#brand`; sello y logo sonoro fuera del
+  gancho. Título, descripción, comentario a fijar y ADN (`serie`/`episodio`/`parte`/`cta_type`) en
+  `producir.py`; `publicar` enlaza Parte 1↔2 en la descripción. `learnings` informa subs/1.000 y
+  comentarios por cierre, partes y serie.
+- **EP 1 = Nick Leeson** (`video-v2/leeson-1`, `leeson-2`): guiones ganadores con 0 fallos de puerta,
+  también G-PORTADA de #46. Falta producirlos (voz, storyboard con escena 0 `portada` cuando #46 esté en
+  master, render). Plan: `python video-v2/motor/serie.py video-v2/leeson-1 video-v2/leeson-2`.
+- **Pendiente:** comentarios de YouTube medidos 0/29 hasta el próximo `analytics-sync` con este código.
+  Paso manual nuevo (1 min): fijar el comentario en Studio (`/hoy` paso 4).
+- **Trampa:** la cola "Part 2 tomorrow" cuenta como cifra en G-CIFRAS: Parte 1 tiene 2 cifras libres.
+
 ## Crítico antes del render (25-nov, `huang-exit-largo`, HF 0.9.96): boceto a 10 fps
 
 `critico.py` sin `--mp4`: cada ronda mide un **boceto** (`producir.py --boceto`: render 10 fps draft +

@@ -39,6 +39,7 @@ from pathlib import Path
 
 import hfversion
 import puertas
+import serie as motor_serie
 from construir import COLA_S
 
 MOTOR = Path(__file__).resolve().parent
@@ -127,7 +128,12 @@ def descripcion(sb: dict, proy: Path) -> str:
     pub = sb.get("publicacion") or {}
     sr = sb.get("serie")
     partes = [
-        (f"{sr['nombre']} · Ep. {sr['ep']}" if sr else ""),
+        (
+            f"{sr['nombre']} · Ep. {sr['ep']}"
+            + (f" · Part {sr['parte']}/{sr['partes']}" if sr.get("parte") else "")
+            if sr
+            else ""
+        ),
         pub.get("descripcion", "").strip(),
     ]
     if sb.get("capitulos"):
@@ -240,17 +246,23 @@ def serie_hashtag(sr: dict) -> str:
 
 
 def comentario(sb: dict) -> str | None:
-    """Comentario para FIJAR: la pregunta del CTA como votación (más comentarios = más señal) + el
-    gancho del siguiente episodio si hay serie. `publicacion.comentario` manda si existe."""
+    """Comentario para FIJAR: la pregunta del cierre (cola de G-SERIE o CTA) como votación (más
+    comentarios = más señal) + qué sigue si hay serie. `publicacion.comentario` manda si existe."""
     pub = sb.get("publicacion") or {}
     if pub.get("comentario"):
         return pub["comentario"].strip()
-    cta = next((e for e in sb.get("escenas") or [] if e.get("tipo") == "cta"), None)
-    if not cta or not (cta.get("a") and cta.get("b")):
-        return None
-    a, b = cta["a"]["texto"].strip("*"), cta["b"]["texto"].strip("*")
-    txt = f"{a} or {b}? Reply with one word 👇"
     sr = sb.get("serie")
+    cola = next((f for f in sb.get("guion") or [] if f.get("cierre")), None)
+    cta = next((e for e in sb.get("escenas") or [] if e.get("tipo") == "cta"), None)
+    if cola and cola["cierre"] == "pregunta":
+        txt = f"{cola['texto']} Reply with one word 👇"
+    elif cola and sr:  # Part 1: the follow is the ask
+        return f"Part 2 drops tomorrow. Follow {sr['nombre']} so you don't miss it 👇"
+    elif cta and cta.get("a") and cta.get("b"):
+        a, b = cta["a"]["texto"].strip("*"), cta["b"]["texto"].strip("*")
+        txt = f"{a} or {b}? Reply with one word 👇"
+    else:
+        return None
     if sr:
         txt += f"\n\n{sr['nombre']} · Ep. {sr['ep'] + 1} is next — follow so you don't miss it."
     return txt
@@ -1768,7 +1780,7 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
     publish = {
         "production_ref": ref,
         "video_path": str(final),
-        "title": pub.get("titulo", ref)[:100],
+        "title": motor_serie.titulo(pub.get("titulo", ref), sb.get("serie")),
         "description": descripcion(sb, proy),
         "tags": pub.get("tags", []),
         "category_id": "27",
@@ -1796,6 +1808,9 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
                 {
                     "production_ref": ref,
                     **sb["adn"],
+                    **motor_serie.adn(
+                        sb.get("serie")
+                    ),  # episode + close type, not typed
                     "length_s": dur,
                     "blocks": bloques_adn(sb, W),
                 },

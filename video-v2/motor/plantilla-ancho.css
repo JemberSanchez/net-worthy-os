@@ -43,12 +43,6 @@
   border-bottom: none;
   padding-bottom: 0;
 }
-#root.ancho #serieclip {
-  top: 104px;
-  left: 72px;
-  width: auto;
-  justify-content: flex-start;
-}
 #root.ancho #aviso,
 #root.editorial.ancho #aviso,
 #root.cine.ancho #aviso {

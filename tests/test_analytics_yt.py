@@ -57,6 +57,8 @@ class FakeYTA:
                 if self.sin_subs:
                     raise RuntimeError("Unknown metric subscribersGained")
                 return _Exec(_resp(["subscribersGained"], [[7]]))
+            if kw["metrics"] == "comments":
+                return _Exec(_resp(["comments"], [[3]]))
             if "engagedViews" in kw["metrics"]:
                 if self.sin_engaged:
                     raise RuntimeError("Unknown metric engagedViews")
@@ -123,6 +125,7 @@ class ConsultarGuardarTest(unittest.TestCase):
         row = self.con.execute("SELECT * FROM production_analytics WHERE production_ref='r7'").fetchone()
         self.assertEqual((row["views"], row["engaged_views"], row["retention_avg"]), (500, 210, 1.0))
         self.assertEqual(row["subs_gained"], 7)
+        self.assertEqual(row["comments"], 3)
         self.assertEqual(set(json.loads(row["retention_by_block"])), {"hook", "cuerpo"})
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM production_retention").fetchone()[0], 100)
         self.assertEqual(r["busquedas"][0], ("ronald read janitor", 50))

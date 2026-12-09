@@ -100,11 +100,13 @@ class EscenaTest(unittest.TestCase):
             dy(foco=[0.5, 0.8], zoom=1.6), round((1 - 0.8 - 0.2 * 1.6) * 1920)
         )
 
-    def test_series_stamp_waits_for_the_cover(self):
+    def test_series_never_lands_on_the_cover(self):
+        # 9-dec (lever B): the series is a static chip in #brand; no timed stamp, no sound logo
         d = sb()
         d["serie"] = {"nombre": "Rich Women", "ep": 2}
         p = c.plan(d, W)
-        self.assertGreaterEqual(p["serie"]["t0"], p["escenas"][0]["t1"])
+        self.assertNotIn("t0", p["serie"])
+        self.assertFalse(any("logo" in f for f, _, _ in c.lista_sfx(p)))
 
     def test_only_the_figure_and_nothing_animates_it_in(self):
         html = c.MARKUP["portada"](sb()["escenas"][0], "s0")

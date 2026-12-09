@@ -29,6 +29,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import NoReturn
 
+import serie as motor_serie
+
 RAIZ = Path(__file__).resolve().parents[2]
 
 PALABRAS_MIN, PALABRAS_MAX = 85, 110  # producir.md: 85-110 palabras ≈ 27-35 s
@@ -340,9 +342,15 @@ def _frases_guion(frases: list[dict]) -> list[dict]:
             "id": f["id"],
             "texto": f["texto"],
             **({"giro": True} if f.get("giro") else {}),
+            **({"cierre": f["cierre"]} if f.get("cierre") else {}),
         }
         for f in frases
     ]
+
+
+def _sin_cola(fs: list) -> list:
+    """The script without the series tail (follow CTA / closing question): the remate is before it."""
+    return [f for f in fs if not (isinstance(f, dict) and f.get("cierre"))] or fs
 
 
 def _es_giro(f: dict) -> bool:
@@ -523,7 +531,9 @@ def _puerta_tu(fs: list[dict], tope: int = TU_PALABRA_MAX) -> dict:
 
 
 def tipo_cierre(frases: list) -> str:
-    """Close type of the last sentence: dicotomia, pregunta, imperativo, dato or afirmacion."""
+    """Close type of the last sentence before the series tail: dicotomia, pregunta, imperativo, dato
+    or afirmacion."""
+    frases = _sin_cola(frases)
     ult = frases[-1]["texto"] if isinstance(frases[-1], dict) else frases[-1]
     ult = re.split(r"(?<=[.?!])\s+", ult.strip())[-1]
     if ult.endswith("?"):
@@ -590,14 +600,23 @@ def puerta_guion(proy: Path, publicados: list[str] | None = None) -> tuple[bool,
         return True, "exento: vídeo anterior a la puerta o ya publicado"
     sb = json.loads((proy / "storyboard.json").read_text(encoding="utf-8"))
     gs = guiones_previos(proy, pub)
+    sr = sb.get("serie")
     ps = puertas(
         sb["guion"],
         previos=[tipo_cierre(g) for g in gs],
         guiones=gs,
         tipo_video=sb.get("tipo_video", "short"),
         capitulos=sb.get("capitulos"),
+        serie=sr,
     )
     fallan = [f"{p['id']}: {p['detalle']}" for p in ps if not p["ok"]]
+    if (
+        sb.get("tipo_video", "short") == "short"
+        and (sr or {}).get("nombre") != motor_serie.SERIE
+    ):
+        fallan.append(
+            f"G-SERIE: falta `serie` {motor_serie.SERIE} (la escribe guionista.py)"
+        )
     if not sb.get(
         "formato"
     ):  # edicion.preparar exempts it from the repetition gate otherwise
@@ -652,11 +671,13 @@ def puertas(
     tipo_video: str = "short",
     capitulos: list[dict] | None = None,
     guiones: list[list] | None = None,
+    serie: dict | None = None,
 ) -> list[dict]:
-    """Criterios que se miden sin juicio. `frases`: textos o dicts {texto, giro?}.
+    """Criterios que se miden sin juicio. `frases`: textos o dicts {texto, giro?, cierre?}.
     `previos`: close types of earlier videos, newest first (None = no history, nothing vetoed).
     `guiones`: their scripts, newest first (G-REPITE; None = not checked).
-    `tipo_video` "largo": long-form limits; `capitulos` [{titulo, desde: index in `frases`}]."""
+    `tipo_video` "largo": long-form limits; `capitulos` [{titulo, desde: index in `frases`}].
+    `serie`: the storyboard's series episode (G-SERIE: the close it asks for)."""
     fs = [f if isinstance(f, dict) else {"texto": f} for f in frases]
     n = [len(f["texto"].split()) for f in fs]
     total = sum(n)
@@ -672,7 +693,8 @@ def puertas(
     out.append(_puerta_tu(fs, LARGO_TU_MAX if largo else TU_PALABRA_MAX))
     if largo:
         out.append(_puerta_capitulos(capitulos, len(fs)))
-    cifras = cifras_protagonistas(" ".join(f["texto"] for f in fs))
+    # the series tail ("Part 2 tomorrow") is serie.py's fixed text, not a story figure
+    cifras = cifras_protagonistas(" ".join(f["texto"] for f in _sin_cola(fs)))
     out.append(
         {
             "id": "G-CIFRAS",
@@ -739,9 +761,10 @@ def puertas(
         }
     )
 
+    cuerpo = _sin_cola(fs)
     comun = (
-        sorted(_contenido(fs[0]["texto"]) & _contenido(fs[-1]["texto"]))
-        if len(fs) > 1
+        sorted(_contenido(cuerpo[0]["texto"]) & _contenido(cuerpo[-1]["texto"]))
+        if len(cuerpo) > 1
         else []
     )
     out.append(
@@ -753,6 +776,8 @@ def puertas(
             else "la última frase no retoma la primera",
         }
     )
+    if g_serie := motor_serie.puerta(fs, serie, _es_giro):
+        out.append(g_serie)
     if largo:  # creative structure warns only
         out = [
             {**p, "ok": True, "detalle": f"aviso: {p['detalle']}"}
@@ -836,9 +861,10 @@ def evaluar(
     cands: list[dict],
     previos: list[str] | None = None,
     guiones: list[list] | None = None,
+    serie: dict | None = None,
 ) -> list[dict]:
     for c in cands:
-        c["puertas"] = puertas(c["frases"], previos, guiones=guiones)
+        c["puertas"] = puertas(c["frases"], previos, guiones=guiones, serie=serie)
         c["fallos"] = sum(not p["ok"] for p in c["puertas"])
         c["patrones"] = patrones_v3(c["frases"])
         c["v3"] = sum(p["ok"] for p in c["patrones"])
@@ -1018,6 +1044,7 @@ G-BUCLE    la última frase comparte una palabra de contenido (≥4 letras, no c
 G-CIERRE   tipos vetados (últimos {CIERRE_VENTANA} vídeos): {cierres}.
 G-COMODIN  prohibido: {", ".join(COMODINES)}.
 G-RELLENO  prohibido: {", ".join(RELLENO)}.
+G-SERIE    {motor_serie.reglas(proy)}
 Últimos publicados (no repetir estructura ni gancho): {"; ".join(previos) or "sin datos"}
 MITAD      retención relativa de YouTube al 50 % y la frase que sonaba (PROVISIONAL, n bajo).
            {mitades}
@@ -1028,10 +1055,10 @@ FORMATO V3 (docs/GUION-V3.md, puntúa y desempata, no bloquea): narrador con per
            un conflicto, nunca biografía, contexto o estadística (ahí se fue la gente en ronald-wayne y average-401k).
            P-ADELANTO: un adelanto concreto ("but then he did something", "one mistake"), no "you won't believe".
            P-COMPARA: compara la cifra con algo cotidiano o famoso ("less than a used car", "more than Tim Cook").
-           P-FINAL: remate (ironía, dato absurdo, frase del protagonista o vuelta al gancho), no pregunta.
+           P-FINAL: remate (ironía, dato absurdo, frase del protagonista o vuelta al gancho), no pregunta (la cola de G-SERIE va después).
            Ironía/humor: 1-2 apartes secos del narrador sobre lo absurdo; cada frase con un sustantivo filmable.
 COMPARTIR  (experimento) la última o penúltima frase da algo que mandar a alguien: una cifra difícil de creer, comparación con quien mira, o pregunta que pide opinión. Se mide en shares/alcance de Meta.
-guiones.json: estructuras[2-3]{{id,nombre,frases[{{id,texto,giro?}}]}}, ganchos[3-5]{{id,texto}}, juicio{{<id>: {{una_idea,bucle_abierto,giro: 1-5, nota}}}}.
+guiones.json: estructuras[2-3]{{id,nombre,frases[{{id,texto,giro?,cierre?}}]}}, ganchos[3-5]{{id,texto}}, juicio{{<id>: {{una_idea,bucle_abierto,giro: 1-5, nota}}}}.
 Rellena ya el juicio de cada estructura; el de <estructura>+gN solo para la que gane (2 corridas en total)."""
 
 
@@ -1047,18 +1074,29 @@ def main() -> None:
     juicio = datos.get("juicio") or {}
     gs = guiones_previos(proy)
     previos = [tipo_cierre(g) for g in gs]
+    sb_ruta = proy / "storyboard.json"
+    sb: dict = (
+        json.loads(sb_ruta.read_text(encoding="utf-8"))
+        if sb_ruta.exists()
+        else {"ref": proy.name}
+    )
+    # every new Short is an episode: assigned once here, kept on re-runs
+    sr = None if sb.get("tipo_video") == "largo" else motor_serie.siguiente(proy)
 
     ests = evaluar(
         [{"id": e["id"], "frases": e["frases"]} for e in datos["estructuras"]],
         previos,
         gs,
+        sr,
     )
     try:
         mejor_est, rank1 = elegir(ests, juicio)
     except FaltaJuicio as e:
         _pedir_juicio(e, ests)
     est = next(e for e in datos["estructuras"] if e["id"] == mejor_est["id"])
-    variantes = evaluar(candidatos_gancho(est, datos.get("ganchos") or []), previos, gs)
+    variantes = evaluar(
+        candidatos_gancho(est, datos.get("ganchos") or []), previos, gs, sr
+    )
     try:
         ganador, rank2 = elegir(variantes, juicio)
     except FaltaJuicio as e:
@@ -1075,18 +1113,15 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
-    sb_ruta = proy / "storyboard.json"
-    sb: dict = (
-        json.loads(sb_ruta.read_text(encoding="utf-8"))
-        if sb_ruta.exists()
-        else {"ref": proy.name}
-    )
     sb["guion"] = _frases_guion(ganador["frases"])
+    if sr:
+        sb["serie"] = sr
     sb_ruta.write_text(
         json.dumps(sb, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(
         f"✓ ganador {ganador['id']} ({ganador['fallos']} fallos de puerta) → {sb_ruta.name}, guiones.md"
+        + (f" · {motor_serie.etiqueta(sr)}" if sr else "")
     )
 
     if "--ciego" in sys.argv:

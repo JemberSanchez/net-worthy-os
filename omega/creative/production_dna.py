@@ -148,7 +148,14 @@ def init(con: sqlite3.Connection) -> None:
             "avg_view_pct_raw": "REAL",
             "subs_gained": "INTEGER",
             "traffic_breakdown": "TEXT",
+            "comments": "INTEGER",
         },
+    )
+    # follow engine (9-dec): which episode of the umbrella series; NULL = before the series
+    _ensure_columns(
+        con,
+        "production_dna",
+        {"serie": "TEXT", "episodio": "INTEGER", "parte": "INTEGER"},
     )
     if "renderer_version" in _ensure_columns(
         con, "production_dna", {"renderer_version": "TEXT"}
@@ -172,12 +179,16 @@ def record_dna(
     cta_type: str | None = None,
     length_s: int | None = None,
     renderer_version: str | None = None,
+    serie: str | None = None,
+    episodio: int | None = None,
+    parte: int | None = None,
     now: int | None = None,
 ) -> None:
     """Registra el ADN de producción (el 'cómo se hizo') ANTES de publicar. Idempotente por ref.
 
     blocks: lista de {block, technique, length_s}. block_count se deriva. Capturar esto antes de
-    publicar es lo que evita PERDER la señal por bloque del primer video."""
+    publicar es lo que evita PERDER la señal por bloque del primer video.
+    serie/episodio/parte: the umbrella series episode (parte 1/2 of a 2-part story, None = one piece)."""
     if not production_ref:
         raise ValueError("falta production_ref")
     if not isinstance(blocks, list):
@@ -189,7 +200,8 @@ def record_dna(
     now = now or int(time.time())
     con.execute(
         "INSERT OR REPLACE INTO production_dna (production_ref, hook_type, story_type, cta_type, "
-        "length_s, renderer_version, block_count, blocks, recorded_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        "length_s, renderer_version, block_count, blocks, recorded_at, serie, episodio, parte) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             production_ref,
             hook_type,
@@ -200,6 +212,9 @@ def record_dna(
             len(blocks),
             json.dumps(blocks, ensure_ascii=False),
             now,
+            serie,
+            episodio,
+            parte,
         ),
     )
     con.commit()
@@ -219,6 +234,7 @@ def record_analytics(
     avg_view_pct_raw: float | None = None,
     subs_gained: int | None = None,
     traffic_breakdown: dict | None = None,
+    comments: int | None = None,
     now: int | None = None,
 ) -> None:
     """Registra las analíticas MEDIDAS (el 'qué pasó') tras publicar. Se une al ADN + outcome.
@@ -251,7 +267,7 @@ def record_analytics(
     con.execute(
         "INSERT OR REPLACE INTO production_analytics (production_ref, ctr, avd_pct, retention_avg, "
         "views, traffic_source, retention_by_block, engaged_views, avg_view_pct_raw, subs_gained, "
-        "traffic_breakdown, measured_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        "traffic_breakdown, measured_at, comments) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             production_ref,
             ctr,
@@ -267,6 +283,7 @@ def record_analytics(
             subs_gained,
             json.dumps(traffic_breakdown) if traffic_breakdown else None,
             now,
+            comments,
         ),
     )
     con.commit()
@@ -454,4 +471,60 @@ def dna_calibration(
             }
         )
     out.sort(key=lambda x: x["success_rate"], reverse=True)
+    return out
+
+
+SERIE_ANTES = "antes de la serie"
+
+
+def follow_report(con: sqlite3.Connection) -> list[dict]:
+    """Follow engine (9-dec): subscribers per 1,000 YouTube views and comments per video, by group:
+    series vs before, 2-part vs one-piece, close type (cta_type). Only published Shorts (production_video).
+    Comments = YouTube (production_analytics, measured since 9-dec) + Facebook + Instagram reels."""
+    filas = con.execute(
+        "SELECT d.serie, d.parte, d.cta_type, a.views, a.subs_gained, a.comments AS c_yt, "
+        "(SELECT SUM(s.comments) FROM production_social s WHERE s.production_ref = v.production_ref) AS c_meta "
+        "FROM production_video v "
+        "LEFT JOIN production_dna d ON d.production_ref = v.production_ref "
+        "LEFT JOIN production_analytics a ON a.production_ref = v.production_ref "
+        "WHERE v.platform = 'youtube'"
+    ).fetchall()
+
+    def grupos(f) -> list[tuple[str, str]]:
+        antes = not f["serie"]
+        return [
+            ("serie", SERIE_ANTES if antes else f["serie"]),
+            (
+                "partes",
+                SERIE_ANTES
+                if antes
+                else ("2 partes" if f["parte"] else "una pieza"),
+            ),
+            ("cierre", f["cta_type"] or "sin dato"),
+        ]
+
+    agg: dict[tuple[str, str], list] = {}
+    for f in filas:
+        for g in grupos(f):
+            agg.setdefault(g, []).append(f)
+    out = []
+    for (dim, grupo), fs in agg.items():
+        views = sum(f["views"] or 0 for f in fs)
+        subs = sum(f["subs_gained"] or 0 for f in fs)
+        c_yt = [f["c_yt"] for f in fs if f["c_yt"] is not None]
+        comentarios = sum(c_yt) + sum(f["c_meta"] or 0 for f in fs)
+        out.append(
+            {
+                "dimension": dim,
+                "grupo": grupo,
+                "n": len(fs),
+                "views": views,
+                "subs": subs,
+                "subs_per_1000": round(1000 * subs / views, 2) if views else None,
+                "comentarios": comentarios,
+                "comentarios_por_video": round(comentarios / len(fs), 2),
+                "yt_comentarios_medidos": len(c_yt),
+            }
+        )
+    out.sort(key=lambda r: (r["dimension"], -r["n"]))
     return out

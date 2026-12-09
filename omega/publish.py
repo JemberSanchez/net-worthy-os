@@ -371,6 +371,23 @@ def agregar_a_playlist(video_id: str, playlist_id: str, youtube=None) -> bool:
     return True
 
 
+def cambiar_descripcion(video_id: str, cambiar, youtube=None) -> bool:
+    """Description = cambiar(current). videos.update REPLACES the whole snippet: title, category and
+    tags are carried over. Returns True if it changed anything."""
+    yt = _yt(youtube)
+    items = yt.videos().list(part="snippet", id=video_id).execute().get("items", [])
+    if not items:
+        raise PublishError(f"YouTube no encuentra el video {video_id}")
+    sn = items[0]["snippet"]
+    nueva = cambiar(sn.get("description", ""))
+    if nueva == sn.get("description", ""):
+        return False
+    keep = ("title", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage")
+    body = {k: sn[k] for k in keep if k in sn} | {"description": nueva}
+    yt.videos().update(part="snippet", body={"id": video_id, "snippet": body}).execute()
+    return True
+
+
 def comentar(video_id: str, texto: str, youtube=None) -> str:
     """Publica el comentario del canal (commentThreads.insert). FIJARLO es manual: la API de YouTube
     no tiene método para fijar comentarios. Devuelve el id del comentario."""
