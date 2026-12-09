@@ -38,7 +38,7 @@ import anclas
 ESTRUCTURA_MAX = 0.6  # difflib ratio of the scene-type sequence vs any previous video
 VOZ = {"motor": "kokoro", "voz": "am_adam", "speed": 0.95}
 AVISO = {"final": True, "placa": True, "tam": 30}
-ROLES_SFX = ("impacto", "tic", "monedas", "diegetico")
+ROLES_SFX = ("impacto", "tic", "monedas")
 MAX_SONIDOS = 6
 MAX_CALIENTES = 12
 REGANCHO_PALABRAS = 28  # ~10 s at 165 wpm: a hit before rubrica G2's 12 s gap
@@ -295,7 +295,8 @@ def compilar(spec: dict, raiz: Path) -> dict:
         "voz": VOZ,
         **{k: v for k, v in spec.items() if k not in NO_COPIAR},
         "adn": {**(spec.get("adn") or {}), "renderer_version": "v2-hyperframes"},
-        "subtitulos": [str(frases[1][0][0] if len(frases) > 1 else 0), str(ultima)],
+        # from the first sentence the hook line does not touch (a hook ending mid-sentence shares it)
+        "subtitulos": [str(min(frases[0][-1][0] + 1, ultima)), str(ultima)],
         "calientes": calientes(
             escenas, {anclas.norm(t) for x in ls for t in x["t"].split()}
         ),
@@ -325,7 +326,12 @@ def compilar(spec: dict, raiz: Path) -> dict:
         )
         sb["aviso"] = {
             "lineas": spec["aviso"],
-            "ventanas": [[str(s), str(min(s + 1, ultima))]],
+            # a figure in the last sentence: the window ends there instead of collapsing to zero
+            "ventanas": [
+                [str(s - 1), str(s)]
+                if s == ultima
+                else [str(s), str(min(s + 1, ultima))]
+            ],
             **AVISO,
         }
     if pruebas:
@@ -337,7 +343,9 @@ def compilar(spec: dict, raiz: Path) -> dict:
     return sb
 
 
-def estructura(sb: dict, proy: Path, excluir: tuple[str, ...] = ()) -> tuple[float, str]:
+def estructura(
+    sb: dict, proy: Path, excluir: tuple[str, ...] = ()
+) -> tuple[float, str]:
     """Max structure similarity (medir_parecido.comparar) against every other storyboard of the brand."""
     import medir_parecido
 
@@ -350,7 +358,9 @@ def estructura(sb: dict, proy: Path, excluir: tuple[str, ...] = ()) -> tuple[flo
         except (OSError, json.JSONDecodeError):
             continue
         if otro.get("marca") == sb.get("marca"):
-            best = max(best, (medir_parecido.comparar(sb, otro)["estructura"], f.parent.name))
+            best = max(
+                best, (medir_parecido.comparar(sb, otro)["estructura"], f.parent.name)
+            )
     return best
 
 
@@ -455,11 +465,16 @@ def main(argv: list[str]) -> int:
         print(f"✓ {f_spec} ({f_spec.stat().st_size} B)")
         return 0
     spec = json.loads(f_spec.read_text(encoding="utf-8"))
-    if "--guion" in argv:  # only what voz.py reads: the voice starts while the scenes are written
+    if (
+        "--guion" in argv
+    ):  # only what voz.py reads: the voice starts while the scenes are written
         sb = json.loads(f_sb.read_text(encoding="utf-8")) if f_sb.exists() else {}
         sb.update(
             ref=spec["ref"],
-            guion=[{"id": f"f{n + 1}", "texto": x["t"]} for n, x in enumerate(spec["lineas"])],
+            guion=[
+                {"id": f"f{n + 1}", "texto": x["t"]}
+                for n, x in enumerate(spec["lineas"])
+            ],
             voz=spec.get("voz") or VOZ,
             pronuncia_ok=spec.get("pronuncia_ok") or [],
         )

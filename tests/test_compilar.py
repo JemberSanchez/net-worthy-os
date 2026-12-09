@@ -81,6 +81,25 @@ class TresStoryboardsTest(unittest.TestCase):
         libres = C.elegir_sfx(cat, usados, "x", 99)
         self.assertFalse(set(todos[:3]) & set(libres))
         self.assertEqual(C.elegir_sfx(cat, usados, "x", 4), libres[:4])  # deterministic
+        self.assertNotIn("diegetico", {cat[k].get("rol") for k in todos})
+
+
+class SubtitulosYAvisoTest(unittest.TestCase):
+    def test_gancho_a_media_frase_y_cifra_en_la_ultima(self):
+        spec = {
+            "ref": "t-x",
+            "aviso": ["Not financial advice."],
+            "lineas": [
+                {"t": "He saved $5 every week", "v": {"tipo": "titulo"}},
+                {"t": "for years. Then it grew."},
+                {"t": "It hit $9."},
+            ],
+        }
+        sb = C.compilar(spec, V2)
+        # sentence 0 is the hook's: no subtitles over it even though line 1 finishes it
+        self.assertEqual(sb["subtitulos"], ["1", "2"])
+        # the first figure after the hook is in the last sentence: the window ends there, not [2, 2]
+        self.assertEqual(sb["aviso"]["ventanas"], [["1", "2"]])
 
 
 class PortadaTest(unittest.TestCase):

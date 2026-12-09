@@ -83,10 +83,12 @@ def claude(prompt: str, run) -> str:
     return "" if r.returncode == 0 else f"claude -p salió {r.returncode}"
 
 
-def ultima_corrida(proy: Path) -> dict:
+def ultima_corrida(proy: Path, desde: float = 0) -> dict:
+    """Last logged run started at/after `desde` (epoch s): a producir that died unlogged gets {}, not an old run."""
     f = proy / "renders" / "corridas.jsonl"
     lineas = f.read_text(encoding="utf-8").splitlines() if f.exists() else []
-    return json.loads(lineas[-1]) if lineas else {}
+    u = json.loads(lineas[-1]) if lineas else {}
+    return u if u.get("t", 0) >= int(desde) else {}
 
 
 def final_de(proy: Path) -> Path:
@@ -133,8 +135,15 @@ def turno_siguiente() -> dict:
 
 def avisos_de(proy: Path) -> list[str]:
     """Advisory findings of the last run: producir's gates in qa.json and the critic's non-blocking lines."""
-    qa, inf = proy / "renders" / "qa.json", proy / "renders" / "critica" / "informe.json"
-    out = json.loads(qa.read_text(encoding="utf-8")).get("avisos", []) if qa.exists() else []
+    qa, inf = (
+        proy / "renders" / "qa.json",
+        proy / "renders" / "critica" / "informe.json",
+    )
+    out = (
+        json.loads(qa.read_text(encoding="utf-8")).get("avisos", [])
+        if qa.exists()
+        else []
+    )
     if inf.exists():
         ronda = (json.loads(inf.read_text(encoding="utf-8")).get("rondas") or [{}])[-1]
         out += [
@@ -183,11 +192,11 @@ def dia(
     else:
         res.update(tema=plan.get("tema"), por_que=plan.get("por_que"))
         for p in plan.get("proyectos") or []:
-            proy, t = RAIZ / p, time.monotonic()
+            proy, t, arranque = RAIZ / p, time.monotonic(), time.time()
             r = run(
                 [PY, str(MOTOR / "producir.py"), str(proy), "--sin-subir"], cwd=RAIZ
             )
-            u = ultima_corrida(proy)
+            u = ultima_corrida(proy, arranque)
             tiempos[p] = {
                 "producir_s": round(time.monotonic() - t),
                 "puertas_s": u.get("puertas") or {},
@@ -240,14 +249,20 @@ def resumen(nombre: str, res: dict) -> str:
             )
     out += ["", f"## Pendientes ({len(res['pendientes'])})", ""]
     out += [f"- {x}" for x in res["pendientes"]] or ["- ninguno"]
-    avisos = [f"- `{p}`: {a}" for p, xs in (res.get("avisos") or {}).items() for a in xs]
-    out += ["", f"## Avisos, no bloquean ({len(avisos)})", ""] + (avisos or ["- ninguno"])
+    avisos = [
+        f"- `{p}`: {a}" for p, xs in (res.get("avisos") or {}).items() for a in xs
+    ]
+    out += ["", f"## Avisos, no bloquean ({len(avisos)})", ""] + (
+        avisos or ["- ninguno"]
+    )
     t = res.get("tiempos") or {}
     out += ["", "## Tiempos (s de reloj)", ""]
     for k, v in t.items():
         if isinstance(v, dict):
             etapas = " · ".join(f"{g} {s:.0f}" for g, s in v["puertas_s"].items())
-            out.append(f"- `{k}`: producir {v['producir_s']} (crítico {v['critico_s']}; {etapas or '-'})")
+            out.append(
+                f"- `{k}`: producir {v['producir_s']} (crítico {v['critico_s']}; {etapas or '-'})"
+            )
         else:
             out.append(f"- {k}: {v}")
     return "\n".join(out) + "\n"

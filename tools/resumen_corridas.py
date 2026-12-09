@@ -153,6 +153,12 @@ def bloquea(puerta: str, regla: str) -> bool:
         return critico.triaje(cod, sev, det) == "alta"
     if "V1 queda" in regla:  # re-synth after a mid-phrase V1 that no longer blocks
         return False
+    if (
+        puerta == "auto"
+        and (g := re.match(r"(\w+):", regla))
+        and g[1] in producir.PUERTAS_AVISO
+    ):
+        return False  # "<gate>: detail" pending line of an advisory gate
     if puerta in producir.PUERTAS_AVISO:
         return False
     if puerta == "pausas":  # it held the speed check too, now its own advisory gate

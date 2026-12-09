@@ -4,6 +4,7 @@ import importlib.util
 import json
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -79,6 +80,24 @@ class CorridasTest(unittest.TestCase):
         self.assertEqual(linea["critico_s"], 470.1)
         self.assertEqual(len(linea["rondas"]), 2)
         self.assertEqual(linea["rondas"][0]["puertas"]["render"], 229.0)
+
+    def test_this_runs_advisories_are_logged_not_a_previous_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            renders = Path(d) / "renders"
+            renders.mkdir()
+            (renders / "qa.json").write_text(
+                json.dumps({"avisos": ["ritmo: 3.1 s quieto"]}), encoding="utf-8"
+            )
+            reg = renders / "corridas.jsonl"
+            P.registrar_corrida(reg, 0.0, None, [], {}, [])
+            P.registrar_corrida(
+                reg, time.time() + 60, None, [], {}, []
+            )  # qa.json older
+            nueva, vieja = [
+                json.loads(x) for x in reg.read_text(encoding="utf-8").splitlines()
+            ]
+        self.assertEqual(nueva["avisos"], ["ritmo: 3.1 s quieto"])
+        self.assertNotIn("avisos", vieja)
 
     def test_clean_run_has_no_rules(self):
         with tempfile.TemporaryDirectory() as d:

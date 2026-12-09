@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -45,7 +46,7 @@ class Falso:
             {"fallo": "✗ --auto: 1 fallo(s)", "pendientes": ["L1 no se lee s12"]}
             if roto
             else {"fallo": None}
-        )
+        ) | {"t": int(time.time())}
         (renders / "corridas.jsonl").write_text(
             json.dumps(linea) + "\n", encoding="utf-8"
         )
@@ -88,7 +89,9 @@ class TestLote(unittest.TestCase):
         run = Falso(self.tmp, self.plan)
         r = self.lote.dia("d1", run, guardar=False)
         t = r["tiempos"]
-        self.assertTrue({"escritura_s", "juicio_s", "total_s", "video-v2/tema-x"} <= set(t))
+        self.assertTrue(
+            {"escritura_s", "juicio_s", "total_s", "video-v2/tema-x"} <= set(t)
+        )
         self.assertEqual(r["avisos"]["video-v2/tema-x"], ["ritmo: 3 s quieto"])
         juicio = [c[2] for c in run.llamadas if c[0] == "claude"][-1]
         self.assertNotIn("estado-subir", juicio)  # a trial run pushes nothing
@@ -102,6 +105,30 @@ class TestLote(unittest.TestCase):
         self.assertTrue(
             any(x.startswith("video-v2/nunca-escrito") for x in r["pendientes"])
         )
+
+    def test_a_producir_that_dies_unlogged_does_not_borrow_an_old_run(self):
+        renders = self.tmp / "video-v2" / "tema-x" / "renders"
+        renders.mkdir(parents=True)
+        viejo = {
+            "t": 1,
+            "fallo": "viejo",
+            "pendientes": ["V1 de ayer"],
+            "puertas": {"render": 9},
+        }
+        (renders / "corridas.jsonl").write_text(
+            json.dumps(viejo) + "\n", encoding="utf-8"
+        )
+        run = Falso(self.tmp, self.plan)
+
+        def muere(cmd, **kw):  # producir.py crashes before registrar_corrida
+            if cmd[0] == "claude" or Path(cmd[2]).name != "tema-x":
+                return run(cmd, **kw)
+            return subprocess.CompletedProcess(cmd, 1)
+
+        r = self.lote.dia("d1", muere, guardar=False)
+        self.assertIn("video-v2/tema-x: producir.py salió 1", r["pendientes"])
+        self.assertNotIn("V1 de ayer", str(r["pendientes"]))
+        self.assertEqual(r["tiempos"]["video-v2/tema-x"]["puertas_s"], {})
 
     def test_no_plan_from_claude_is_pending_and_renders_nothing(self):
         run = Falso(self.tmp, None)

@@ -1786,6 +1786,12 @@ def registrar_corrida(
         linea["reglas"] = reglas
     if pendientes:
         linea["pendientes"] = [str(x)[:200] for x in pendientes[:20]]
+    qa_f = reg.parent / "qa.json"  # this run's qa.json only, never a previous run's
+    fresco = qa_f.exists() and qa_f.stat().st_mtime >= t0
+    if fresco and (
+        avisos := json.loads(qa_f.read_text(encoding="utf-8")).get("avisos")
+    ):
+        linea["avisos"] = avisos
     rondas = [r for r in rondas or [] if r] or [
         r for r in [ronda_medida(reg.parent / "qa.json", t0)] if r
     ]
