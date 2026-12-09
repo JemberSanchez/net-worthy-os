@@ -38,13 +38,13 @@ Historial releído (`resumen_corridas.py --desde 2026-12-01 --triaje`): de 57 fa
 habrían parado ahí; lo que venía después nunca se midió) y **43** siguen bloqueadas, todas por reglas de la lista de
 arriba. Ninguna bloqueante pasa a aviso (`tests/test_triaje.py`).
 
-| bloqueo restante (corridas, dic.)           | n     | qué es                                                         |
-| ------------------------------------------- | ----- | -------------------------------------------------------------- |
-| L1 "no se lee" (OCR)                        | 11    | instrumento SIN validar en el MP4 (en captura: 2 de 11 reales) |
-| contraste / solape DOM                      | 8     | dos textos pisados en la página                                |
-| build: prueba que el OCR no halla           | 6     | `pruebas.texto` distinto del OCR del documento                 |
-| C1 negro/congelado                          | 5     | render roto                                                    |
-| fuentes: cifra que no está en la URL | 4 | red, no se mira al compilar                        |
+| bloqueo restante (corridas, dic.)                        | n       | qué es                                                                |
+| -------------------------------------------------------- | ------- | --------------------------------------------------------------------- |
+| L1 "no se lee" (OCR)                                     | 11      | instrumento SIN validar en el MP4 (en captura: 2 de 11 reales)        |
+| contraste / solape DOM                                   | 8       | dos textos pisados en la página                                       |
+| build: prueba que el OCR no halla                        | 6       | `pruebas.texto` distinto del OCR del documento                        |
+| C1 negro/congelado                                       | 5       | render roto                                                           |
+| fuentes: cifra que no está en la URL                     | 4       | red, no se mira al compilar                                           |
 | descripción, subtítulos, prueba que falta, ancla ambigua | 4+3+2+1 | **el compilador los caza antes de la voz** (5 corridas solo por esto) |
 
 Proyección (sin medir en corridas nuevas): 57 → ~38 fallidas de 97 (59 % → ~39 %). La meta < 10 % pide atacar
@@ -54,8 +54,9 @@ L1/OCR (validar el instrumento) y el solape DOM; no está hecho.
 `spec.json`: líneas (una frase cada una), escenas del catálogo con las anclas como PALABRAS de su línea, cifras, medios,
 mood, publicación. El compilador pone `frase:palabra#n`, subtítulos, calientes, golpes (giros + cada ~28 palabras),
 efectos que los últimos 3 vídeos no usaron, ventana del aviso, carrusel; valida con palabras sintéticas (sin voz) y la
-estructura < 0.6 contra los demás storyboards. `--guion` escribe solo lo que lee `voz.py`. `portada`: en cuanto exista en
-`construir.CATALOGO`, la escena 0 debe serlo (`compilar.errores`, test con el tipo simulado). Medido: los 30 Shorts
+estructura < 0.6 contra los demás storyboards. `--guion` escribe solo lo que lee `voz.py`. `portada` (palanca A, mergeada
+de `claude/portada`): primera escena de la línea 0 del spec, sin `en`; `compilar.errores` corre `puertas.sin_portada`
+(exime `ANTES_DE_PORTADA` y largos) antes de la voz. Medido: los 30 Shorts
 existentes ida y vuelta (`spec_de` → `compilar`) validan contra su `words.json` real sin error nuevo; en james-howells,
 hetty-green y buffett-1942 `construir.py --validar --sin-contraste` da `✓ storyboard válido` y las escenas salen
 idénticas. Tamaño: spec ~5.5 KB compacto (núcleo sin publicación/cifras/medios 2.7-3.2 KB) contra 7.2-7.9 KB del

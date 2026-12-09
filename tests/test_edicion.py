@@ -211,6 +211,7 @@ class PuertaTest(unittest.TestCase):
             with (
                 mock.patch("puertas.clips_sin_ver", return_value=[]),
                 mock.patch("puertas.variedad_escenas", return_value=[]),
+                mock.patch("puertas.sin_portada", return_value=[]),
                 self.assertRaisesRegex(c.StoryboardError, "punch"),
             ):
                 c.construir(d, solo_validar=True, sin_contraste=True)

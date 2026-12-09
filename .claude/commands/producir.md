@@ -60,6 +60,10 @@ carrusel social (salvo que des `social`) y comprueba variedad y estructura < 0.6
      Sin caras reconocibles, logos ni noticias con personas: `python tools/broll.py lote video-v2/<ref>` deja `assets/clips/<n>.hoja.jpg` e imprime el
      texto que el OCR lee en cada clip (billetes de otro país, tickers, marcas). Mira cada hoja y solo entonces pon `"visto": true`: sin él `construir` rechaza el clip.
      Metraje histórico con `"duotono": true`; documentos con `"documento": true`.
+   - Portada (obligatoria en Shorts nuevos, puerta `sin_portada`): primera escena de la línea 0, sin `en`:
+     `{"tipo": "portada", "img": <retrato REAL del protagonista en medios, PD/CC>, "cifra": {"texto": "<la cifra que la voz
+dice en sus 5 primeras palabras>"}, "foco": [x, y]}` (`foco` = dónde está la cara, fracción). Es la única excepción a
+     "sin caras". La siguiente escena de la línea 0 lleva `en`. El guion cumple G-PORTADA (nombre + cifra en 5 palabras).
    - `mood`: tension|oscuro|documental|reflexivo|urgente|neutro. `oscuro: true` en la línea donde cae la música.
    - Edición: no escribas `mov`; `"cam"` o `"transicion"` solo para fijar algo.
    - Prueba: documento REAL que diga el dato, `"prueba": {"img", "texto", "marca": "<palabra>"}` en su línea, con la frase

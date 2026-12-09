@@ -6,7 +6,6 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from unittest import mock
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "video-v2" / "motor"))
@@ -14,6 +13,7 @@ sys.path.insert(0, str(RAIZ / "tools"))
 
 import compilar as C
 import construir
+import puertas
 import social
 
 V2 = RAIZ / "video-v2"
@@ -103,11 +103,24 @@ class SubtitulosYAvisoTest(unittest.TestCase):
 
 
 class PortadaTest(unittest.TestCase):
-    def test_con_portada_en_el_catalogo_la_escena_0_debe_serlo(self):
-        sb = C.compilar(C.spec_de(cargar("james-howells", "storyboard.json")), V2)
-        with mock.patch.object(construir, "CATALOGO", (*construir.CATALOGO, "portada")):
-            errs = C.errores(sb, V2 / "james-howells")
-        self.assertTrue(any("portada" in e for e in errs), errs)
+    def setUp(self):
+        self.spec = C.spec_de(cargar("james-howells", "storyboard.json"))
+
+    def test_un_short_nuevo_sin_portada_no_compila_y_uno_anterior_si(self):
+        sb = C.compilar(self.spec, V2)
+        self.assertFalse(puertas.sin_portada(sb, V2 / "james-howells"))
+        self.assertTrue(puertas.sin_portada(sb, V2 / "short-nuevo"))
+
+    def test_la_portada_del_spec_es_la_escena_0_y_valida(self):
+        v0 = self.spec["lineas"][0]["v"]
+        v0[0]["en"] = "quiet"  # line 0's own scene moves after the cover
+        cara = next(iter(cargar("james-howells", "storyboard.json")["imagenes"]))
+        v0.insert(0, {"tipo": "portada", "img": cara, "cifra": {"texto": "$800M"}})
+        sb = C.compilar(self.spec, V2)
+        self.assertEqual(sb["escenas"][0], {**v0[0], "en": "0"})
+        self.assertEqual(puertas.sin_portada(sb, V2 / "short-nuevo"), [])
+        words = cargar("james-howells", "assets/words.json")
+        self.assertEqual(construir.validar(json.loads(json.dumps(sb)), words), [])
 
 
 if __name__ == "__main__":

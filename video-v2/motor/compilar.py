@@ -12,6 +12,8 @@ Claude writes `spec.json`; everything mechanical is compiled, never hand-written
                  "v": [<catalog scene (README) whose anchors are WORDS of this line>]}],
      "publicacion", "caption", ...any other storyboard key is copied as is}
 
+A new Short's line 0 opens with {"tipo": "portada", "img": <real face>, "cifra": {"texto": <figure the voice says
+in its first 5 words>}} (no `en`: it starts at word 0); line 0's next scene needs its `en`.
 A scene anchor in `v` is a word of its line ("fortune", "key$", "it#2" = 2nd in the line, "bills+0.3");
 `en` defaults to the line start; "6" / "6:word" pass through untouched. A line without `v` keeps the previous
 scene on screen. Compiled: `frase:palabra#n` anchors (sentence index of the VOICE, as anclas.frases splits
@@ -379,11 +381,7 @@ def errores(sb: dict, proy: Path, excluir: tuple[str, ...] = ()) -> list[str]:
     out += construir.errores_seleccion(sb, proy)
     out += trazabilidad.sin_fuente(sb) + trazabilidad.sin_fuente_publicacion(sb, textos)
     out += social.validar(sb) + puertas.variedad_escenas(sb)
-    if "portada" in construir.CATALOGO and sb["escenas"][0].get("tipo") != "portada":
-        # insertion point (9-dec): the main session adds the `portada` scene type; from then on it opens every Short
-        out.append(
-            "escena 0: debe ser `portada` (cara real, una cifra, voz desde 0 ms)"
-        )
+    out += puertas.sin_portada(sb, proy)
     if (e := estructura(sb, proy, excluir))[0] >= ESTRUCTURA_MAX:
         out.append(
             f"estructura {e[0]} con {e[1]} (≥ {ESTRUCTURA_MAX}): cambia el tipo de alguna escena"
