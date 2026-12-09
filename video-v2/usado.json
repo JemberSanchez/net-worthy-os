@@ -2031,6 +2031,151 @@
      "desde": 25.0
     }
    }
+  },
+  {
+   "ref": "leeson-1",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "whip_baja",
+     "whip_izq",
+     "zoom"
+    ],
+    "camara": [
+     "asentar",
+     "diag_desc",
+     "pull",
+     "push"
+    ],
+    "punch": [
+     "seco"
+    ],
+    "texto": [
+     "mascara"
+    ],
+    "tipografia": [
+     "serif"
+    ],
+    "efectos": [
+     "Bag of coins.ogg",
+     "Computer Mouse Click.wav",
+     "Gong55.ogg",
+     "Hardcover books dropped.ogg",
+     "Heartbeat.ogg",
+     "Softcover books dropped.ogg",
+     "Sword 5 (Gravity Sound).mp3",
+     "Turning a page.ogg"
+    ],
+    "riser": [
+     "Gong or bell vibrant (short).ogg"
+    ],
+    "musica": [
+     "Crypto (ISRC USUAN1600013).mp3"
+    ]
+   },
+   "eleccion": {
+    "semilla": "leeson-1",
+    "transiciones": [
+     "zoom",
+     "whip_izq",
+     "whip_baja"
+    ],
+    "camara": [
+     "diag_desc",
+     "pull",
+     "asentar"
+    ],
+    "punch": "seco",
+    "texto": "mascara",
+    "tipografia": "serif",
+    "sfx": {
+     "tick": "clic_raton",
+     "braam_sub": "gong_sub",
+     "thud": "libro_blando",
+     "monedas": "monedas"
+    },
+    "motor": {
+     "whoosh": "tajo_b",
+     "impacto": "libro_duro",
+     "riser": "riser_gong"
+    },
+    "musica": {
+     "commons": "File:Crypto (ISRC USUAN1600013).mp3",
+     "desde": 18.0
+    }
+   }
+  },
+  {
+   "ref": "leeson-2",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "izq",
+     "luma_alta",
+     "sube"
+    ],
+    "camara": [
+     "arco_der",
+     "push",
+     "sube",
+     "tenso"
+    ],
+    "punch": [
+     "rebote"
+    ],
+    "texto": [
+     "lateral"
+    ],
+    "tipografia": [
+     "grotesca"
+    ],
+    "efectos": [
+     "647712 unfa braam.flac",
+     "Clock ticking.ogg",
+     "Coin dropped on wooden floor.ogg",
+     "Hollow hit (Gravity Sound).wav",
+     "Knocking on wood or door.ogg",
+     "Rubber seal dabbed on ink pad.ogg",
+     "Turning a page.ogg",
+     "Wind rustling (Gravity Sound).mp3"
+    ],
+    "riser": [
+     "Zzrrrp sizzle.ogg"
+    ],
+    "musica": [
+     "Epic Drone Shots 001 by Sascha Ende.mp3"
+    ]
+   },
+   "eleccion": {
+    "semilla": "leeson-2",
+    "transiciones": [
+     "luma_alta",
+     "izq",
+     "sube"
+    ],
+    "camara": [
+     "arco_der",
+     "sube",
+     "tenso"
+    ],
+    "punch": "rebote",
+    "texto": "lateral",
+    "tipografia": "grotesca",
+    "sfx": {
+     "moneda_suelo": "moneda_suelo",
+     "portazo": "golpe_hueco",
+     "jaula_cuerpo": "braam_cuerpo"
+    },
+    "motor": {
+     "whoosh": "rafaga",
+     "impacto": "nudillo",
+     "riser": "riser_chisporroteo"
+    },
+    "musica": {
+     "commons": "File:Epic Drone Shots 001 by Sascha Ende.mp3",
+     "desde": 32.0
+    }
+   }
   }
  ]
 }

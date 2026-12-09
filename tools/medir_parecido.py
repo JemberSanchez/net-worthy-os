@@ -287,8 +287,20 @@ def _rotulos(o) -> set[str]:
     return out
 
 
+def _frase_de(e: dict) -> int:
+    s = str(e.get("en", "")).split(":")[0]
+    return int(s) if s.isdigit() else -1
+
+
 def _sello_final(sb_: dict) -> str:
-    e = (sb_.get("escenas") or [{}])[-1]
+    """Last scene before the series tail (PR #47): G-SERIE forces the follow/question tail scene."""
+    cola = next(
+        (i for i, f in enumerate(sb_.get("guion") or []) if f.get("cierre")), None
+    )
+    esc = sb_.get("escenas") or [{}]
+    if cola is not None:
+        esc = [e for e in esc if _frase_de(e) < cola] or esc
+    e = esc[-1]
     return e.get("tipo", "?") + ("+botones" if e.get("botones") else "")
 
 
@@ -300,6 +312,12 @@ def _autor_musica(sb_: dict) -> str | None:
         return "kevin macleod"
     f = f.removeprefix("File:")
     return f.split(" - ")[0].strip().lower() if " - " in f else (f.lower() or None)
+
+
+def _apertura(sb_: dict) -> str | None:
+    """First scene type after the mandatory cover (PR #46): every new Short opens with `portada`."""
+    tipos = [e.get("tipo") for e in sb_.get("escenas") or []]
+    return next((t for t in tipos if t != "portada"), None)
 
 
 def repeticiones(sa: dict, previos: list[dict]) -> list[str]:
@@ -317,14 +335,10 @@ def repeticiones(sa: dict, previos: list[dict]) -> list[str]:
     for pv in previos[:VENTANA_SELLOS]:
         if _sello_final(sa) == _sello_final(pv):
             motivos.append(f"mismo final: {_sello_final(sa)}")
-        if (sa.get("escenas") or [{}])[0].get("tipo") == (pv.get("escenas") or [{}])[
-            0
-        ].get("tipo") and sa.get("tema") == pv.get(
+        if _apertura(sa) == _apertura(pv) and sa.get("tema") == pv.get(
             "tema"
         ):  # a new visual theme is not a repeat
-            motivos.append(
-                f"misma apertura: {(sa.get('escenas') or [{}])[0].get('tipo')}"
-            )
+            motivos.append(f"misma apertura: {_apertura(sa)}")
         if _autor_musica(sa) and _autor_musica(sa) == _autor_musica(pv):
             motivos.append(f"misma música (autor): {_autor_musica(sa)}")
     return list(dict.fromkeys(motivos))

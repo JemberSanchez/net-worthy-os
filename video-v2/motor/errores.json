@@ -1,5 +1,35 @@
 [
   {
+    "id": "E37",
+    "patron": "la\\ voz\\ dice\\ \"[^\"]*\"\\ donde\\ el\\ guion\\ dice\\ \"(?:\\w+\\ )?\\d+\"",
+    "estado": "imposible",
+    "ejemplo": "[alta] A1 t=15.5s escena 4 · la voz dice \"one pound\" donde el guion dice \"1\" (también en la voz limpia): re-sintetiza",
+    "desde": "2026-12-09",
+    "donde": "medir_guion_audio.comparar",
+    "test": "test_moneda_se_dice_tras_la_cifra",
+    "cerrado": "2026-12-09",
+    "causa": "A1 false positives on written figures: the currency sign was dropped ('£1' vs 'one pound', '$827 million' vs '... million dollars') and a word next to a matching figure made the block a number error ('hid 827' vs 'had eight hundred twenty seven'). The sign is now said after the figure and a same-value figure leaves only the words to judge (leeson-1/2)"
+  },
+  {
+    "id": "E38",
+    "patron": "la\\ voz\\ dice\\ \"[^\"]*\"\\ donde\\ el\\ guion\\ dice\\ \"(\\w+)(?:\\ \\1){2,}\"",
+    "estado": "prevenido",
+    "ejemplo": "[alta] A1 t=9.2s escena 3 · la voz dice \"ete te te\" donde el guion dice \"eight eight eight eight eight\" (también en la voz limpia): re-sintetiza",
+    "desde": "2026-12-09",
+    "donde": "puertas_final.revisar_audio",
+    "test": "test_mal_tambien_en_la_voz_limpia_bloquea_como_toma",
+    "cerrado": "2026-12-09",
+    "causa": "Kokoro cannot say one word five times in a row (account 88888: 0.18 s for 'eight-eight-eight-eight-eight' after a 1.06 s silence); A1 caught the bad take as designed. Fixed in the storyboard ('called five eights'), no motor change"
+  },
+  {
+    "id": "E39",
+    "patron": "V\\d+\\ queda:\\ silencio\\ de\\ \\d+(?:[.,]\\d+)?s\\ tras\\ \"[^\"]*[,:;]\"",
+    "estado": "abierto",
+    "ejemplo": "⚠ V1 queda: silencio de 1.06s tras \"account:\" (t=8.6s)",
+    "desde": "2026-12-09",
+    "nota": "a pause after a comma or colon does not block (voz.py), but producir --auto lists it as pending when an A1 forced the voice retake (leeson-1/2, 9-dec)"
+  },
+  {
     "id": "E1",
     "patron": "gancho\\ oscuro\\ o\\ plano:\\ luma\\ \\d+(?:[.,]\\d+)?",
     "estado": "abierto",
@@ -304,5 +334,53 @@
     "test": "test_carve_gets_core_only_if_it_takes_the_flag",
     "cerrado": "2026-12-09",
     "causa": "media-use carve.mjs (updated 9-dec) bundles its core and exits on --core: no ducking, build gate failed; the pattern caught the head of the build output, not the carve line"
+  },
+  {
+    "id": "E33",
+    "patron": "voz\\ a\\ \\d+(?:[.,]\\d+)?\\ palabras/min",
+    "estado": "autoarreglo",
+    "ejemplo": "pausas: voz a 210 palabras/min (fuera de 150-200): multiplica `voz.speed` por 0.83 y re-sintetiza (--forzar)",
+    "desde": "2026-12-09",
+    "donde": "voz.speed_corregida",
+    "test": "test_speed_corregida_lleva_al_centro_del_rango",
+    "cerrado": "2026-12-09",
+    "causa": "voz.py never checked V1 speed; producir caught 210 wpm before the build and asked for a manual voz.speed retake. voz.py now retakes once at the corrected Kokoro speed and exits with ✗ if still out of range."
+  },
+  {
+    "id": "E34",
+    "patron": "mismo\\ final:\\ titulo",
+    "estado": "imposible",
+    "ejemplo": "mismo final: titulo",
+    "desde": "2026-12-09",
+    "donde": "medir_parecido._sello_final",
+    "test": "test_cola_de_serie_no_cuenta_como_final",
+    "cerrado": "2026-12-09",
+    "causa": "G-SERIE forces the series tail scene (follow = titulo, question = cta) and the repetition gate compared it as the ending; the ending is now the last scene before the tail, like the opening skips the cover"
+  },
+  {
+    "id": "E35",
+    "patron": "mismo\\ final:\\ cta\\+botones",
+    "estado": "imposible",
+    "ejemplo": "mismo final: cta+botones",
+    "desde": "2026-12-09",
+    "donde": "medir_parecido._sello_final",
+    "test": "test_cola_de_serie_no_cuenta_como_final",
+    "cerrado": "2026-12-09",
+    "causa": "same as E34 for the question tail; leeson-2 then hit a real repeat (foto before the tail, like volcker-cut) and its pay-off became a titulo in the storyboard"
+  },
+  {
+    "id": "E36",
+    "patron": "✗\\ \\d+(?:[.,]\\d+)?\\ intentos\\ por\\ frase\\ y\\ sigue\\ la\\ pausa\\ rota",
+    "estado": "abierto",
+    "ejemplo": "voz: ✗ 3 intentos por frase y sigue la pausa rota (queda la mejor). Reescribe:\n  - frase f5 \"Then German police arrested Leeson the moment he landed in Frankfurt.\": silencio de 0.76s sin puntuación tr",
+    "desde": "2026-12-09"
+  },
+  {
+    "id": "E40",
+    "patron": "diapositiva\\ \\d+(?:[.,]\\d+)?:\\ imagen\\ .+?\\ no\\ declarada\\ en\\ `imagenes`",
+    "estado": "abierto",
+    "ejemplo": "diapositiva 1: imagen 'barings' no declarada en `imagenes`",
+    "desde": "2026-12-09",
+    "nota": "leeson-2 cover swap removed an image the carousel still used; construir --validar does not check `social`, so it only failed after the 2.5 min draft render"
   }
 ]

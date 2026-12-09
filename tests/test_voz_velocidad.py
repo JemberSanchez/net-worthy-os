@@ -40,6 +40,12 @@ class Velocidad(unittest.TestCase):
     def test_lenta_falla(self):
         self.assertIn("palabras/min", voz.velocidad_fuera(_words(70, 30)))
 
+    def test_speed_corregida_lleva_al_centro_del_rango(self):
+        # E33 (leeson-2, 9-dic): 210 wpm reached producir; voz.py now retakes at this speed
+        self.assertEqual(voz.speed_corregida({}, _words(105, 30)), 0.83)
+        self.assertEqual(voz.speed_corregida({"speed": 0.95}, _words(105, 30)), 0.79)
+        self.assertIsNone(voz.speed_corregida({}, []))
+
 
 if __name__ == "__main__":
     unittest.main()

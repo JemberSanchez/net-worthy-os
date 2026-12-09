@@ -39,7 +39,13 @@ class TestRegistro(unittest.TestCase):
             if e["estado"] == "abierto":
                 continue
             funcion = e["donde"].split(".")[-1]
-            self.assertTrue(_existe_def(funcion, RAIZ / "video-v2" / "motor"), e)
+            # tools/ holds the meters the motor gates import (medir_parecido, medir_voz...)
+            self.assertTrue(
+                any(
+                    _existe_def(funcion, RAIZ / d) for d in ("video-v2/motor", "tools")
+                ),
+                e,
+            )
             self.assertTrue(_existe_def(e["test"], RAIZ / "tests"), e)
 
     def test_ninguna_cerrada_reaparece(self):

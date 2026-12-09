@@ -1,0 +1,32 @@
+[
+ {
+  "archivo": "kobe.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Hanshin-Awaji earthquake 1995 Chuo-ku Kobe city Hyogo prefecture 350.jpg",
+  "autor": "Akiyoshi's Room",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Hanshin-Awaji_earthquake_1995_Chuo-ku_Kobe_city_Hyogo_prefecture_350.jpg"
+ },
+ {
+  "archivo": "kobe2.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Hanshin-Awaji earthquake 1995 344.jpg",
+  "autor": "Akiyoshi's Room",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Hanshin-Awaji_earthquake_1995_344.jpg"
+ },
+ {
+  "archivo": "barings.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Messrs Baring Brothers & Co.jpg",
+  "autor": "Ambrose McEvoy",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Messrs_Baring_Brothers_%26_Co.jpg"
+ }
+]

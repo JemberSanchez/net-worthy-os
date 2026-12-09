@@ -1,0 +1,57 @@
+[
+ {
+  "archivo": "singapur.src",
+  "origen": "pexels",
+  "titulo": "pexels:30570498",
+  "autor": "Timo Volz",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/singapore-city-skyline-at-night-reflections-30570498/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "avion.src",
+  "origen": "pexels",
+  "titulo": "pexels:10904752",
+  "autor": "Glenn Langhorst",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/airplane-landing-on-runway-illuminated-at-night-10904752/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "carta_mano.src",
+  "origen": "pexels",
+  "titulo": "pexels:7345196",
+  "autor": "MART  PRODUCTION",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/woman-writing-a-letter-using-pen-and-ink-7345196/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "celda.src",
+  "origen": "pexels",
+  "titulo": "pexels:2845957",
+  "autor": "Andrey Kirievskiy",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/an-empty-cell-of-a-prison-2845957/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "sandwich.src",
+  "origen": "pexels",
+  "titulo": "pexels:8113358",
+  "autor": "Nitin Khajotia",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/a-close-up-video-of-a-sandwich-8113358/",
+  "desde": 0.0
+ }
+]

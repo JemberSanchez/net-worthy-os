@@ -20,7 +20,7 @@
     },
     {
       "id": "f5",
-      "texto": "Then German police arrested Leeson the moment he landed in Frankfurt.",
+      "texto": "Then German police arrested him the moment he landed in Frankfurt.",
       "giro": true
     },
     {
@@ -29,7 +29,7 @@
     },
     {
       "id": "f7",
-      "texto": "Look at what Leeson lost: a bank older than America, sold for less than a candy bar.",
+      "texto": "Leeson broke a bank older than America, and ING paid less than a sandwich.",
       "giro": true
     },
     {
@@ -43,5 +43,419 @@
     "ep": 1,
     "parte": 2,
     "partes": 2
-  }
+  },
+  "pronuncia_ok": [
+    "Leeson"
+  ],
+  "adn": {
+    "hook_type": "story",
+    "story_type": "character",
+    "cta_type": "comment",
+    "renderer_version": "v2-hyperframes"
+  },
+  "publicacion": {
+    "titulo": "He broke a bank older than America. It sold for £1",
+    "descripcion": "Part 2 of 2. Nick Leeson ran and left his bosses a note: \"I'm sorry.\" Barings went broke within days, and the Dutch bank ING bought the whole thing for £1. German police arrested him when he landed in Frankfurt, and a Singapore judge gave him six and a half years. Figures: Wikipedia (Nick Leeson, Barings Bank). Not financial advice.",
+    "tags": [
+      "nick leeson",
+      "barings bank",
+      "rogue trader",
+      "ing",
+      "financial scandal",
+      "history of money"
+    ],
+    "hashtags": [
+      "#shorts",
+      "#history",
+      "#money",
+      "#finance"
+    ]
+  },
+  "cifras": [
+    {
+      "dato": "Leeson's losses reached £827 million",
+      "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
+    },
+    {
+      "dato": "He fled and left a note saying \"I'm sorry\"",
+      "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
+    },
+    {
+      "dato": "Barings collapsed and ING bought it for £1",
+      "fuente": "https://en.wikipedia.org/wiki/Barings_Bank"
+    },
+    {
+      "dato": "Arrested in Frankfurt on 2 March 1995",
+      "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
+    },
+    {
+      "dato": "Sentenced in Singapore to six and a half years",
+      "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
+    },
+    {
+      "dato": "Barings founded in 1762",
+      "fuente": "https://en.wikipedia.org/wiki/Barings_Bank"
+    },
+    {
+      "dato": "United States declared independence in 1776",
+      "fuente": "https://en.wikipedia.org/wiki/United_States_Declaration_of_Independence"
+    },
+    {
+      "dato": "Japanese stock market plunged after the January 1995 Kobe earthquake; losses topped $1.4 billion and bankrupted Barings",
+      "fuente": "https://www.cftc.gov/sites/default/files/opa/speeches/opadial-52.htm"
+    }
+  ],
+  "aviso": {
+    "lineas": [
+      "Figures: Wikipedia (Nick Leeson, Barings Bank)",
+      "Not financial advice"
+    ],
+    "final": true,
+    "placa": true,
+    "tam": 30,
+    "ventanas": [
+      [
+        "5",
+        "6"
+      ]
+    ]
+  },
+  "subtitulos": [
+    "1",
+    "6"
+  ],
+  "calientes": [
+    "ran",
+    "sorry",
+    "broke",
+    "arrested",
+    "bars",
+    "older",
+    "sandwich"
+  ],
+  "musica": {
+    "oscuro": [
+      "6",
+      "6"
+    ],
+    "pista": {
+      "mood": "oscuro"
+    }
+  },
+  "golpes": [
+    "5:six"
+  ],
+  "sonidos": [
+    {
+      "sfx": "pagina",
+      "en": "1:note"
+    },
+    {
+      "sfx": "sello",
+      "en": "2:broke"
+    },
+    {
+      "sfx": "moneda_suelo",
+      "en": "3:for"
+    },
+    {
+      "sfx": "portazo",
+      "en": "4:arrested"
+    },
+    {
+      "sfx": "jaula_cuerpo",
+      "en": "5:bars"
+    },
+    {
+      "sfx": "reloj",
+      "en": "6",
+      "dur": 1.6
+    }
+  ],
+  "clips": {
+    "singapur": {
+      "pexels": 30570498,
+      "desde": 0,
+      "visto": true
+    },
+    "avion": {
+      "pexels": 10904752,
+      "desde": 0,
+      "visto": true
+    },
+    "carta_mano": {
+      "pexels": 7345196,
+      "desde": 0,
+      "visto": true
+    },
+    "celda": {
+      "pexels": 2845957,
+      "desde": 0,
+      "visto": true
+    },
+    "sandwich": {
+      "pexels": 8113358,
+      "desde": 2,
+      "visto": true
+    }
+  },
+  "imagenes": {
+    "carta": {
+      "commons": "File:Barings circular letter of credit 1892.jpg",
+      "documento": true
+    },
+    "ciudad": {
+      "commons": "File:Singapore, Downtown Core (I).jpg",
+      "recorte": 0.02
+    },
+    "cftc": {
+      "documento": true,
+      "color": true
+    },
+    "credito": {
+      "commons": "File:Barings circular letter of credit 1892.jpg"
+    }
+  },
+  "escenas": [
+    {
+      "tipo": "portada",
+      "en": "0",
+      "img": "credito",
+      "cifra": {
+        "texto": "£827 million"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "0:ran",
+      "fondo": {
+        "clip": "singapur",
+        "opacidad": 0.6
+      },
+      "linea1": {
+        "texto": "£827 million lost"
+      },
+      "linea2": {
+        "texto": "*He ran*",
+        "en": "0:ran"
+      },
+      "golpe": "0:ran"
+    },
+    {
+      "tipo": "titulo",
+      "en": "1",
+      "fondo": {
+        "clip": "carta_mano",
+        "opacidad": 0.55
+      },
+      "kicker": {
+        "texto": "His note to his bosses",
+        "en": "1"
+      },
+      "lineas": [
+        {
+          "texto": "“I'm sorry.”",
+          "en": "1:sorry-0.29",
+          "estilo": "huge",
+          "color": "gold"
+        }
+      ]
+    },
+    {
+      "tipo": "foto",
+      "en": "2",
+      "img": "carta",
+      "kicker": {
+        "texto": "Barings Bank · since 1762",
+        "en": "2"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "3",
+      "linea1": {
+        "texto": "ING bought the whole bank for"
+      },
+      "linea2": {
+        "texto": "*£1*",
+        "en": "3:for"
+      },
+      "golpe": "3:for"
+    },
+    {
+      "tipo": "foto",
+      "en": "4",
+      "clip": "avion",
+      "kicker": {
+        "texto": "Frankfurt · 2 Mar 1995",
+        "en": "4"
+      },
+      "titulo": {
+        "texto": "*Arrested* on landing",
+        "en": "4:arrested"
+      }
+    },
+    {
+      "tipo": "titulo",
+      "en": "5",
+      "fondo": {
+        "clip": "celda",
+        "opacidad": 0.55
+      },
+      "kicker": {
+        "texto": "A Singapore judge",
+        "en": "5"
+      },
+      "lineas": [
+        {
+          "texto": "6.5 years",
+          "en": "5:six",
+          "estilo": "huge",
+          "color": "gold"
+        },
+        {
+          "texto": "behind bars",
+          "en": "5:bars",
+          "estilo": "mid"
+        }
+      ]
+    },
+    {
+      "tipo": "anios",
+      "en": "6",
+      "desde": 1762,
+      "hasta": 1995,
+      "cuenta": {
+        "en": "6"
+      },
+      "fin": "6:america",
+      "kicker": "Barings Bank",
+      "hitos": [
+        [
+          1762,
+          "Founded"
+        ],
+        [
+          1776,
+          "America is born"
+        ],
+        [
+          1995,
+          "Sold for £1"
+        ]
+      ],
+      "fondo": "ciudad"
+    },
+    {
+      "tipo": "titulo",
+      "en": "6:paid",
+      "fondo": {
+        "clip": "sandwich",
+        "opacidad": 0.55
+      },
+      "kicker": {
+        "texto": "What ING paid",
+        "en": "6:paid"
+      },
+      "lineas": [
+        {
+          "texto": "£1",
+          "en": "6:paid",
+          "estilo": "huge",
+          "color": "gold"
+        },
+        {
+          "texto": "Less than a *sandwich*",
+          "en": "6:sandwich",
+          "estilo": "mid"
+        }
+      ]
+    },
+    {
+      "tipo": "cta",
+      "en": "7",
+      "pregunta": {
+        "texto": "Did he get off too easy?",
+        "en": "7"
+      },
+      "a": {
+        "texto": "Too easy",
+        "en": "7:too"
+      },
+      "o": "or",
+      "b": {
+        "texto": "Fair",
+        "en": "7:easy"
+      },
+      "botones": [
+        {
+          "texto": "Comment",
+          "en": "7:easy$"
+        },
+        {
+          "texto": "Follow",
+          "en": "7:easy$+0.3"
+        }
+      ]
+    }
+  ],
+  "social": {
+    "carrusel": [
+      {
+        "fondo": "clip:singapur@1",
+        "kicker": "Nick Leeson · Part 2",
+        "titulo": "*£827 million* lost. Then he ran.",
+        "texto": "What happened to the bank, and to him."
+      },
+      {
+        "fondo": "clip:carta_mano@1",
+        "kicker": "His note",
+        "titulo": "*“I'm sorry.”*",
+        "texto": "That's what he left his bosses."
+      },
+      {
+        "fondo": "img:carta",
+        "kicker": "Barings Bank · since 1762",
+        "titulo": "Broke *within days*",
+        "texto": "The hole was deeper than the bank."
+      },
+      {
+        "fondo": "img:ciudad",
+        "kicker": "The buyer",
+        "titulo": "ING paid *£1*",
+        "texto": "A bank older than America, for less than a sandwich."
+      },
+      {
+        "fondo": "clip:avion@1",
+        "kicker": "Frankfurt · 2 Mar 1995",
+        "titulo": "Arrested *on landing*",
+        "texto": "A Singapore judge gave him six and a half years. Not financial advice."
+      },
+      {
+        "fondo": "clip:celda@1",
+        "kicker": "The Money Files · Part 2",
+        "titulo": "Did he get off *too easy*?",
+        "texto": "Tell us in the comments. Follow for the next file."
+      }
+    ],
+    "caption": "Part 2: Nick Leeson ran, Barings went broke, and ING bought it for £1. Did he get off too easy?",
+    "historia": {
+      "hasta": "1:sorry$",
+      "cierre": "Full story in Reels"
+    }
+  },
+  "formato": "expediente",
+  "pruebas": [
+    {
+      "img": "cftc",
+      "texto": "bankrupted Barings",
+      "en": "2:that",
+      "marca": "2:broke",
+      "hasta": "2:days$"
+    }
+  ],
+  "voz": {
+    "speed": 0.84
+  },
+  "texto_placa": true
 }

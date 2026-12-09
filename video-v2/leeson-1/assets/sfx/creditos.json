@@ -1,0 +1,142 @@
+[
+ {
+  "archivo": "gong_sub.src",
+  "origen": "wikimedia",
+  "titulo": "File:Gong55.ogg",
+  "autor": "stephan",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Gong55.ogg"
+ },
+ {
+  "archivo": "latido.src",
+  "origen": "wikimedia",
+  "titulo": "File:Heartbeat.ogg",
+  "autor": "HerbertBoland",
+  "licencia": "CC BY 3.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/3.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Heartbeat.ogg"
+ },
+ {
+  "archivo": "monedas.src",
+  "origen": "wikimedia",
+  "titulo": "File:Bag of coins.ogg",
+  "autor": "cori",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Bag_of_coins.ogg"
+ },
+ {
+  "archivo": "pagina.src",
+  "origen": "wikimedia",
+  "titulo": "File:Turning a page.ogg",
+  "autor": "planish",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg"
+ },
+ {
+  "archivo": "riser_cuerdas.src",
+  "origen": "wikimedia",
+  "titulo": "File:ARP-Solina Crescendo clean.ogg",
+  "autor": "MFbay",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:ARP-Solina_Crescendo_clean.ogg"
+ },
+ {
+  "archivo": "thud.src",
+  "origen": "wikimedia",
+  "titulo": "File:Dull thud.ogg",
+  "autor": "gregoryweir",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Dull_thud.ogg"
+ },
+ {
+  "archivo": "tick.src",
+  "origen": "wikimedia",
+  "titulo": "File:Watch tick.ogg",
+  "autor": "Marble Toast",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Watch_tick.ogg"
+ },
+ {
+  "archivo": "timbal.src",
+  "origen": "wikimedia",
+  "titulo": "File:Timpani 64-c-p5.wav",
+  "autor": "spt3125",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Timpani_64-c-p5.wav"
+ },
+ {
+  "archivo": "ventana.src",
+  "origen": "wikimedia",
+  "titulo": "File:Flapping window closing.ogg",
+  "autor": "ezwa",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Flapping_window_closing.ogg"
+ },
+ {
+  "archivo": "clic_raton.src",
+  "origen": "wikimedia",
+  "titulo": "File:Computer Mouse Click.wav",
+  "autor": "FlowgerWikiCommons",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Computer_Mouse_Click.wav"
+ },
+ {
+  "archivo": "libro_blando.src",
+  "origen": "wikimedia",
+  "titulo": "File:Softcover books dropped.ogg",
+  "autor": "stilgar",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Softcover_books_dropped.ogg"
+ },
+ {
+  "archivo": "libro_duro.src",
+  "origen": "wikimedia",
+  "titulo": "File:Hardcover books dropped.ogg",
+  "autor": "stilgar",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Hardcover_books_dropped.ogg"
+ },
+ {
+  "archivo": "riser_gong.src",
+  "origen": "wikimedia",
+  "titulo": "File:Gong or bell vibrant (short).ogg",
+  "autor": "PDSounds description: http://www.pdsounds.org/sounds/gong_or_bell_vibrant",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Gong_or_bell_vibrant_(short).ogg"
+ },
+ {
+  "archivo": "tajo_b.src",
+  "origen": "wikimedia",
+  "titulo": "File:Sword 5 (Gravity Sound).mp3",
+  "autor": "Gravity Sound",
+  "licencia": "CC BY 4.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Sword_5_(Gravity_Sound).mp3"
+ }
+]
