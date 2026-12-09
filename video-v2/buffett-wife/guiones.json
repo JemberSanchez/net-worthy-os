@@ -1,0 +1,152 @@
+{
+ "estructuras": [
+  {
+   "id": "vida",
+   "nombre": "vida de personaje",
+   "frases": [
+    {
+     "id": "f1",
+     "texto": "Warren Buffett, the investor who died this week, left a plan for his wife's money most people would never expect."
+    },
+    {
+     "id": "f2",
+     "texto": "Because the greatest stock picker alive told her trustee to pick nothing.",
+     "giro": true
+    },
+    {
+     "id": "f3",
+     "texto": "He wrote it in a shareholder letter, for anyone to read."
+    },
+    {
+     "id": "f4",
+     "texto": "Ten percent in short-term government bonds.",
+     "giro": true
+    },
+    {
+     "id": "f5",
+     "texto": "Ninety percent in a very low-cost S&P 500 index fund.",
+     "giro": true
+    },
+    {
+     "id": "f6",
+     "texto": "He even named the brand: Vanguard's.",
+     "giro": true
+    },
+    {
+     "id": "f7",
+     "texto": "So why would a genius bet against geniuses?"
+    },
+    {
+     "id": "f8",
+     "texto": "Fees. He believed high-fee managers would leave most investors behind.",
+     "giro": true
+    },
+    {
+     "id": "f9",
+     "texto": "But index funds still crash, and this was advice to one trustee, not to you.",
+     "giro": true
+    },
+    {
+     "id": "f10",
+     "texto": "Send this to someone still paying a genius to manage their money."
+    }
+   ]
+  },
+  {
+   "id": "contraste",
+   "nombre": "contradiccion",
+   "frases": [
+    {
+     "id": "f1",
+     "texto": "Warren Buffett, who spent seventy years picking stocks, told his wife's trustee to never pick one."
+    },
+    {
+     "id": "f2",
+     "texto": "Most people expected a secret formula."
+    },
+    {
+     "id": "f3",
+     "texto": "Instead: ninety percent in a cheap S&P 500 index fund, ten in short-term bonds.",
+     "giro": true
+    },
+    {
+     "id": "f4",
+     "texto": "His reason was fees, not genius."
+    },
+    {
+     "id": "f5",
+     "texto": "Index funds still crash, and this was advice to one trustee, not to you.",
+     "giro": true
+    },
+    {
+     "id": "f6",
+     "texto": "Send this to the friend paying someone to pick stocks."
+    }
+   ]
+  }
+ ],
+ "ganchos": [
+  {
+   "id": "g1",
+   "texto": "Warren Buffett, the investor who died this week, left a plan for his wife's money most people would never expect."
+  },
+  {
+   "id": "g2",
+   "texto": "Warren Buffett died this week, and his plan for his wife's money fits in one sentence."
+  },
+  {
+   "id": "g3",
+   "texto": "Vanguard, a fund company Warren Buffett never owned, is named in his plan for his wife."
+  }
+ ],
+ "juicio": {
+  "vida": {
+   "una_idea": 5,
+   "bucle_abierto": 4,
+   "giro": 4,
+   "nota": "midpoint is an event (he died, instructions activate)"
+  },
+  "contraste": {
+   "una_idea": 4,
+   "bucle_abierto": 2,
+   "giro": 3,
+   "nota": "too short, answer comes too early"
+  },
+  "vida+g1": {
+   "una_idea": 5,
+   "bucle_abierto": 4,
+   "giro": 4,
+   "nota": "hook names a concrete object; midpoint is an event"
+  },
+  "contraste+g1": {
+   "una_idea": 3,
+   "bucle_abierto": 2,
+   "giro": 3,
+   "nota": "midpoint explains a stat"
+  },
+  "contraste+g2": {
+   "una_idea": 3,
+   "bucle_abierto": 2,
+   "giro": 3,
+   "nota": "midpoint explains a stat"
+  },
+  "contraste+g3": {
+   "una_idea": 3,
+   "bucle_abierto": 2,
+   "giro": 3,
+   "nota": "midpoint explains a stat"
+  },
+  "vida+g2": {
+   "una_idea": 4,
+   "bucle_abierto": 3,
+   "giro": 3,
+   "nota": "weaker hook"
+  },
+  "vida+g3": {
+   "una_idea": 4,
+   "bucle_abierto": 3,
+   "giro": 3,
+   "nota": "weaker hook"
+  }
+ }
+}

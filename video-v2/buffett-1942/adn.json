@@ -1,0 +1,60 @@
+{
+  "production_ref": "buffett-1942",
+  "hook_type": "contrast",
+  "story_type": "character_life",
+  "cta_type": "share",
+  "renderer_version": "v2-hyperframes",
+  "length_s": 43,
+  "blocks": [
+    {
+      "block": "f1",
+      "technique": "revelacion",
+      "length_s": 5.32
+    },
+    {
+      "block": "f2",
+      "technique": "anios",
+      "length_s": 5.11
+    },
+    {
+      "block": "f3",
+      "technique": "titulo",
+      "length_s": 5.83
+    },
+    {
+      "block": "f4",
+      "technique": "foto,foto+clip",
+      "length_s": 4.08
+    },
+    {
+      "block": "f5",
+      "technique": "v2-storyboard",
+      "length_s": 3.06
+    },
+    {
+      "block": "f6",
+      "technique": "lista",
+      "length_s": 3.68
+    },
+    {
+      "block": "f7",
+      "technique": "contador3d",
+      "length_s": 4.74
+    },
+    {
+      "block": "f8",
+      "technique": "revelacion",
+      "length_s": 2.94
+    },
+    {
+      "block": "f9",
+      "technique": "titulo",
+      "length_s": 3.53
+    },
+    {
+      "block": "f10",
+      "technique": "cta",
+      "length_s": 4.89
+    }
+  ]
+}

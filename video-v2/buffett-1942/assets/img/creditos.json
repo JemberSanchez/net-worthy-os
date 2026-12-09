@@ -1,0 +1,22 @@
+[
+ {
+  "archivo": "omaha.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:City of Omaha, Nebraska Skyline on Gene Leahy Mall.jpg",
+  "autor": "JNOJ1423",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:City_of_Omaha,_Nebraska_Skyline_on_Gene_Leahy_Mall.jpg"
+ },
+ {
+  "archivo": "certificado.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Cumberland Telephone and Telegraph Company Stock Certificate, 1880s.jpg",
+  "autor": "Cumberland Telephone & Telegraph Company",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Cumberland_Telephone_and_Telegraph_Company_Stock_Certificate,_1880s.jpg"
+ }
+]

@@ -126,6 +126,8 @@ usuario lo diga) · `docs/POLITICA.md` · `docs/RUBRICA.md` · `docs/V2-CALIDAD.
 
 ## Convenciones
 
+- Personaje ya publicado no se rehace (Ronald Read = `read-janitor`, Grace Groner ya salió): antes de producir un personaje, buscar su nombre en `video-v2/*/storyboard.json` y en lo publicado.
+
 - Responder en **español**; el contenido del canal va en **inglés**.
 - Commits: mensaje via archivo si tiene comillas/`&`/`$` (PowerShell rompe here-strings con eso).
   Terminar con `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Rama de trabajo `master`.

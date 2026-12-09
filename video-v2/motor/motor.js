@@ -271,6 +271,9 @@
 
   // ---------- catálogo de escenas ----------
   const ESC = {
+    // portada (9-dic): no entrance on purpose. The figure is static from frame 0; the photo's zoom
+    // (P.fotos, cam from construir) is the motion.
+    portada() {},
     foto(s, id) {
       if (s.kicker)
         inn(`#${id}-kicker`, s.kicker.en, { y: 30, opacity: 0 }, 0.25);

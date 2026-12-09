@@ -1,0 +1,60 @@
+{
+  "production_ref": "bitcoin-quantum",
+  "hook_type": "contradiction",
+  "story_type": "news_explainer",
+  "cta_type": "question",
+  "renderer_version": "v2-hyperframes",
+  "length_s": 39,
+  "blocks": [
+    {
+      "block": "f1",
+      "technique": "revelacion,foto+clip",
+      "length_s": 6.26
+    },
+    {
+      "block": "f2",
+      "technique": "revelacion",
+      "length_s": 2.04
+    },
+    {
+      "block": "f3",
+      "technique": "titulo",
+      "length_s": 4.88
+    },
+    {
+      "block": "f4",
+      "technique": "lista",
+      "length_s": 2.62
+    },
+    {
+      "block": "f5",
+      "technique": "revelacion",
+      "length_s": 3.96
+    },
+    {
+      "block": "f6",
+      "technique": "anios",
+      "length_s": 4.26
+    },
+    {
+      "block": "f7",
+      "technique": "v2-storyboard",
+      "length_s": 4.03
+    },
+    {
+      "block": "f8",
+      "technique": "titulo",
+      "length_s": 3.73
+    },
+    {
+      "block": "f9",
+      "technique": "titulo,foto+clip",
+      "length_s": 3.74
+    },
+    {
+      "block": "f10",
+      "technique": "titulo",
+      "length_s": 3.88
+    }
+  ]
+}

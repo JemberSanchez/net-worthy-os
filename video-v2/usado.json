@@ -1408,6 +1408,556 @@
      "desde": 9.0
     }
    }
+  },
+  {
+   "ref": "grace-groner-secretary-v2-2026-09",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "whip_baja",
+     "whip_izq",
+     "zoom"
+    ],
+    "camara": [
+     "asentar",
+     "baja",
+     "deriva"
+    ],
+    "punch": [
+     "rebote"
+    ],
+    "texto": [
+     "tracking"
+    ],
+    "tipografia": [
+     "serif"
+    ],
+    "efectos": [
+     "Alien technology scanning device.ogg",
+     "Bag of coins.ogg",
+     "Clock ticking.ogg",
+     "Coin dropped on wooden floor.ogg",
+     "Hardcover books dropped.ogg",
+     "Hollow hit (Gravity Sound).wav",
+     "Shaking coins in palm.ogg",
+     "WWS Typewriter.ogg",
+     "Watch tick.ogg"
+    ],
+    "riser": [
+     "Gong or bell vibrant (short).ogg"
+    ],
+    "musica": [
+     "Kevin MacLeod - Broken Reality.ogg"
+    ]
+   },
+   "eleccion": {
+    "semilla": "grace-groner-secretary-v2-2026-09",
+    "transiciones": [
+     "whip_baja",
+     "whip_izq",
+     "zoom"
+    ],
+    "camara": [
+     "asentar",
+     "deriva",
+     "baja"
+    ],
+    "punch": "rebote",
+    "texto": "tracking",
+    "tipografia": "serif",
+    "sfx": {
+     "moneda_suelo": "moneda_suelo",
+     "tack": "tick",
+     "monedas_hucha": "monedas_mano",
+     "monedas": "monedas",
+     "nudillo": "libro_duro"
+    },
+    "motor": {
+     "whoosh": "escaner",
+     "impacto": "golpe_hueco",
+     "riser": "riser_gong"
+    },
+    "musica": null
+   }
+  },
+  {
+   "ref": "ronald-read-janitor-v2-2026-09",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "diagonal",
+     "push_izq"
+    ],
+    "camara": [
+     "pull",
+     "push",
+     "sube"
+    ],
+    "punch": [
+     "inclinado"
+    ],
+    "texto": [
+     "corte"
+    ],
+    "tipografia": [
+     "grotesca"
+    ],
+    "efectos": [
+     "406243 stubb typewriter-ding-near-mono.wav",
+     "Close door (Gravity Sound).wav",
+     "Flapping window closing.ogg",
+     "Kick 2 (Gravity Sound).wav",
+     "Knocking on wood or door.ogg",
+     "Mechanical tack.ogg",
+     "Rubber seal dabbed on ink pad.ogg",
+     "Turning a page.ogg"
+    ],
+    "riser": [
+     "Zzrrrp sizzle.ogg"
+    ],
+    "musica": [
+     "Dark Times (ISRC USUAN1100747).mp3"
+    ]
+   },
+   "eleccion": {
+    "semilla": "ronald-read-janitor-v2-2026-09",
+    "transiciones": [
+     "diagonal",
+     "push_izq"
+    ],
+    "camara": [
+     "pull",
+     "sube",
+     "push"
+    ],
+    "punch": "inclinado",
+    "texto": "corte",
+    "tipografia": "grotesca",
+    "sfx": {
+     "tick": "tack",
+     "libro_blando": "bombo_seco",
+     "golpe_hueco": "puerta_seca"
+    },
+    "motor": {
+     "whoosh": "ventana",
+     "impacto": "nudillo",
+     "riser": "riser_chisporroteo"
+    },
+    "musica": {
+     "commons": "File:Dark Times (ISRC USUAN1100747).mp3",
+     "desde": 10.0
+    }
+   }
+  },
+  {
+   "ref": "ronald-read-stack-v2-2026-12",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "continuo",
+     "cortina"
+    ],
+    "camara": [
+     "arco_der",
+     "izq",
+     "tenso"
+    ],
+    "punch": [
+     "rampa"
+    ],
+    "texto": [
+     "sube"
+    ],
+    "tipografia": [
+     "condensada"
+    ],
+    "efectos": [
+     "Computer Mouse Click.wav",
+     "Computer mouse single click.ogg",
+     "Deep hit (Gravity Sound).wav",
+     "Hollow stick hit 2 (Gravity Sound).wav",
+     "Kick 3 (Gravity Sound).wav",
+     "Sword 5 (Gravity Sound).mp3"
+    ],
+    "riser": [
+     "Crash hit 3 (Gravity Sound).wav"
+    ],
+    "musica": [
+     "John Bartmann - dark-highway-master.ogg"
+    ]
+   },
+   "eleccion": {
+    "semilla": "ronald-read-stack-v2-2026-12",
+    "transiciones": [
+     "cortina",
+     "continuo"
+    ],
+    "camara": [
+     "izq",
+     "tenso",
+     "arco_der"
+    ],
+    "punch": "rampa",
+    "texto": "sube",
+    "tipografia": "condensada",
+    "sfx": {
+     "golpecito": "baqueta",
+     "clic_fino": "clic_fino",
+     "baqueta": "clic_raton",
+     "bombo_mini": "bombo_mini"
+    },
+    "motor": {
+     "whoosh": "tajo_b",
+     "impacto": "golpe_hondo",
+     "riser": "riser_crash"
+    },
+    "musica": {
+     "commons": "File:John Bartmann - dark-highway-master.ogg",
+     "desde": 78.0
+    }
+   }
+  },
+  {
+   "ref": "bitcoin-quantum",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "izq",
+     "luma_alta",
+     "sube"
+    ],
+    "camara": [
+     "arco_izq",
+     "der",
+     "diag_asc"
+    ],
+    "punch": [
+     "doble"
+    ],
+    "texto": [
+     "mascara"
+    ],
+    "tipografia": [
+     "serif"
+    ],
+    "efectos": [
+     "Clicker sound.ogg",
+     "Coins dropped in metallic moneybox 0.ogg",
+     "Dull thud.ogg",
+     "Hitting a wire cage.ogg",
+     "Server Room (Antti Luode).mp3",
+     "Timpani 64-c-p5.wav",
+     "Whip-sound.ogg",
+     "Wind rustling (Gravity Sound).mp3"
+    ],
+    "riser": [
+     "Wind outside atmosphere (Gravity Sound).wav"
+    ],
+    "musica": [
+     "Crypto (ISRC USUAN1600013).mp3"
+    ]
+   },
+   "eleccion": {
+    "semilla": "bitcoin-quantum",
+    "transiciones": [
+     "izq",
+     "sube",
+     "luma_alta"
+    ],
+    "camara": [
+     "arco_izq",
+     "diag_asc",
+     "der"
+    ],
+    "punch": "doble",
+    "texto": "mascara",
+    "tipografia": "serif",
+    "sfx": {
+     "escaner": "rafaga",
+     "timbal": "timbal",
+     "monedas": "monedas_hucha",
+     "tick": "clicker",
+     "gong_sub": "jaula_sub"
+    },
+    "motor": {
+     "whoosh": "latigo",
+     "impacto": "thud",
+     "riser": "riser_viento"
+    },
+    "musica": {
+     "commons": "File:Crypto (ISRC USUAN1600013).mp3",
+     "desde": 67.0
+    }
+   }
+  },
+  {
+   "ref": "hetty-green",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "giro",
+     "inercia_der",
+     "push_arriba"
+    ],
+    "camara": [
+     "baja",
+     "deriva",
+     "diag_desc"
+    ],
+    "punch": [
+     "seco"
+    ],
+    "texto": [
+     "lateral"
+    ],
+    "tipografia": [
+     "grotesca"
+    ],
+    "efectos": [
+     "Bag of coins.ogg",
+     "Clock ticking.ogg",
+     "Lead - swish rave (Gravity Sound).wav",
+     "Rubber seal dabbed on ink pad.ogg",
+     "Slam closet door (Gravity Sound).wav",
+     "Softcover books dropped.ogg",
+     "Turning a page.ogg"
+    ],
+    "riser": [
+     "Crash hit (Gravity Sound).wav"
+    ],
+    "musica": [
+     "Scott Buckley - Signal To Noise (nomelody mix).oga"
+    ]
+   },
+   "eleccion": {
+    "semilla": "hetty-green",
+    "transiciones": [
+     "inercia_der",
+     "push_arriba",
+     "giro"
+    ],
+    "camara": [
+     "diag_desc",
+     "baja",
+     "deriva"
+    ],
+    "punch": "seco",
+    "texto": "lateral",
+    "tipografia": "grotesca",
+    "sfx": {
+     "monedas": "monedas",
+     "nudillo": "portazo"
+    },
+    "motor": {
+     "whoosh": "barrido_sint",
+     "impacto": "libro_blando",
+     "riser": "riser_crash_corto"
+    },
+    "musica": {
+     "commons": "File:Scott Buckley - Signal To Noise (nomelody mix).oga",
+     "desde": 62.0
+    }
+   }
+  },
+  {
+   "ref": "james-howells",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "iris",
+     "luma_baja"
+    ],
+    "camara": [
+     "asentar",
+     "pull",
+     "push"
+    ],
+    "punch": [
+     "rebote"
+    ],
+    "texto": [
+     "foco"
+    ],
+    "tipografia": [
+     "condensada"
+    ],
+    "efectos": [
+     "Coin dropped on wooden floor.ogg",
+     "Hardcover books dropped.ogg",
+     "Hollow hit (Gravity Sound).wav",
+     "Rubber seal dabbed on ink pad.ogg",
+     "Sword 10 (Gravity Sound).mp3",
+     "Turning a page.ogg"
+    ],
+    "riser": [
+     "Sweep (Gravity Sound).wav"
+    ],
+    "musica": [
+     "Komiku - 12 - Tension.ogg"
+    ]
+   },
+   "eleccion": {
+    "semilla": "james-howells",
+    "transiciones": [
+     "luma_baja",
+     "iris"
+    ],
+    "camara": [
+     "asentar",
+     "pull",
+     "push"
+    ],
+    "punch": "rebote",
+    "texto": "foco",
+    "tipografia": "condensada",
+    "sfx": {
+     "monedas": "moneda_suelo",
+     "nudillo": "golpe_hueco"
+    },
+    "motor": {
+     "whoosh": "tajo_c",
+     "impacto": "libro_duro",
+     "riser": "riser_barrido"
+    },
+    "musica": {
+     "commons": "File:Komiku - 12 - Tension.ogg",
+     "desde": 47.0
+    }
+   }
+  },
+  {
+   "ref": "buffett-1942",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "diagonal",
+     "push_izq"
+    ],
+    "camara": [
+     "arco_der",
+     "sube",
+     "tenso"
+    ],
+    "punch": [
+     "inclinado"
+    ],
+    "texto": [
+     "tracking"
+    ],
+    "tipografia": [
+     "serif"
+    ],
+    "efectos": [
+     "Close door (Gravity Sound).wav",
+     "Hit 1 (Gravity Sound).wav",
+     "Knocking on wood or door.ogg",
+     "Rubber seal dabbed on ink pad.ogg",
+     "Shaking coins in palm.ogg",
+     "Sword 1 (Gravity Sound).mp3",
+     "Turning a page.ogg"
+    ],
+    "riser": [
+     "Gong55.ogg"
+    ],
+    "musica": [
+     "Infraction - Distant (Cinematic Documentary Drone style).opus"
+    ]
+   },
+   "eleccion": {
+    "semilla": "buffett-1942",
+    "transiciones": [
+     "diagonal",
+     "push_izq"
+    ],
+    "camara": [
+     "sube",
+     "arco_der",
+     "tenso"
+    ],
+    "punch": "inclinado",
+    "texto": "tracking",
+    "tipografia": "serif",
+    "sfx": {
+     "monedas": "monedas_mano",
+     "tick": "golpecito",
+     "nudillo": "nudillo"
+    },
+    "motor": {
+     "whoosh": "tajo_a",
+     "impacto": "puerta_seca",
+     "riser": "riser_gong_largo"
+    },
+    "musica": {
+     "commons": "File:Infraction - Distant (Cinematic Documentary Drone style).opus",
+     "desde": 16.0
+    }
+   }
+  },
+  {
+   "ref": "buffett-wife",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "continuo",
+     "cortina"
+    ],
+    "camara": [
+     "arco_izq",
+     "diag_asc",
+     "izq"
+    ],
+    "punch": [
+     "rampa"
+    ],
+    "texto": [
+     "corte"
+    ],
+    "tipografia": [
+     "grotesca"
+    ],
+    "efectos": [
+     "Alien technology scanning device.ogg",
+     "Coins dropped in metallic moneybox 0.ogg",
+     "Deep hit (Gravity Sound).wav",
+     "Kick 2 (Gravity Sound).wav",
+     "Rubber seal dabbed on ink pad.ogg",
+     "Turning a page.ogg"
+    ],
+    "riser": [
+     "CrashCymbalSample.ogg"
+    ],
+    "musica": [
+     "Chris Zabriskie - 03 - Prelude No 3.ogg"
+    ]
+   },
+   "eleccion": {
+    "semilla": "buffett-wife",
+    "transiciones": [
+     "cortina",
+     "continuo"
+    ],
+    "camara": [
+     "izq",
+     "arco_izq",
+     "diag_asc"
+    ],
+    "punch": "rampa",
+    "texto": "corte",
+    "tipografia": "grotesca",
+    "sfx": {
+     "monedas": "monedas_hucha",
+     "nudillo": "bombo_seco"
+    },
+    "motor": {
+     "whoosh": "escaner",
+     "impacto": "golpe_hondo",
+     "riser": "riser_platillo"
+    },
+    "musica": {
+     "commons": "File:Chris Zabriskie - 03 - Prelude No 3.ogg",
+     "desde": 14.0
+    }
+   }
   }
  ]
 }

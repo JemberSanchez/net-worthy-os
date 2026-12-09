@@ -1,0 +1,46 @@
+[
+ {
+  "archivo": "imprenta.src",
+  "origen": "pexels",
+  "titulo": "pexels:38826405",
+  "autor": "Somogro Bangladesh",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/high-speed-newspaper-printing-process-close-up-38826405/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "vela.src",
+  "origen": "pexels",
+  "titulo": "pexels:34969199",
+  "autor": "Muhammad  Khawar Nazir",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/glowing-candle-flame-in-dark-room-34969199/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "leche.src",
+  "origen": "pexels",
+  "titulo": "pexels:11158788",
+  "autor": "Towfiqu barbhuiya",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/pouring-milk-to-empty-glass-11158788/",
+  "desde": 2.0
+ },
+ {
+  "archivo": "cuarto.src",
+  "origen": "pexels",
+  "titulo": "pexels:34835401",
+  "autor": "PresetsPix™ |  15% off with code PEXELS15",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/rustic-interior-with-sunlit-wooden-floor-34835401/",
+  "desde": 0.0
+ }
+]

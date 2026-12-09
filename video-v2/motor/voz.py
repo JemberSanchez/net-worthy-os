@@ -97,6 +97,17 @@ def sintetizar_por_tomas(sb: dict, voz: str, gv):
     return np.concatenate(trozos), sr
 
 
+def toma_entera(gv, motor: str, texto: str, voz: str | None):
+    """The whole script in one take, without the synth's lead: untrimmed it opened 0.35-0.38 s late in 13 of 29
+    published Shorts (bitcoin-quantum, 9-dic), under a cover that must speak from frame 0."""
+    m, sr = (
+        gv.sintetizar_kokoro(texto, voz)
+        if motor == "kokoro"
+        else gv.sintetizar_piper(texto, gv.VOZ_PIPER)
+    )
+    return recortar(m, sr), sr
+
+
 def _a_words(palabras: list[dict]) -> list[dict]:
     return [
         {"text": p["w"], "start": round(p["t0"], 3), "end": round(p["t1"], 3)}
@@ -347,11 +358,7 @@ def main() -> None:
             or sb.get("capitulos")
         ):
             return sintetizar_por_tomas(sb, voz, gv)
-        return (
-            gv.sintetizar_kokoro(texto, voz)
-            if motor == "kokoro"
-            else gv.sintetizar_piper(texto, gv.VOZ_PIPER)
-        )
+        return toma_entera(gv, motor, texto, voz)
 
     def alinear(toma):
         with tempfile.TemporaryDirectory() as d:

@@ -1,0 +1,427 @@
+{
+  "ref": "buffett-wife",
+  "guion": [
+    {
+      "id": "f1",
+      "texto": "Warren Buffett, America's most famous stock picker, died this week, leaving a plan for his wife's money most people would never expect."
+    },
+    {
+      "id": "f2",
+      "texto": "Because the greatest stock picker alive told her trustee to pick nothing.",
+      "giro": true
+    },
+    {
+      "id": "f3",
+      "texto": "He wrote it in a shareholder letter."
+    },
+    {
+      "id": "f4",
+      "texto": "Ten percent in short-term government bonds.",
+      "giro": true
+    },
+    {
+      "id": "f5",
+      "texto": "Ninety percent in a cheap index fund of America's top five hundred.",
+      "giro": true
+    },
+    {
+      "id": "f6",
+      "texto": "He even named the brand: Vanguard's.",
+      "giro": true
+    },
+    {
+      "id": "f7",
+      "texto": "So why would a genius bet against geniuses?"
+    },
+    {
+      "id": "f8",
+      "texto": "Fees. He believed costly managers would leave most investors behind.",
+      "giro": true
+    },
+    {
+      "id": "f9",
+      "texto": "But index funds still crash, and this was advice to one trustee, not you.",
+      "giro": true
+    },
+    {
+      "id": "f10",
+      "texto": "Share this with whoever pays a genius to manage their money."
+    }
+  ],
+  "pronuncia_ok": [
+    "Buffett"
+  ],
+  "voz": {
+    "motor": "kokoro",
+    "voz": "am_adam",
+    "speed": 0.95
+  },
+  "adn": {
+    "hook_type": "contrast",
+    "story_type": "character_life",
+    "cta_type": "share",
+    "renderer_version": "v2-hyperframes"
+  },
+  "formato": "archivo",
+  "tema": "editorial",
+  "cifras": [
+    {
+      "dato": "Buffett's advice to the trustee of a bequest for his wife: 10% of the cash in short-term government bonds and 90% in a very low-cost S&P 500 index fund (I suggest Vanguard's)",
+      "fuente": "https://www.berkshirehathaway.com/letters/2013ltr.pdf"
+    },
+    {
+      "dato": "He believes the trust's results will beat most investors who employ high-fee managers",
+      "fuente": "https://www.berkshirehathaway.com/letters/2013ltr.pdf"
+    },
+    {
+      "dato": "Warren Buffett died at 96 (reported December 2026)",
+      "fuente": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96"
+    },
+    {
+      "dato": "Berkshire Hathaway 2013 shareholder letter (published March 2014)",
+      "fuente": "https://www.berkshirehathaway.com/letters/2013ltr.pdf"
+    },
+    {
+      "dato": "The S&P 500 index tracks five hundred leading US companies (500)",
+      "fuente": "https://en.wikipedia.org/wiki/S%26P_500"
+    },
+    {
+      "dato": "Warren Buffett was born August 30, 1930, in Omaha, Nebraska",
+      "fuente": "https://en.wikipedia.org/wiki/Warren_Buffett"
+    }
+  ],
+  "aviso": {
+    "lineas": [
+      "Source: Berkshire Hathaway 2013 shareholder letter",
+      "Index funds can fall · Not financial advice"
+    ],
+    "ventanas": [
+      [
+        "3",
+        "5"
+      ]
+    ],
+    "final": true,
+    "placa": true,
+    "tam": 28
+  },
+  "subtitulos": [
+    "1",
+    "9"
+  ],
+  "calientes": [
+    "expect",
+    "nothing",
+    "letter",
+    "bonds",
+    "ninety",
+    "Vanguard's",
+    "geniuses",
+    "fees",
+    "crash",
+    "send"
+  ],
+  "musica": {
+    "pista": {
+      "mood": "reflexivo"
+    }
+  },
+  "golpes": [
+    "4:fund$",
+    "9:still"
+  ],
+  "sonidos": [
+    {
+      "sfx": "pagina",
+      "en": "2:letter"
+    },
+    {
+      "sfx": "sello",
+      "en": "5:brand"
+    },
+    {
+      "sfx": "monedas",
+      "en": "4:fund"
+    },
+    {
+      "sfx": "nudillo",
+      "en": "7:fees"
+    }
+  ],
+  "clips": {
+    "pareja": {
+      "pexels": 8971157,
+      "desde": 0,
+      "visto": true
+    },
+    "firma": {
+      "pexels": 8439245,
+      "desde": 0,
+      "visto": true
+    },
+    "calculadora": {
+      "pexels": 7710766,
+      "desde": 0,
+      "visto": true
+    },
+    "monedas": {
+      "pexels": 5651783,
+      "desde": 0,
+      "visto": true
+    },
+    "reloj": {
+      "pexels": 7703941,
+      "desde": 0,
+      "visto": true
+    }
+  },
+  "imagenes": {
+    "retrato": {
+      "commons": "File:Warren Buffett at the 2015 SelectUSA Investment Summit (cropped).jpg",
+      "color": true,
+      "ligero": true
+    },
+    "capitolio": {
+      "commons": "File:US Capitol Building at night Jan 2006.jpg",
+      "color": true,
+      "ligero": true
+    },
+    "carta": {
+      "documento": true,
+      "color": true
+    }
+  },
+  "pruebas": [
+    {
+      "img": "carta",
+      "texto": "Put 10% of the cash in short-term government bonds",
+      "en": "2",
+      "marca": "2:letter",
+      "hasta": "3:bonds$"
+    }
+  ],
+  "escenas": [
+    {
+      "tipo": "anios",
+      "en": "0",
+      "desde": 1930,
+      "hasta": 2026,
+      "cuenta": {
+        "en": "0"
+      },
+      "fin": "0:week$",
+      "kicker": "Warren Buffett",
+      "hitos": [
+        [
+          1930,
+          "Born in Omaha"
+        ],
+        [
+          2026,
+          "Dies at 96"
+        ]
+      ],
+      "etiqueta": {
+        "texto": "A plan most would never expect",
+        "en": "0:expect"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "1",
+      "fondo": {
+        "clip": "calculadora",
+        "opacidad": 0.5
+      },
+      "linea1": {
+        "texto": "The greatest stock picker alive"
+      },
+      "linea2": {
+        "texto": "*told her: pick nothing*",
+        "en": "1:nothing"
+      },
+      "golpe": "1:nothing"
+    },
+    {
+      "tipo": "foto",
+      "en": "2",
+      "img": "carta"
+    },
+    {
+      "tipo": "puntos",
+      "n": 10,
+      "etiqueta": "Every $10 of her cash",
+      "cuenta": {
+        "en": "3"
+      },
+      "en": "3",
+      "atenuar": {
+        "en": "4",
+        "n": 9,
+        "texto": "9 of 10: S&P 500 index fund"
+      }
+    },
+    {
+      "tipo": "titulo",
+      "en": "5",
+      "kicker": {
+        "texto": "He named the brand",
+        "en": "5"
+      },
+      "lineas": [
+        {
+          "texto": "*Vanguard's*",
+          "en": "5:Vanguard's",
+          "estilo": "big"
+        }
+      ],
+      "fondo": {
+        "clip": "firma",
+        "opacidad": 0.4
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "6",
+      "fondo": {
+        "clip": "reloj",
+        "opacidad": 0.5
+      },
+      "linea1": {
+        "texto": "A genius"
+      },
+      "linea2": {
+        "texto": "*betting against geniuses*",
+        "en": "6:geniuses-0.19"
+      },
+      "golpe": "6:bet"
+    },
+    {
+      "tipo": "lista",
+      "en": "7",
+      "icono": "x",
+      "items": [
+        {
+          "texto": "High fees",
+          "en": "7:fees"
+        },
+        {
+          "texto": "Star managers",
+          "en": "8:managers"
+        },
+        {
+          "texto": "Most investors behind",
+          "en": "8:investors"
+        }
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "en": "9",
+      "kicker": {
+        "texto": "The catch",
+        "en": "8"
+      },
+      "lineas": [
+        {
+          "texto": "Index funds *still crash*",
+          "en": "9:crash"
+        },
+        {
+          "texto": "Advice to one trustee, not you",
+          "en": "9:trustee",
+          "estilo": "mid"
+        }
+      ],
+      "fondo": {
+        "img": "capitolio",
+        "opacidad": 0.2
+      },
+      "fondo_suave": true,
+      "fondo_opacidad": 0.6
+    },
+    {
+      "tipo": "titulo",
+      "en": "10",
+      "fondo": {
+        "clip": "monedas",
+        "opacidad": 0.4
+      },
+      "lineas": [
+        {
+          "texto": "Share this with *whoever pays*",
+          "en": "10:share",
+          "estilo": "big"
+        },
+        {
+          "texto": "Share",
+          "en": "10:money$",
+          "estilo": "boton"
+        },
+        {
+          "texto": "Follow",
+          "en": "10:money$+0.35",
+          "estilo": "boton"
+        }
+      ]
+    }
+  ],
+  "publicacion": {
+    "titulo": "Warren Buffett's plan for his wife's money has zero stock picks",
+    "descripcion": "In his 2013 shareholder letter, Warren Buffett told the trustee of his wife's bequest: put 10% in short-term government bonds and 90% in a very low-cost S&P 500 index fund (he suggested Vanguard's). His reason: high-fee managers leave most investors behind. Index funds still crash, and this was advice to one trustee, not personal advice. Source: Berkshire Hathaway 2013 letter. Not financial advice. Follow Net Worthy for more money stories.",
+    "tags": [
+      "warren buffett",
+      "buffett dies",
+      "index fund",
+      "vanguard",
+      "90/10",
+      "berkshire hathaway"
+    ],
+    "hashtags": [
+      "#shorts",
+      "#warrenbuffett",
+      "#indexfunds",
+      "#money"
+    ],
+    "comentario": "Who would you send this to? Follow for the next one."
+  },
+  "social": {
+    "carrusel": [
+      {
+        "fondo": "clip:pareja@2",
+        "kicker": "Warren Buffett",
+        "titulo": "His plan for his wife's money: *zero stock picks*",
+        "texto": "Written in his 2013 shareholder letter, for anyone to read."
+      },
+      {
+        "fondo": "img:carta",
+        "kicker": "The instruction",
+        "titulo": "*90%* low-cost S&P 500 index fund",
+        "texto": "10% in short-term government bonds. He even suggested Vanguard's."
+      },
+      {
+        "fondo": "clip:calculadora@2",
+        "kicker": "Why",
+        "titulo": "*Fees*",
+        "texto": "He believed high-fee managers leave most investors behind."
+      },
+      {
+        "fondo": "img:capitolio",
+        "kicker": "The catch",
+        "titulo": "Index funds *still crash*",
+        "texto": "Advice to one trustee, not to you. Not financial advice."
+      },
+      {
+        "fondo": "img:retrato",
+        "kicker": "Share it",
+        "titulo": "Who still pays *a genius* to pick stocks?",
+        "texto": "Send this to them. Follow for more money stories."
+      }
+    ],
+    "caption": "Warren Buffett's plan for his wife's money has zero stock picks. Send this to someone still paying high fees.",
+    "historia": {
+      "hasta": "1:nothing$",
+      "cierre": "Full story in Reels"
+    }
+  }
+}

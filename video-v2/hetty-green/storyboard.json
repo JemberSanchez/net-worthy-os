@@ -1,0 +1,471 @@
+{
+  "ref": "hetty-green",
+  "guion": [
+    {
+      "id": "f1",
+      "texto": "Hetty Green, the richest woman in America, lived cheaper than you."
+    },
+    {
+      "id": "f2",
+      "texto": "She kept moving to dodge New York's tax man."
+    },
+    {
+      "id": "f3",
+      "texto": "Reporters called her the Witch of Wall Street.",
+      "giro": true
+    },
+    {
+      "id": "f4",
+      "texto": "When panic hit, New York City needed cash to stay afloat."
+    },
+    {
+      "id": "f5",
+      "texto": "So it went to the woman hiding from its tax collectors.",
+      "giro": true
+    },
+    {
+      "id": "f6",
+      "texto": "She wrote a check for one point one million."
+    },
+    {
+      "id": "f7",
+      "texto": "Her thrift kept cash ready while others panicked.",
+      "giro": true
+    },
+    {
+      "id": "f8",
+      "texto": "She left a fortune of at least a hundred million."
+    },
+    {
+      "id": "f9",
+      "texto": "But critics blamed her stinginess for her son losing a leg.",
+      "giro": true
+    },
+    {
+      "id": "f10",
+      "texto": "Most misers just die cheap."
+    },
+    {
+      "id": "f11",
+      "texto": "Guinness says the richest woman in America died arguing about skimmed milk."
+    }
+  ],
+  "pronuncia_ok": [
+    "Guinness",
+    "Hetty"
+  ],
+  "adn": {
+    "hook_type": "contradiction",
+    "story_type": "character",
+    "cta_type": "none",
+    "renderer_version": "v2-hyperframes"
+  },
+  "publicacion": {
+    "titulo": "The richest woman in America lived cheaper than you",
+    "descripcion": "Hetty Green was worth at least $100 million, yet she kept moving between cheap apartments to dodge New York's property tax. Then, in the Panic of 1907, New York City came to her for cash, and she wrote a $1.1 million check. The honest part: her thrift had a cost, and most misers just die cheap. Not financial advice.",
+    "tags": [
+      "hetty green",
+      "witch of wall street",
+      "gilded age",
+      "panic of 1907",
+      "frugal living",
+      "history of money"
+    ],
+    "hashtags": [
+      "#shorts",
+      "#history",
+      "#investing",
+      "#money"
+    ]
+  },
+  "voz": {
+    "motor": "kokoro",
+    "voz": "am_adam",
+    "speed": 0.95
+  },
+  "cifras": [
+    {
+      "dato": "Hetty Green (1834-1916), known as the richest woman in America in the Gilded Age; the 'Witch of Wall Street'; Guinness named her the greatest miser",
+      "fuente": "https://en.wikipedia.org/wiki/Hetty_Green"
+    },
+    {
+      "dato": "After 1898 she moved among small apartments in Hoboken, mainly to avoid New York's property tax",
+      "fuente": "https://en.wikipedia.org/wiki/Hetty_Green"
+    },
+    {
+      "dato": "Panic of 1907: New York City came to her for loans; she wrote a check for $1.1 million",
+      "fuente": "https://en.wikipedia.org/wiki/Hetty_Green"
+    },
+    {
+      "dato": "Net worth at death estimated $100 million to $200 million",
+      "fuente": "https://en.wikipedia.org/wiki/Hetty_Green"
+    },
+    {
+      "dato": "Critics accused her of neglecting her son's injured leg, which was eventually amputated",
+      "fuente": "https://en.wikipedia.org/wiki/Hetty_Green"
+    },
+    {
+      "dato": "Guinness: died of apoplexy after arguing with a maid over the virtues of skimmed milk",
+      "fuente": "https://en.wikipedia.org/wiki/Hetty_Green"
+    },
+    {
+      "dato": "nineteen-oh-seven = 1907, the Panic of 1907",
+      "fuente": "https://en.wikipedia.org/wiki/Hetty_Green"
+    },
+    {
+      "dato": "Napanee Express, 7 July 1916: 'Mrs. Hetty Green, the world's wealthiest woman, died in New York.'",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Napanee_Express_July_7_1916_(IA_26-napanee-express-july-7-1916).pdf"
+    }
+  ],
+  "aviso": {
+    "lineas": [
+      "Figures: Wikipedia (Hetty Green) and its sources",
+      "Estimates vary · Not financial advice"
+    ],
+    "ventanas": [
+      [
+        "5",
+        "7"
+      ]
+    ],
+    "final": true,
+    "placa": true,
+    "tam": 30
+  },
+  "subtitulos": [
+    "1",
+    "9"
+  ],
+  "calientes": [
+    "dodge",
+    "witch",
+    "cash",
+    "woman",
+    "check",
+    "strategy",
+    "panicked",
+    "hundred",
+    "leg",
+    "cheap"
+  ],
+  "musica": {
+    "oscuro": [
+      "8",
+      "9"
+    ],
+    "pista": {
+      "mood": "documental"
+    }
+  },
+  "golpes": [
+    "5:million",
+    "10:died"
+  ],
+  "sonidos": [
+    {
+      "sfx": "pagina",
+      "en": "2:witch"
+    },
+    {
+      "sfx": "sello",
+      "en": "5:check"
+    },
+    {
+      "sfx": "monedas",
+      "en": "7:million$"
+    },
+    {
+      "sfx": "reloj",
+      "en": "3",
+      "dur": 1.4
+    },
+    {
+      "sfx": "nudillo",
+      "en": "9:cheap"
+    }
+  ],
+  "clips": {
+    "cuarto": {
+      "pexels": 34835401,
+      "desde": 0,
+      "visto": true
+    },
+    "imprenta": {
+      "pexels": 38826405,
+      "desde": 0,
+      "visto": true
+    },
+    "vela": {
+      "pexels": 34969199,
+      "desde": 0,
+      "visto": true
+    },
+    "leche": {
+      "pexels": 11158788,
+      "desde": 2,
+      "visto": true
+    }
+  },
+  "imagenes": {
+    "retrato": {
+      "commons": "File:Hetty Green cph.3a42973.jpg",
+      "recorte": 0.02
+    },
+    "sentada": {
+      "commons": "File:Hetty Howland Robinson Green, 1835-1916, half-length portrait, seated LCCN2005685231.jpg",
+      "recorte": 0.02
+    },
+    "bolsa": {
+      "commons": "File:New York Stock Exchange, Broad Street LCCN00650325.jpg",
+      "recorte": 0.02
+    },
+    "ayuntamiento": {
+      "commons": "File:City Hall, New York LCCN96512096.jpg",
+      "recorte": 0.02
+    },
+    "osos": {
+      "commons": "File:Bears on wall street 1907.jpg",
+      "recorte": 0.0,
+      "color": true
+    },
+    "panico": {
+      "commons": "File:1907 Panic.png",
+      "color": true,
+      "ligero": true
+    },
+    "diario": {
+      "commons": "File:Napanee Express July 7 1916 (IA 26-napanee-express-july-7-1916).pdf",
+      "documento": true,
+      "color": true
+    }
+  },
+  "cola_s": 1.5,
+  "escenas": [
+    {
+      "tipo": "revelacion",
+      "en": "0",
+      "fondo": {
+        "clip": "cuarto",
+        "opacidad": 0.6
+      },
+      "linea1": {
+        "texto": "Hetty Green, richest woman in America"
+      },
+      "linea2": {
+        "texto": "*lived cheaper than you*",
+        "en": "0:lived"
+      },
+      "golpe": "0:lived"
+    },
+    {
+      "tipo": "foto",
+      "en": "1",
+      "img": "retrato",
+      "mov": "push",
+      "kicker": {
+        "texto": "Hoboken, New Jersey",
+        "en": "1"
+      },
+      "titulo": {
+        "texto": "Dodging the *tax man*",
+        "en": "1:dodge"
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "2",
+      "clip": "imprenta"
+    },
+    {
+      "tipo": "anios",
+      "en": "3",
+      "desde": 1898,
+      "hasta": 1907,
+      "cuenta": {
+        "en": "3"
+      },
+      "fin": "3:afloat$",
+      "kicker": "New York City runs short of cash",
+      "hitos": [
+        [
+          1898,
+          "She moves to Hoboken"
+        ],
+        [
+          1907,
+          "The Panic"
+        ]
+      ],
+      "fondo": "panico",
+      "fondo_suave": true,
+      "fondo_opacidad": 0.6
+    },
+    {
+      "tipo": "revelacion",
+      "en": "4",
+      "linea1": {
+        "texto": "Who had the cash?"
+      },
+      "linea2": {
+        "texto": "*The woman hiding from it*",
+        "en": "4:woman"
+      },
+      "golpe": "4:woman"
+    },
+    {
+      "tipo": "titulo",
+      "en": "5",
+      "kicker": {
+        "texto": "Her check to New York City",
+        "en": "5"
+      },
+      "lineas": [
+        {
+          "texto": "*$1.1 million*",
+          "en": "5:one",
+          "estilo": "huge"
+        }
+      ]
+    },
+    {
+      "tipo": "lista",
+      "en": "6",
+      "icono": "check",
+      "items": [
+        {
+          "texto": "Cheap rooms",
+          "en": "6:thrift"
+        },
+        {
+          "texto": "Cash ready",
+          "en": "6:cash"
+        },
+        {
+          "texto": "Lend when others panic",
+          "en": "6:panicked"
+        }
+      ]
+    },
+    {
+      "tipo": "contador3d",
+      "en": "7",
+      "valor": 100000000,
+      "prefijo": "$",
+      "llega": "7:million$",
+      "kicker": {
+        "texto": "At her death, at least",
+        "en": "7"
+      },
+      "pill": {
+        "texto": "Estimates go up to $200M",
+        "en": "7:least-0.19"
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "8",
+      "clip": "vela",
+      "kicker": {
+        "texto": "The cost",
+        "en": "8",
+        "color": "red"
+      },
+      "titulo": {
+        "texto": "Her son *lost a leg*",
+        "en": "8:leg"
+      }
+    },
+    {
+      "tipo": "titulo",
+      "en": "9",
+      "kicker": {
+        "texto": "For every Hetty",
+        "en": "9",
+        "color": "red"
+      },
+      "lineas": [
+        {
+          "texto": "Most misers",
+          "en": "9",
+          "estilo": "mid",
+          "color": "mute"
+        },
+        {
+          "texto": "just *die cheap*",
+          "en": "9:die-0.15",
+          "estilo": "huge"
+        }
+      ],
+      "fondo_suave": true,
+      "fondo_opacidad": 0.6
+    },
+    {
+      "tipo": "revelacion",
+      "en": "10",
+      "linea1": {
+        "texto": "Guinness: she died arguing about"
+      },
+      "linea2": {
+        "texto": "*skimmed milk*",
+        "en": "10:skimmed"
+      },
+      "golpe": "10:skimmed"
+    }
+  ],
+  "social": {
+    "carrusel": [
+      {
+        "fondo": "clip:cuarto@2",
+        "kicker": "Hetty Green",
+        "titulo": "Richest woman in America, *lived cheaper than you*",
+        "texto": "She kept moving between cheap apartments to dodge New York's tax man."
+      },
+      {
+        "fondo": "img:retrato",
+        "kicker": "Who",
+        "titulo": "The *Witch* of Wall Street",
+        "texto": "A Gilded Age financier the papers mocked as a miser dressed all in black."
+      },
+      {
+        "fondo": "img:ayuntamiento",
+        "kicker": "1907",
+        "titulo": "The city ran *short of cash*",
+        "texto": "In the Panic of 1907, New York City came to the woman hiding from its tax collectors."
+      },
+      {
+        "fondo": "img:bolsa",
+        "kicker": "Her answer",
+        "titulo": "A *$1.1 million* check",
+        "texto": "Her thrift was strategy: cash ready while everyone else panicked."
+      },
+      {
+        "fondo": "clip:vela@2",
+        "kicker": "The honest part",
+        "titulo": "Thrift had a *cost*",
+        "texto": "Critics blamed her stinginess for her son losing a leg. Most misers just die cheap. Not financial advice."
+      },
+      {
+        "fondo": "clip:leche@3",
+        "kicker": "Your call",
+        "titulo": "Genius or *miser?*",
+        "texto": "Guinness says she died arguing about skimmed milk. Tell us below."
+      }
+    ],
+    "caption": "The richest woman in America kept moving between cheap rooms to dodge New York's tax man. Then, in the Panic of 1907, the city came to her for cash.\n\nGenius or miser? 👇",
+    "historia": {
+      "hasta": "2:street$",
+      "cierre": "The richest woman who lived *cheap*"
+    }
+  },
+  "formato": "archivo",
+  "pruebas": [
+    {
+      "img": "diario",
+      "texto": "wealthiest woman, died in New York.",
+      "en": "2",
+      "marca": "2:witch",
+      "hasta": "2:street$+0.71"
+    }
+  ],
+  "tema": "editorial"
+}

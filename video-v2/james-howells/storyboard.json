@@ -1,0 +1,404 @@
+{
+  "ref": "james-howells",
+  "guion": [
+    {
+      "id": "f1",
+      "texto": "Newport, a quiet city, is guarding a fortune it can't touch."
+    },
+    {
+      "id": "f2",
+      "texto": "It's buried in the town dump, and you could walk right past it."
+    },
+    {
+      "id": "f3",
+      "texto": "In 2013, James Howells threw out a bag with an old hard drive."
+    },
+    {
+      "id": "f4",
+      "texto": "That drive held the keys to 8,000 bitcoin.",
+      "giro": true
+    },
+    {
+      "id": "f5",
+      "texto": "So he asked to dig, and the council said no."
+    },
+    {
+      "id": "f6",
+      "texto": "He sued, and a judge threw the case out.",
+      "giro": true
+    },
+    {
+      "id": "f7",
+      "texto": "He offered to buy part of the landfill instead."
+    },
+    {
+      "id": "f8",
+      "texto": "First, they said, pay our legal bills."
+    },
+    {
+      "id": "f9",
+      "texto": "No bank can reset a lost key: that freedom cuts both ways."
+    },
+    {
+      "id": "f10",
+      "texto": "At today's price, that quiet dump holds about four hundred million dollars."
+    }
+  ],
+  "pronuncia_ok": [
+    "Howells"
+  ],
+  "voz": {
+    "motor": "kokoro",
+    "voz": "am_adam",
+    "speed": 0.95
+  },
+  "tema": "editorial",
+  "formato": "archivo",
+  "adn": {
+    "hook_type": "mystery",
+    "story_type": "character",
+    "cta_type": "none",
+    "renderer_version": "v2-hyperframes"
+  },
+  "cifras": [
+    {
+      "dato": "Between 20 June and 10 August 2013 James Howells accidentally threw out a hard drive holding the private key for 8,000 bitcoin; it went to the Docksway landfill in Newport, Wales",
+      "fuente": "https://en.wikipedia.org/wiki/Bitcoin_buried_in_Newport_landfill"
+    },
+    {
+      "dato": "Newport City Council refused permission to excavate, citing its licence with Natural Resources Wales",
+      "fuente": "https://en.wikipedia.org/wiki/Bitcoin_buried_in_Newport_landfill"
+    },
+    {
+      "dato": "He sued for £495 million; the High Court dismissed the claim in January 2025 as having no realistic prospect of success; appeal dismissed March 2025",
+      "fuente": "https://en.wikipedia.org/wiki/Bitcoin_buried_in_Newport_landfill"
+    },
+    {
+      "dato": "July 2025: he offered £25 million to buy part of the landfill; the council said he must first pay £117,000 in legal costs",
+      "fuente": "https://en.wikipedia.org/wiki/Bitcoin_buried_in_Newport_landfill"
+    },
+    {
+      "dato": "Bitcoin traded at $50,146 as of 0824 GMT; own calculation on Dec 4, 2026: 8,000 BTC x $50,146 = about $401 million, rounded to about $400 million (estimate; price moves daily)",
+      "fuente": "https://www.aa.com.tr/en/economy/bitcoin-slides-toward-50-000-threshold-as-quantum-encryption-fears-deepen-sell-off/4147566"
+    }
+  ],
+  "aviso": {
+    "lineas": [
+      "Figures: Wikipedia (Bitcoin buried in Newport landfill), High Court judgment",
+      "Value is an estimate at Dec 2026 prices · Not financial advice"
+    ],
+    "ventanas": [
+      [
+        "5",
+        "6"
+      ]
+    ],
+    "final": true,
+    "placa": true,
+    "tam": 30
+  },
+  "subtitulos": [
+    "1",
+    "8"
+  ],
+  "calientes": [
+    "fortune",
+    "dump",
+    "drive",
+    "bitcoin",
+    "dig",
+    "judge",
+    "landfill",
+    "bills",
+    "bank",
+    "million"
+  ],
+  "musica": {
+    "oscuro": [
+      "8",
+      "9"
+    ],
+    "pista": {
+      "mood": "tension"
+    }
+  },
+  "golpes": [
+    "9:million",
+    "8:that",
+    "1:it"
+  ],
+  "sonidos": [
+    {
+      "sfx": "sello",
+      "en": "5:out"
+    },
+    {
+      "sfx": "pagina",
+      "en": "7:bills"
+    },
+    {
+      "sfx": "monedas",
+      "en": "9:million"
+    },
+    {
+      "sfx": "nudillo",
+      "en": "4:no"
+    }
+  ],
+  "clips": {
+    "dron": {
+      "pexels": 12159333,
+      "desde": 0,
+      "visto": true
+    },
+    "vertedero": {
+      "pexels": 11843113,
+      "desde": 0,
+      "visto": true
+    },
+    "disco": {
+      "pexels": 7841655,
+      "desde": 0,
+      "visto": true
+    },
+    "excavadora": {
+      "pexels": 31264430,
+      "desde": 0,
+      "visto": true
+    }
+  },
+  "imagenes": {
+    "puente": {
+      "commons": "File:Newport Transporter Bridge (16634544154).jpg",
+      "recorte": 0.02,
+      "color": true
+    },
+    "newport": {
+      "commons": "File:Newport, Monmouthshire (1128779).jpg",
+      "recorte": 0.02
+    },
+    "whitepaper": {
+      "commons": "File:Bitcoin-whitepaper-poster page-0001.jpg",
+      "documento": true,
+      "color": true
+    }
+  },
+  "pruebas": [
+    {
+      "img": "whitepaper",
+      "texto": "directly from one party to another without going through a",
+      "en": "8",
+      "marca": "8:bank",
+      "hasta": "8:key+2.58"
+    }
+  ],
+  "escenas": [
+    {
+      "tipo": "foto",
+      "en": "0",
+      "clip": "vertedero",
+      "kicker": {
+        "texto": "Newport, Wales",
+        "en": "0"
+      },
+      "titulo": {
+        "texto": "A fortune *it can't touch*",
+        "en": "0:fortune"
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "1",
+      "clip": "dron",
+      "kicker": {
+        "texto": "The town dump",
+        "en": "1"
+      },
+      "titulo": {
+        "texto": "*Right past it*",
+        "en": "1:walk"
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "2",
+      "clip": "disco",
+      "kicker": {
+        "texto": "2013",
+        "en": "2"
+      },
+      "titulo": {
+        "texto": "One *old hard drive*",
+        "en": "2:hard"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "3",
+      "linea1": {
+        "texto": "It held the keys to"
+      },
+      "linea2": {
+        "texto": "*8,000 bitcoin*",
+        "en": "3:bitcoin"
+      },
+      "golpe": "3:bitcoin"
+    },
+    {
+      "tipo": "foto",
+      "en": "4",
+      "clip": "excavadora",
+      "kicker": {
+        "texto": "Newport City Council",
+        "en": "4"
+      },
+      "titulo": {
+        "texto": "Dig? *No.*",
+        "en": "4:no"
+      }
+    },
+    {
+      "tipo": "lista",
+      "en": "5",
+      "icono": "check",
+      "items": [
+        {
+          "texto": "Sued for £495M",
+          "en": "5:sued"
+        },
+        {
+          "texto": "Struck out, Jan 2025",
+          "en": "5:out"
+        }
+      ]
+    },
+    {
+      "tipo": "foto",
+      "en": "6",
+      "clip": "dron",
+      "kicker": {
+        "texto": "July 2025",
+        "en": "6"
+      },
+      "titulo": {
+        "texto": "Buy *the dump?*",
+        "en": "6:buy"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "7",
+      "linea1": {
+        "texto": "The council's reply"
+      },
+      "linea2": {
+        "texto": "*pay our legal bills first*",
+        "en": "7:bills"
+      },
+      "golpe": "7:bills"
+    },
+    {
+      "tipo": "titulo",
+      "en": "8",
+      "kicker": {
+        "texto": "The honest part",
+        "en": "8",
+        "color": "red"
+      },
+      "lineas": [
+        {
+          "texto": "No bank can",
+          "en": "8",
+          "estilo": "mid",
+          "color": "mute"
+        },
+        {
+          "texto": "*reset a lost key*",
+          "en": "8:reset",
+          "estilo": "huge"
+        }
+      ],
+      "fondo_suave": true,
+      "fondo_opacidad": 0.6
+    },
+    {
+      "tipo": "contador3d",
+      "en": "9:four",
+      "valor": 400000000,
+      "prefijo": "$",
+      "llega": "9:million",
+      "kicker": {
+        "texto": "That dump holds about",
+        "en": "9"
+      },
+      "pill": {
+        "texto": "8,000 BTC × $50,146 (Dec 4, 2026)",
+        "en": "9:holds"
+      }
+    }
+  ],
+  "publicacion": {
+    "titulo": "A city in Wales is sitting on $400 million it can't touch",
+    "descripcion": "In 2013, James Howells threw out a bag with an old hard drive. It held the keys to 8,000 bitcoin, and it went to the Newport landfill. The council refused to let him dig, a judge struck out his £495 million claim in January 2025, and when he offered to buy part of the dump, the council asked him to pay its legal bills first. The honest part: no bank can reset a lost key, and that freedom cuts both ways. The $400 million figure is an estimate at Bitcoin's price on Dec 4, 2026 ($50,146). Not financial advice.",
+    "tags": [
+      "james howells",
+      "bitcoin",
+      "lost bitcoin",
+      "newport landfill",
+      "crypto",
+      "bitcoin story",
+      "private key",
+      "self custody",
+      "wales",
+      "personal finance"
+    ],
+    "hashtags": [
+      "#shorts",
+      "#bitcoin",
+      "#crypto",
+      "#money"
+    ],
+    "comentario": "If you lost the keys to 8,000 bitcoin, would you keep digging or walk away?"
+  },
+  "social": {
+    "carrusel": [
+      {
+        "fondo": "img:newport",
+        "kicker": "Newport, Wales",
+        "titulo": "A fortune *it can't touch*",
+        "texto": "Somewhere in the town dump sits a hard drive worth about $400 million."
+      },
+      {
+        "fondo": "clip:disco@2",
+        "kicker": "2013",
+        "titulo": "One *old hard drive*",
+        "texto": "James Howells threw out a bag with a drive holding the keys to 8,000 bitcoin."
+      },
+      {
+        "fondo": "clip:excavadora@2",
+        "kicker": "The council",
+        "titulo": "Dig? *No.*",
+        "texto": "Newport City Council refused to let him excavate the landfill."
+      },
+      {
+        "fondo": "img:puente",
+        "kicker": "January 2025",
+        "titulo": "A *£495M* claim, struck out",
+        "texto": "The High Court said the case had no realistic prospect of success."
+      },
+      {
+        "fondo": "img:whitepaper",
+        "kicker": "The honest part",
+        "titulo": "No bank can *reset a lost key*",
+        "texto": "Bitcoin skips the bank. That freedom cuts both ways. Not financial advice."
+      },
+      {
+        "fondo": "clip:vertedero@3",
+        "kicker": "Your call",
+        "titulo": "Keep digging or *walk away?*",
+        "texto": "Tell us below what you'd do with 8,000 lost bitcoin."
+      }
+    ],
+    "caption": "In 2013 James Howells threw out a hard drive with the keys to 8,000 bitcoin. It's still in a Newport landfill. Estimate at Dec 2026 prices. Not financial advice."
+  }
+}

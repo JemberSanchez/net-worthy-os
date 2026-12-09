@@ -903,6 +903,128 @@ def veredicto_gancho(g: dict, u: dict, margen: float = 0.0) -> tuple[bool, str]:
     )
 
 
+# Cover gate (palanca A, 9-dic): frame 0 = real face close up + one figure, already moving, voice already on.
+# Calibrated 9-dic on the 29 published Short finals (tests/fixtures/portada_publicados.json): all 29 fail (none
+# has the figure); 28 also fail on light, contrast, motion or voice. Luma over their p75 (67.5), contrast at their
+# p75 (45.1), motion over their one still opening (ronald-wayne 2.89). Snapshot vs MP4 on 4 of them: luma +2.5 to
+# +3.4 (GANCHO_MARGEN_LUMA covers it), contrast and motion within 0.9, voice equal. The hetty-green cover passes
+# (luma 94.9, contrast 66.1, motion 8.5). PROVISIONAL until retention shows the cover moved "se quedaron".
+PORTADA_LUMA_MIN = 70.0
+PORTADA_CONTRASTE_MIN = 45.0
+PORTADA_MOV_MIN = 4.0
+PORTADA_VOZ_MAX_S = 0.15
+PORTADA_T = (0.0, 0.5)
+
+
+def inicio_voz(audio: Path, umbral: float = 0.01) -> float | None:
+    """s to the first sample above voz.recortar's threshold (-40 dBFS)."""
+    import numpy as np
+
+    r = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-t",
+            "1",
+            "-i",
+            str(audio),
+            "-ac",
+            "1",
+            "-ar",
+            "24000",
+            "-f",
+            "f32le",
+            "-",
+        ],
+        capture_output=True,
+        check=True,
+    )
+    i = np.flatnonzero(np.abs(np.frombuffer(r.stdout, np.float32)) > umbral)
+    return round(i[0] / 24000, 3) if len(i) else None
+
+
+def medir_portada(f0, f5) -> dict:
+    """Grey frames at 0 and 0.5 s (mc.TAM): what the viewer judges before scrolling."""
+    import numpy as np
+
+    return {
+        "luma": round(float(f0.mean()), 1),
+        "contraste": round(float(f0.std()), 1),
+        "mov": round(float(np.abs(f5 - f0).mean()), 2),
+    }
+
+
+def veredicto_portada(
+    cifra: str | None,
+    m: dict,
+    leido: list[str],
+    voz_s: float | None,
+    margen: float = 0.0,
+) -> tuple[bool, str]:
+    """`leido`: OCR lines of frame 0. The figure is matched on letters and digits only ("$" reads as "S")."""
+    fallos = []
+    leido_n = re.sub(r"[^a-z0-9]", "", " ".join(leido).lower())
+    if not cifra:
+        fallos.append("sin escena `portada`")
+    elif re.sub(r"[^a-z0-9]", "", cifra.lower()) not in leido_n:
+        fallos.append(
+            f'la cifra "{cifra}" no se lee en el cuadro 0 (OCR: {" | ".join(leido)[:60] or "nada"})'
+        )
+    if m["luma"] < PORTADA_LUMA_MIN + margen:
+        fallos.append(
+            f"oscura: luma {m['luma']} < {PORTADA_LUMA_MIN + margen:g} (foto más clara o más cerca de la cara)"
+        )
+    if m["contraste"] < PORTADA_CONTRASTE_MIN:
+        fallos.append(f"plana: contraste {m['contraste']} < {PORTADA_CONTRASTE_MIN:g}")
+    if m["mov"] < PORTADA_MOV_MIN:
+        fallos.append(f"quieta: movimiento 0-0,5 s {m['mov']} < {PORTADA_MOV_MIN:g}")
+    if voz_s is None or voz_s > PORTADA_VOZ_MAX_S:
+        fallos.append(
+            f"voz tarde: empieza en {voz_s} s (> {PORTADA_VOZ_MAX_S:g}): `voz.py --forzar`"
+        )
+    medidas = f"luma {m['luma']}, contraste {m['contraste']}, movimiento {m['mov']}, voz {voz_s} s"
+    return not fallos, "; ".join(fallos) + f" ({medidas})" if fallos else medidas
+
+
+def portada_previa(proy: Path, sb: dict, env: dict) -> tuple[bool, str]:
+    """The cover gate on two snapshots (0 and 0.5 s) of the built page, before any render."""
+    import medir_cuadros as mc
+    import medir_texto as mt
+    import numpy as np
+    from PIL import Image
+
+    salida = proy / "renders" / "portada"
+    ok, detalle = hoja_previa(proy, env, list(PORTADA_T), salida)
+    if not ok:
+        return False, detalle
+    fr = {
+        round(float(re.search(r"-at-([\d.]+)s", f.name).group(1)), 2): f
+        for f in salida.glob("frame-*.png")
+    }
+    if set(fr) != set(PORTADA_T):
+        return False, f"faltan cuadros de la portada: {sorted(fr)}"
+    gris = [
+        np.asarray(
+            Image.open(fr[t]).convert("L").resize(mc.TAM, Image.BILINEAR), np.float64
+        )
+        for t in PORTADA_T
+    ]
+    r = mt.motor_ocr()(np.asarray(Image.open(fr[0.0]).convert("RGB")))
+    e0 = (sb.get("escenas") or [{}])[0]
+    vo = re.search(
+        r'<audio id="vo" src="([^"]+)"',
+        (proy / "index.html").read_text(encoding="utf-8"),
+    )
+    return veredicto_portada(
+        (e0.get("cifra") or {}).get("texto") if e0.get("tipo") == "portada" else None,
+        medir_portada(*gris),
+        list(r.txts) if r.txts is not None else [],
+        inicio_voz(proy / vo.group(1)) if vo else None,
+        GANCHO_MARGEN_LUMA,
+    )
+
+
 def render_rapido(proy: Path, ref: str, env: dict, puerta) -> Path:
     """--rapido: the final render to judge by eye, kept with renders/render.json so the --sin-subir run that
     follows reuses it instead of rendering again (draft was 75.0 s vs high 77.7 s, huang-resigns 20-nov).
@@ -1044,12 +1166,17 @@ def captura_por_escena(proy: Path, sb: dict, env: dict, puerta) -> None:
     rub = critico.cargar_rubrica(proy)
     u = {k: v for c in rub["criterios"].values() for k, v in c.items() if k != "nombre"}
     puerta("gancho", *gancho_temprano(proy, env, u), seguir=True)
+    portada = puertas.pide_portada(sb, proy)
+    if portada:
+        puerta("portada", *portada_previa(proy, sb, env), seguir=True)
     ok, detalle = hoja_previa(proy, env, m["todos"])
     puerta("hoja", ok, detalle, seguir=True)
     if ok:
         puerta("texto", *texto_previo(proy, sb, m), seguir=True)
     if malas := [
-        n for n in ("gancho", "hoja", "texto") if not DETALLES.get(n, (True,))[0]
+        n
+        for n in ("gancho", "portada", "hoja", "texto")
+        if not DETALLES.get(n, (True,))[0] and (portada or n != "portada")
     ]:
         raise SystemExit(f"✗ puertas fallidas: {', '.join(malas)}")
 

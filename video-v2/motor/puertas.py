@@ -37,6 +37,42 @@ ANTERIORES = frozenset(
 
 # Past these gates but finished before clip sheets existed: only `clips_sin_ver` skips them. Closed list too.
 ANTES_DE_VISTO = frozenset({"average-401k", "jesse-livermore"})
+# Built before the cover scene (palanca A, 9-dic): only `sin_portada` skips them. Closed list, never add to it.
+ANTES_DE_PORTADA = frozenset(
+    {
+        "anne-scheiber",
+        "average-401k",
+        "aws-profit",
+        "berkshire-1999",
+        "binance-heist",
+        "bitcoin-quantum",
+        "buffett-1942",
+        "buffett-deficit",
+        "buffett-wife",
+        "fed-vs-card",
+        "gdp-annualized",
+        "grace-groner",
+        "hetty-green",
+        "holiday-debt",
+        "hot-inflation",
+        "housing-turn",
+        "huang-exit",
+        "huang-exit-largo",
+        "huang-resigns",
+        "interest-outran-defense",
+        "interest-vs-defense",
+        "james-howells",
+        "jesse-livermore",
+        "midterm-rally",
+        "newton-bubble",
+        "nvidia-weight",
+        "oseola-mccarty",
+        "read-janitor",
+        "ronald-wayne",
+        "saving-rate",
+        "strategy-underwater",
+    }
+)
 
 # Kokoro's G2P (misaki) reads the digits as a plain number, measured 6-nov: "401k" -> fˈɔɹ hˈʌndɹəd wˈʌn kˈA.
 # shortcut: closed list of measured terms, add one when the G2P is measured to misread it
@@ -422,6 +458,35 @@ def clips_sin_ver(sb: dict, proy: Path) -> list[str]:
     return out
 
 
+def pide_portada(sb: dict, proy: Path) -> bool:
+    return proy.name not in ANTES_DE_PORTADA and sb.get("tipo_video") != "largo"
+
+
+def sin_portada(sb: dict, proy: Path) -> list[str]:
+    """Frame 0 decides the scroll: 29 published Shorts opened dark, empty and still ("se quedaron" median 0.36).
+    docs/DECISIONES-INVESTIGADAS.md (2-dic): real face close up + one figure. Shorts only."""
+    if (
+        not pide_portada(sb, proy)
+        or (sb.get("escenas") or [{}])[0].get("tipo") == "portada"
+    ):
+        return []
+    return [
+        'escena 0: tiene que ser `portada` ({"tipo": "portada", "en": "0", "img": <cara real>, "cifra": {"texto": ...}})'
+    ]
+
+
+def portada_sola(p: dict) -> list[str]:
+    """The figure is the only text on the cover: no caption over it."""
+    e0, ws = p["escenas"][0], p["words"]
+    sub = p.get("subtitulos") or [0, len(ws) - 1]
+    if e0["tipo"] != "portada" or not ws or ws[sub[0]]["start"] >= e0["t1"] - 0.05:
+        return []
+    w = ws[sub[0]]
+    return [
+        f'subtítulos sobre la portada (desde "{w["text"]}", {w["start"]:.2f}s < {e0["t1"]:.2f}s): empiézalos en la frase siguiente'
+    ]
+
+
 def errores(sb: dict, p: dict) -> list[str]:
     if sb.get("ref") in ANTERIORES:
         return []
@@ -430,6 +495,7 @@ def errores(sb: dict, p: dict) -> list[str]:
         + variedad_escenas(sb)
         + pronunciacion(sb)
         + voz_sin_subtitulo(p)
+        + portada_sola(p)
         + pantalla_vacia(p)
         + texto_breve(p)
         + rotulos_solapados(p)

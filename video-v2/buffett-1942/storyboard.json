@@ -1,0 +1,451 @@
+{
+  "ref": "buffett-1942",
+  "guion": [
+    {
+      "id": "f1",
+      "texto": "Warren Buffett, the late investing legend, made a first bet most people would call reckless."
+    },
+    {
+      "id": "f2",
+      "texto": "In 1942, as bad news arrived daily, he put every cent into one oil stock.",
+      "giro": true
+    },
+    {
+      "id": "f3",
+      "texto": "One hundred fourteen dollars and seventy-five cents, less than a pair of sneakers today.",
+      "giro": true
+    },
+    {
+      "id": "f4",
+      "texto": "But decades later, he ran one strange test on that first bet.",
+      "giro": true
+    },
+    {
+      "id": "f5",
+      "texto": "What if he'd just bought the whole market and never touched it?"
+    },
+    {
+      "id": "f6",
+      "texto": "No genius. A boring index fund, dividends reinvested.",
+      "giro": true
+    },
+    {
+      "id": "f7",
+      "texto": "His own answer: six hundred six thousand, eight hundred eleven dollars.",
+      "giro": true
+    },
+    {
+      "id": "f8",
+      "texto": "So the genius part was optional, by his own math."
+    },
+    {
+      "id": "f9",
+      "texto": "Honest part: that's pre-tax, and America happened to win.",
+      "giro": true
+    },
+    {
+      "id": "f10",
+      "texto": "Send this to someone who thinks their first bet is too small to matter."
+    }
+  ],
+  "pronuncia_ok": [
+    "Buffett"
+  ],
+  "voz": {
+    "motor": "kokoro",
+    "voz": "am_adam",
+    "speed": 0.95
+  },
+  "adn": {
+    "hook_type": "contrast",
+    "story_type": "character_life",
+    "cta_type": "share",
+    "renderer_version": "v2-hyperframes"
+  },
+  "formato": "archivo",
+  "tema": "editorial",
+  "cifras": [
+    {
+      "dato": "In 1942, at 11, Buffett invested $114.75 he had saved since age six in three shares of Cities Service preferred",
+      "fuente": "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
+    },
+    {
+      "dato": "$114.75 in a no-fee S&P 500 index fund, dividends reinvested, would be worth (pre-taxes) $606,811 on January 31, 2019",
+      "fuente": "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
+    },
+    {
+      "dato": "Warren Buffett died at 96 (reported December 2026)",
+      "fuente": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96"
+    },
+    {
+      "dato": "Berkshire Hathaway 2018 shareholder letter (published February 2019)",
+      "fuente": "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
+    },
+    {
+      "dato": "$114.75 = one hundred fourteen dollars and seventy five cents (seventy-five)",
+      "fuente": "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
+    },
+    {
+      "dato": "$606,811 = six hundred six thousand, eight hundred eleven dollars",
+      "fuente": "https://www.berkshirehathaway.com/letters/2018ltr.pdf"
+    }
+  ],
+  "aviso": {
+    "lineas": [
+      "Source: Berkshire Hathaway 2018 shareholder letter",
+      "Pre-tax, past returns · Not financial advice"
+    ],
+    "ventanas": [
+      [
+        "7",
+        "9"
+      ]
+    ],
+    "final": true,
+    "placa": true,
+    "tam": 28
+  },
+  "subtitulos": [
+    "1",
+    "9"
+  ],
+  "calientes": [
+    "reckless",
+    "cent",
+    "sneakers",
+    "test",
+    "market",
+    "genius",
+    "answer",
+    "optional",
+    "win",
+    "send"
+  ],
+  "musica": {
+    "pista": {
+      "mood": "documental"
+    }
+  },
+  "golpes": [
+    "7:answer",
+    "3:strange",
+    "3:but",
+    "3:test",
+    "1:arrived"
+  ],
+  "sonidos": [
+    {
+      "sfx": "pagina",
+      "en": "3:test"
+    },
+    {
+      "sfx": "monedas",
+      "en": "2:sneakers"
+    },
+    {
+      "sfx": "sello",
+      "en": "7:answer"
+    },
+    {
+      "sfx": "tick",
+      "en": "4:market"
+    },
+    {
+      "sfx": "nudillo",
+      "en": "8:optional"
+    }
+  ],
+  "clips": {
+    "monedas": {
+      "pexels": 12033695,
+      "desde": 0,
+      "visto": true
+    },
+    "imprenta": {
+      "pexels": 29906415,
+      "desde": 2,
+      "visto": true
+    },
+    "contar": {
+      "pexels": 6326929,
+      "desde": 0,
+      "visto": true
+    },
+    "frasco": {
+      "pexels": 34282980,
+      "desde": 0,
+      "visto": true
+    }
+  },
+  "imagenes": {
+    "omaha": {
+      "commons": "File:City of Omaha, Nebraska Skyline on Gene Leahy Mall.jpg",
+      "color": true,
+      "ligero": true
+    },
+    "certificado": {
+      "commons": "File:Cumberland Telephone and Telegraph Company Stock Certificate, 1880s.jpg",
+      "color": true
+    },
+    "carta": {
+      "documento": true,
+      "color": true
+    }
+  },
+  "pruebas": [
+    {
+      "img": "carta",
+      "texto": "no-fee S&P 500 index fund",
+      "en": "3",
+      "marca": "3:test",
+      "hasta": "3:bet$"
+    }
+  ],
+  "escenas": [
+    {
+      "tipo": "revelacion",
+      "en": "0",
+      "fondo": {
+        "clip": "monedas",
+        "opacidad": 0.6
+      },
+      "linea1": {
+        "texto": "Buffett's first bet"
+      },
+      "linea2": {
+        "texto": "*most would call reckless*",
+        "en": "0:reckless"
+      },
+      "golpe": "0:reckless"
+    },
+    {
+      "tipo": "titulo",
+      "en": "1",
+      "fondo": {
+        "img": "certificado",
+        "opacidad": 0.35
+      },
+      "kicker": {
+        "texto": "Bad news arrived daily",
+        "en": "1"
+      },
+      "lineas": [
+        {
+          "texto": "*1942*",
+          "en": "1",
+          "estilo": "huge"
+        },
+        {
+          "texto": "Every cent into one oil stock",
+          "en": "1:cent",
+          "estilo": "mid"
+        }
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "en": "2",
+      "kicker": {
+        "texto": "Every cent he had",
+        "en": "2"
+      },
+      "lineas": [
+        {
+          "texto": "*$114.75*",
+          "en": "2",
+          "estilo": "huge"
+        },
+        {
+          "texto": "less than a pair of sneakers",
+          "en": "2:sneakers",
+          "estilo": "mid"
+        }
+      ],
+      "fondo": {
+        "clip": "frasco",
+        "opacidad": 0.4
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "3",
+      "img": "carta",
+      "titulo": {
+        "texto": "His own *strange test*",
+        "en": "3:later"
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "3:first",
+      "clip": "contar",
+      "titulo": {
+        "texto": "The *whole market*. Never touched.",
+        "en": "4:market"
+      }
+    },
+    {
+      "tipo": "lista",
+      "en": "5",
+      "icono": "check",
+      "items": [
+        {
+          "texto": "No stock picks",
+          "en": "5:genius"
+        },
+        {
+          "texto": "Index fund",
+          "en": "6:index"
+        },
+        {
+          "texto": "Dividends reinvested",
+          "en": "6:reinvested"
+        }
+      ]
+    },
+    {
+      "tipo": "contador3d",
+      "en": "7:six",
+      "valor": 606811,
+      "prefijo": "$",
+      "llega": "7:dollars",
+      "kicker": {
+        "texto": "If indexed instead",
+        "en": "6"
+      },
+      "pill": {
+        "texto": "Pre-tax · Jan 31, 2019",
+        "en": "7:answer"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "8",
+      "fondo": {
+        "clip": "imprenta",
+        "opacidad": 0.5
+      },
+      "linea1": {
+        "texto": "The greatest stock picker"
+      },
+      "linea2": {
+        "texto": "*picking was optional*",
+        "en": "8:optional"
+      },
+      "golpe": "8:optional"
+    },
+    {
+      "tipo": "titulo",
+      "en": "9",
+      "kicker": {
+        "texto": "The fine print",
+        "en": "8"
+      },
+      "lineas": [
+        {
+          "texto": "Pre-tax",
+          "en": "9:pre-tax"
+        },
+        {
+          "texto": "America *happened to win*",
+          "en": "9:win"
+        }
+      ],
+      "fondo": {
+        "img": "omaha",
+        "opacidad": 0.4
+      }
+    },
+    {
+      "tipo": "cta",
+      "en": "10",
+      "a": {
+        "texto": "Send this",
+        "en": "10:send"
+      },
+      "o": "to",
+      "b": {
+        "texto": "it's too small",
+        "en": "10:small"
+      },
+      "pregunta": {
+        "texto": "Who needs to see this?",
+        "en": "10:someone"
+      },
+      "botones": [
+        {
+          "texto": "Share",
+          "en": "10:matter$"
+        },
+        {
+          "texto": "Follow",
+          "en": "10:matter$+0.35"
+        }
+      ]
+    }
+  ],
+  "publicacion": {
+    "titulo": "Warren Buffett's first $114.75 bet and the test he ran on it",
+    "descripcion": "In 1942, at 11, Warren Buffett put every cent he had, $114.75, into three shares of an oil stock. In his 2018 letter he ran a test: in a no-fee S&P 500 index fund with dividends reinvested, that money would have been $606,811 by January 2019. Pre-tax, and America happened to be the winning market. Source: Berkshire Hathaway 2018 shareholder letter. Not financial advice. Follow Net Worthy for more money stories.",
+    "tags": [
+      "warren buffett",
+      "buffett dies",
+      "index fund",
+      "compound interest",
+      "investing",
+      "berkshire hathaway"
+    ],
+    "hashtags": [
+      "#shorts",
+      "#warrenbuffett",
+      "#investing",
+      "#money"
+    ],
+    "comentario": "Who would you send this to? Follow for the next one."
+  },
+  "social": {
+    "carrusel": [
+      {
+        "fondo": "clip:monedas@1",
+        "kicker": "Warren Buffett",
+        "titulo": "His first bet: *every cent he had*",
+        "texto": "In 1942, at 11, he put $114.75 into three shares of one oil stock."
+      },
+      {
+        "fondo": "img:certificado",
+        "kicker": "1942",
+        "titulo": "Bad news *arrived daily*",
+        "texto": "A world war, and a kid going all in."
+      },
+      {
+        "fondo": "img:carta",
+        "kicker": "His shareholder letter",
+        "titulo": "He ran a *strange test*",
+        "texto": "What if that money went into a no-fee S&P 500 index fund, dividends reinvested?"
+      },
+      {
+        "fondo": "clip:contar@2",
+        "kicker": "The answer",
+        "titulo": "*$606,811*",
+        "texto": "By January 31, 2019. No stock picks needed."
+      },
+      {
+        "fondo": "img:omaha",
+        "kicker": "Honest part",
+        "titulo": "Pre-tax. *America won.*",
+        "texto": "Past returns, one winning market. Not financial advice."
+      },
+      {
+        "fondo": "clip:monedas@3",
+        "kicker": "Share it",
+        "titulo": "Who thinks their *first bet is too small*?",
+        "texto": "Send this to them. Follow for more money stories."
+      }
+    ],
+    "caption": "Warren Buffett's first $114.75 bet, and the test he ran on it decades later. Send this to someone who thinks they started too small.",
+    "historia": {
+      "hasta": "1:stock$",
+      "cierre": "Full story in Reels"
+    }
+  }
+}

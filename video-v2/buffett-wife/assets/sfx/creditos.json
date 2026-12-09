@@ -1,0 +1,72 @@
+[
+ {
+  "archivo": "bombo_seco.src",
+  "origen": "wikimedia",
+  "titulo": "File:Kick 2 (Gravity Sound).wav",
+  "autor": "Gravity Sound",
+  "licencia": "CC BY 4.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Kick_2_(Gravity_Sound).wav"
+ },
+ {
+  "archivo": "escaner.src",
+  "origen": "wikimedia",
+  "titulo": "File:Alien technology scanning device.ogg",
+  "autor": "stephan",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Alien_technology_scanning_device.ogg"
+ },
+ {
+  "archivo": "golpe_hondo.src",
+  "origen": "wikimedia",
+  "titulo": "File:Deep hit (Gravity Sound).wav",
+  "autor": "Gravity Sound",
+  "licencia": "CC BY 4.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Deep_hit_(Gravity_Sound).wav"
+ },
+ {
+  "archivo": "monedas_hucha.src",
+  "origen": "wikimedia",
+  "titulo": "File:Coins dropped in metallic moneybox 0.ogg",
+  "autor": "ezwa",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Coins_dropped_in_metallic_moneybox_0.ogg"
+ },
+ {
+  "archivo": "pagina.src",
+  "origen": "wikimedia",
+  "titulo": "File:Turning a page.ogg",
+  "autor": "planish",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg"
+ },
+ {
+  "archivo": "riser_platillo.src",
+  "origen": "wikimedia",
+  "titulo": "File:CrashCymbalSample.ogg",
+  "autor": "RyGuy 8======D",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:CrashCymbalSample.ogg"
+ },
+ {
+  "archivo": "sello.src",
+  "origen": "wikimedia",
+  "titulo": "File:Rubber seal dabbed on ink pad.ogg",
+  "autor": "Subhashish Panigrahi",
+  "licencia": "CC BY 3.0",
+  "clase": "cc-by",
+  "url_licencia": "https://creativecommons.org/licenses/by/3.0",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Rubber_seal_dabbed_on_ink_pad.ogg"
+ }
+]

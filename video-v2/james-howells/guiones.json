@@ -1,0 +1,150 @@
+{
+  "estructuras": [
+    {
+      "id": "error",
+      "nombre": "error comun",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "James Howells, a computer engineer, threw out the wrong trash bag."
+        },
+        {
+          "id": "f2",
+          "texto": "Inside was a hard drive like the one in your drawer."
+        },
+        {
+          "id": "f3",
+          "texto": "But it held the keys to 8,000 bitcoin he'd mined when they were nearly worthless."
+        },
+        {
+          "id": "f4",
+          "texto": "In 2013, that bag went to the Newport landfill."
+        },
+        {
+          "id": "f5",
+          "texto": "Then bitcoin exploded, and so did he.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "He begged the council to let him dig."
+        },
+        {
+          "id": "f7",
+          "texto": "They said no, so he sued them."
+        },
+        {
+          "id": "f8",
+          "texto": "A judge threw the case out.",
+          "giro": true
+        },
+        {
+          "id": "f9",
+          "texto": "He even offered to buy part of the dump."
+        },
+        {
+          "id": "f10",
+          "texto": "No bank can reset a lost key: that freedom cuts both ways."
+        },
+        {
+          "id": "f11",
+          "texto": "At today's price, that trash bag holds about four hundred million dollars."
+        }
+      ]
+    },
+    {
+      "id": "misterio",
+      "nombre": "misterio",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Newport, a quiet city, is guarding a fortune it can't touch."
+        },
+        {
+          "id": "f2",
+          "texto": "It's buried in the town dump, and you could walk right past it."
+        },
+        {
+          "id": "f3",
+          "texto": "In 2013, James Howells threw out a bag with an old hard drive."
+        },
+        {
+          "id": "f4",
+          "texto": "That drive held the keys to 8,000 bitcoin.",
+          "giro": true
+        },
+        {
+          "id": "f5",
+          "texto": "So he asked to dig, and the council said no."
+        },
+        {
+          "id": "f6",
+          "texto": "He sued, and a judge threw the case out.",
+          "giro": true
+        },
+        {
+          "id": "f7",
+          "texto": "He offered to buy part of the landfill instead."
+        },
+        {
+          "id": "f8",
+          "texto": "First, they said, pay our legal bills."
+        },
+        {
+          "id": "f9",
+          "texto": "No bank can reset a lost key: that freedom cuts both ways."
+        },
+        {
+          "id": "f10",
+          "texto": "At today's price, that quiet dump holds about four hundred million dollars."
+        }
+      ]
+    }
+  ],
+  "ganchos": [
+    {
+      "id": "g1",
+      "texto": "James Howells, a computer engineer, threw out the wrong trash bag."
+    },
+    {
+      "id": "g2",
+      "texto": "James Howells, a computer engineer, lost a fortune taking out the trash."
+    },
+    {
+      "id": "g3",
+      "texto": "James Howells, an IT worker, put a fortune in the wrong trash bag."
+    }
+  ],
+  "juicio": {
+    "error": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Mid-video line (he begged the council to dig) advances the story; the value is withheld until the last line, which loops back to the bag in Wales."
+    },
+    "misterio": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 3,
+      "nota": "Opens on a place, not a person; the person arrives in sentence 3, so the first seconds have no character to follow."
+    },
+    "misterio+g1": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Character hook on a place-led structure; the place line now comes second."
+    },
+    "misterio+g2": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 3,
+      "nota": "Character hook on a place-led structure; the place line now comes second."
+    },
+    "misterio+g3": {
+      "una_idea": 3,
+      "bucle_abierto": 3,
+      "giro": 3,
+      "nota": "Character hook on a place-led structure; the place line now comes second."
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "estructuras": [
+    {
+      "id": "vida",
+      "nombre": "vida de personaje",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Grace Groner, a small-town secretary, died with seven million dollars in stock."
+        },
+        {
+          "id": "f2",
+          "texto": "You could have matched her with one hundred eighty dollars."
+        },
+        {
+          "id": "f3",
+          "texto": "Because in the Depression, she bought a few shares of her employer."
+        },
+        {
+          "id": "f4",
+          "texto": "Then she did something almost nobody manages.",
+          "giro": true
+        },
+        {
+          "id": "f5",
+          "texto": "Nothing."
+        },
+        {
+          "id": "f6",
+          "texto": "She kept them, and every dividend bought more shares."
+        },
+        {
+          "id": "f7",
+          "texto": "Seventy-five years later, those few shares had become a fortune."
+        },
+        {
+          "id": "f8",
+          "texto": "But she could have sold any year she wanted.",
+          "giro": true
+        },
+        {
+          "id": "f9",
+          "texto": "Crashes and wars gave her every reason to."
+        },
+        {
+          "id": "f10",
+          "texto": "And most single stocks never do what hers did.",
+          "giro": true
+        },
+        {
+          "id": "f11",
+          "texto": "This is not advice."
+        },
+        {
+          "id": "f12",
+          "texto": "So was Grace Groner a genius, or just a secretary who held on?"
+        }
+      ]
+    },
+    {
+      "id": "misterio",
+      "nombre": "misterio",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Grace Groner, a quiet secretary, left seven million dollars to a college."
+        },
+        {
+          "id": "f2",
+          "texto": "You probably think she had a secret."
+        },
+        {
+          "id": "f3",
+          "texto": "She didn't.",
+          "giro": true
+        },
+        {
+          "id": "f4",
+          "texto": "In the Depression, she spent one hundred eighty dollars on a few shares of her employer."
+        },
+        {
+          "id": "f5",
+          "texto": "Then she never sold them.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "Every dividend went back into more shares."
+        },
+        {
+          "id": "f7",
+          "texto": "Seventy-five years later, the college got a fortune."
+        },
+        {
+          "id": "f8",
+          "texto": "But that one stock happened to win.",
+          "giro": true
+        },
+        {
+          "id": "f9",
+          "texto": "Most single stocks never do."
+        },
+        {
+          "id": "f10",
+          "texto": "This is not advice."
+        },
+        {
+          "id": "f11",
+          "texto": "So was the secretary a genius, or just patient with one lucky stock?"
+        }
+      ]
+    }
+  ],
+  "ganchos": [
+    {
+      "id": "g1",
+      "texto": "Grace Groner, a small-town secretary, died with seven million dollars in stock."
+    },
+    {
+      "id": "g2",
+      "texto": "Grace Groner, a secretary who never sold a share, died a multimillionaire."
+    },
+    {
+      "id": "g3",
+      "texto": "Grace Groner, a secretary, turned one hundred eighty dollars into a fortune."
+    }
+  ],
+  "cifras": [
+    {
+      "dato": "Grace Groner: Abbott Laboratories secretary; 3 shares for $180 in 1935 (Great Depression); never sold, reinvested dividends; died 2010 at 100 with ~$7M left to Lake Forest College",
+      "url": "https://en.wikipedia.org/wiki/Grace_Groner"
+    }
+  ],
+  "juicio": {
+    "vida": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Midpoint advances the story (never sold, dividends buy shares); 'something almost nobody manages' then 'Nothing.' is a concrete tease paid immediately."
+    },
+    "misterio": {
+      "una_idea": 4,
+      "bucle_abierto": 3,
+      "giro": 3,
+      "nota": "Secret is denied too early (f3), the loop closes at second 5; weaker mid."
+    },
+    "vida+g1": {
+      "una_idea": 5,
+      "bucle_abierto": 5,
+      "giro": 4,
+      "nota": "Secretary + $7M is the hard-to-believe contrast; 'you could have copied her' opens the how."
+    },
+    "vida+g2": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "'Multimillionaire' is vaguer than the exact figure; spoils 'never sold' before the tease."
+    },
+    "vida+g3": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 3,
+      "nota": "Repeats $180 with f2 and loses the shock number."
+    }
+  }
+}

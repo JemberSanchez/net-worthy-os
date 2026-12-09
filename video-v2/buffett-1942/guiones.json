@@ -1,0 +1,161 @@
+{
+ "estructuras": [
+  {
+   "id": "vida",
+   "nombre": "vida de personaje",
+   "frases": [
+    {
+     "id": "f1",
+     "texto": "Warren Buffett, the investor who died this week, made a first bet most people would call reckless."
+    },
+    {
+     "id": "f2",
+     "texto": "In 1942, as bad news arrived daily, he put every cent into one oil stock.",
+     "giro": true
+    },
+    {
+     "id": "f3",
+     "texto": "$114.75, less than a pair of sneakers today.",
+     "giro": true
+    },
+    {
+     "id": "f4",
+     "texto": "But decades later, he ran one strange test on that first bet.",
+     "giro": true
+    },
+    {
+     "id": "f5",
+     "texto": "What if he'd just bought the whole market and never touched it?"
+    },
+    {
+     "id": "f6",
+     "texto": "No genius. A boring index fund, dividends reinvested.",
+     "giro": true
+    },
+    {
+     "id": "f7",
+     "texto": "His own answer: $606,811.",
+     "giro": true
+    },
+    {
+     "id": "f8",
+     "texto": "So the genius part was optional, by his own math."
+    },
+    {
+     "id": "f9",
+     "texto": "Honest part: that's pre-tax, and America happened to win.",
+     "giro": true
+    },
+    {
+     "id": "f10",
+     "texto": "Send this to someone who thinks their first bet is too small to matter."
+    }
+   ]
+  },
+  {
+   "id": "contraste",
+   "nombre": "error comun",
+   "frases": [
+    {
+     "id": "f1",
+     "texto": "Warren Buffett, the man who died this week as the world's most famous stock picker, proved picking was optional."
+    },
+    {
+     "id": "f2",
+     "texto": "Most people think you need his genius to get rich from stocks."
+    },
+    {
+     "id": "f3",
+     "texto": "In 1942, he bet $114.75 on one oil stock.",
+     "giro": true
+    },
+    {
+     "id": "f4",
+     "texto": "Decades later, he checked what a lazy index fund would have done with that same money."
+    },
+    {
+     "id": "f5",
+     "texto": "No research. No genius. Dividends reinvested."
+    },
+    {
+     "id": "f6",
+     "texto": "$606,811.",
+     "giro": true
+    },
+    {
+     "id": "f7",
+     "texto": "That's pre-tax, and America happened to be the winning market.",
+     "giro": true
+    },
+    {
+     "id": "f8",
+     "texto": "Send this to whoever still thinks stock picking is the only way in."
+    }
+   ]
+  }
+ ],
+ "ganchos": [
+  {
+   "id": "g1",
+   "texto": "Warren Buffett, the investor who died this week, made a first bet most people would call reckless."
+  },
+  {
+   "id": "g2",
+   "texto": "Warren Buffett died this week, and his very first bet hides the lesson he spent his life repeating."
+  },
+  {
+   "id": "g3",
+   "texto": "Cities Service, an oil stock nobody remembers, was Warren Buffett's first all-in bet."
+  }
+ ],
+ "juicio": {
+  "vida": {
+   "una_idea": 5,
+   "bucle_abierto": 4,
+   "giro": 4,
+   "nota": "story moves at midpoint (the test), irony of genius saying genius optional"
+  },
+  "contraste": {
+   "una_idea": 4,
+   "bucle_abierto": 3,
+   "giro": 3,
+   "nota": "explains a stat at midpoint, weaker"
+  },
+  "vida+g1": {
+   "una_idea": 5,
+   "bucle_abierto": 4,
+   "giro": 4,
+   "nota": "hook names a concrete object; midpoint is an event"
+  },
+  "contraste+g1": {
+   "una_idea": 3,
+   "bucle_abierto": 2,
+   "giro": 3,
+   "nota": "midpoint explains a stat"
+  },
+  "contraste+g2": {
+   "una_idea": 3,
+   "bucle_abierto": 2,
+   "giro": 3,
+   "nota": "midpoint explains a stat"
+  },
+  "contraste+g3": {
+   "una_idea": 3,
+   "bucle_abierto": 2,
+   "giro": 3,
+   "nota": "midpoint explains a stat"
+  },
+  "vida+g2": {
+   "una_idea": 4,
+   "bucle_abierto": 3,
+   "giro": 3,
+   "nota": "weaker hook"
+  },
+  "vida+g3": {
+   "una_idea": 4,
+   "bucle_abierto": 3,
+   "giro": 3,
+   "nota": "weaker hook"
+  }
+ }
+}
