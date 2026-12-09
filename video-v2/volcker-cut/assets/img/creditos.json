@@ -1,0 +1,32 @@
+[
+ {
+  "archivo": "volcker.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Paul Volcker - 2014 (13896577879) (cropped).jpg",
+  "autor": "Federalreserve",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Paul_Volcker_-_2014_(13896577879)_(cropped).jpg"
+ },
+ {
+  "archivo": "oval.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:President Ronald Reagan Paul Volcker Meeting to Discuss Monetary Policy with Paul Volker in Oval Office - DPLA - e04117f4897610a724c267cdf855ce73.jpg",
+  "autor": "President (1981-1989 : Reagan). White House Photographic Office. 1981-1989",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_Paul_Volcker_Meeting_to_Discuss_Monetary_Policy_with_Paul_Volker_in_Oval_Office_-_DPLA_-_e04117f4897610a724c267cdf855ce73.jpg"
+ },
+ {
+  "archivo": "fred.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Federal funds rate vs unemployment rate.png",
+  "autor": "FRED",
+  "licencia": "CC0",
+  "clase": "cc0",
+  "url_licencia": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Federal_funds_rate_vs_unemployment_rate.png"
+ }
+]

@@ -84,6 +84,22 @@ class InstalledVersionTest(unittest.TestCase):
             self.assertIsNone(hfversion.version_core(None))
             self.assertIsNone(hfversion.version_carve(None))
 
+    def test_carve_gets_core_only_if_it_takes_the_flag(self):
+        # E32 (9-dec): media-use's carve.mjs bundles its core and exits on --core: no ducking, build failed
+        import construir
+
+        with tempfile.TemporaryDirectory() as d:
+            nuevo, viejo = Path(d, "nuevo.mjs"), Path(d, "viejo.mjs")
+            nuevo.write_text('const flags = ["--comp", "--bed"];', encoding="utf-8")
+            viejo.write_text('if (a === "--core") core = next();', encoding="utf-8")
+            self.assertEqual(construir.args_core(str(nuevo), "C:/hf"), [])
+            self.assertEqual(
+                construir.args_core(str(viejo), "C:/hf"), ["--core", "C:/hf"]
+            )
+        real = construir.ruta_carve()
+        if real:  # the installed skill, the one the batch failed on
+            self.assertEqual(construir.args_core(real, "C:/hf"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

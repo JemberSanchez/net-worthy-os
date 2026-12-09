@@ -1,0 +1,427 @@
+{
+ "ref": "volcker-cut",
+ "guion": [
+  {
+   "id": "f1",
+   "texto": "Paul Volcker, the twenty percent Fed chief, pushed your mortgage rate into pain."
+  },
+  {
+   "id": "f2",
+   "texto": "Officials bet he would cave once unemployment hit seven percent.",
+   "giro": true
+  },
+  {
+   "id": "f3",
+   "texto": "He didn't cave, so unemployment passed ten percent.",
+   "giro": true
+  },
+  {
+   "id": "f4",
+   "texto": "Businesses failed, because loans suddenly cost a fortune."
+  },
+  {
+   "id": "f5",
+   "texto": "It was ugly, but that was the point: inflation had to break.",
+   "giro": true
+  },
+  {
+   "id": "f6",
+   "texto": "Years earlier, the Fed cut too soon, and inflation came roaring back.",
+   "giro": true
+  },
+  {
+   "id": "f7",
+   "texto": "So Volcker waited until prices truly fell, then he cut.",
+   "giro": true
+  },
+  {
+   "id": "f8",
+   "texto": "Now a President demands a giant cut, while markets expected a hike.",
+   "giro": true
+  },
+  {
+   "id": "f9",
+   "texto": "Maybe a cut is right, maybe not, and no one can promise which."
+  },
+  {
+   "id": "f10",
+   "texto": "A rate cut feels like a gift until the bill arrives."
+  }
+ ],
+ "voz": {
+  "motor": "kokoro",
+  "voz": "am_adam",
+  "speed": 0.95
+ },
+ "pronuncia_ok": [
+  "Volcker",
+  "Paul"
+ ],
+ "tema": "editorial",
+ "formato": "archivo",
+ "cifras": [
+  {
+   "dato": "Federal funds rate reached a record high of 20 percent (20%) in late 1980 under Volcker's tight-money policy",
+   "fuente": "https://www.federalreservehistory.org/essays/anti_inflation_measures"
+  },
+  {
+   "dato": "An unnamed Treasury official told the WSJ in September 1979 the Fed would be forced to cut once unemployment hit 7 percent (7%)",
+   "fuente": "https://www.federalreservehistory.org/essays/anti_inflation_measures"
+  },
+  {
+   "dato": "Volcker disinflation: unemployment rose to more than 10 percent (10%), businesses failed in large numbers as credit tightened",
+   "fuente": "https://www.stlouisfed.org/publications/page-one-economics/2012/10/01/the-great-inflation-a-historical-overview-and-lessons-learned"
+  },
+  {
+   "dato": "In 1973 the Fed tightened, then eased in the face of higher unemployment before inflation was contained; inflation moved higher again after bottoming at 5 percent in December 1976",
+   "fuente": "https://www.federalreservehistory.org/essays/anti_inflation_measures"
+  },
+  {
+   "dato": "Headline: Trump says the US economy needs a 'giant rate cut', but markets see another Fed hike coming this week (outcome of the following Fed decision not verified)",
+   "fuente": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQRUJhWGxLWW9xSkNCZmY2WDlaMktYQ0ZnUER4dXplb3ROeE1lcHBtV1NMSEk2cXBxem5iX2s5aU83OWdIdVRIcWcySTRvM0pTNXpidXMtWWMwVkRNNFhjcW5sc2xnRVIzX2F6Y3djc2d5NzVpWG5uS1ljMXFIemVrb2NsTlFqZTNTZFNRQVhpUmc1Z0N4T2pR?oc=5"
+  }
+ ],
+ "publicacion": {
+  "titulo": "The Fed chief who raised rates to 20% on purpose",
+  "descripcion": "Paul Volcker pushed the federal funds rate to a record 20 percent. Officials bet he would cave once unemployment hit 7 percent; it passed 10 percent and he held. Years earlier the Fed had cut too soon and inflation came back. Now a President demands a giant cut while markets expected a hike. The honest part: nobody can promise which way a cut ends. Figures: Federal Reserve History, St. Louis Fed. Not financial advice.",
+  "tags": [
+   "paul volcker",
+   "rate cut",
+   "federal reserve",
+   "fed",
+   "interest rates",
+   "inflation",
+   "mortgage rates",
+   "fed decision",
+   "economics",
+   "personal finance"
+  ],
+  "hashtags": [
+   "#shorts",
+   "#fed",
+   "#money",
+   "#economy"
+  ],
+  "comentario": "Would you rather the Fed cut too early or too late?"
+ },
+ "adn": {
+  "hook_type": "contrast",
+  "story_type": "character",
+  "cta_type": "none",
+  "renderer_version": "v2-hyperframes"
+ },
+ "aviso": {
+  "lineas": [
+   "Figures: Federal Reserve History, St. Louis Fed",
+   "Not financial advice"
+  ],
+  "ventanas": [
+   [
+    "1",
+    "2"
+   ]
+  ],
+  "final": true,
+  "placa": true,
+  "tam": 30
+ },
+ "subtitulos": [
+  "1",
+  "9"
+ ],
+ "calientes": [
+  "cave",
+  "cost",
+  "fortune",
+  "ugly",
+  "point",
+  "then",
+  "giant",
+  "hike",
+  "gift"
+ ],
+ "golpes": [
+  "1:unemployment",
+  "2:cave",
+  "5:inflation",
+  "6:then"
+ ],
+ "sonidos": [
+  {
+   "sfx": "bombo_mini",
+   "en": "1:unemployment"
+  },
+  {
+   "sfx": "thud",
+   "en": "2:cave"
+  },
+  {
+   "sfx": "portazo",
+   "en": "5:inflation"
+  },
+  {
+   "sfx": "clic_raton",
+   "en": "6:then"
+  },
+  {
+   "sfx": "baqueta",
+   "en": "5:cut"
+  },
+  {
+   "sfx": "tick",
+   "en": "8:right"
+  }
+ ],
+ "musica": {
+  "pista": {
+   "mood": "tension"
+  }
+ },
+ "clips": {
+  "llaves": {
+   "pexels": 8293504,
+   "desde": 0,
+   "visto": true
+  },
+  "cerrado": {
+   "pexels": 7320524,
+   "desde": 0,
+   "visto": true
+  },
+  "fabrica": {
+   "pexels": 3557443,
+   "desde": 0,
+   "visto": true
+  },
+  "obra": {
+   "pexels": 18197211,
+   "desde": 0,
+   "visto": true
+  }
+ },
+ "imagenes": {
+  "volcker": {
+   "commons": "File:Paul Volcker - 2014 (13896577879) (cropped).jpg"
+  },
+  "oval": {
+   "commons": "File:President Ronald Reagan Paul Volcker Meeting to Discuss Monetary Policy with Paul Volker in Oval Office - DPLA - e04117f4897610a724c267cdf855ce73.jpg",
+   "duotono": true
+  },
+  "fred": {
+   "commons": "File:Federal funds rate vs unemployment rate.png",
+   "documento": true,
+   "color": true
+  }
+ },
+ "escenas": [
+  {
+   "en": "0",
+   "tipo": "portada",
+   "img": "volcker",
+   "cifra": {
+    "texto": "20%"
+   },
+   "foco": [
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "en": "0:pushed",
+   "tipo": "foto",
+   "clip": "llaves",
+   "kicker": {
+    "texto": "The Fed chief",
+    "en": "0:pushed"
+   },
+   "titulo": {
+    "texto": "Your mortgage *felt it*",
+    "en": "0:mortgage"
+   }
+  },
+  {
+   "en": "1",
+   "tipo": "foto",
+   "img": "oval",
+   "mov": "push",
+   "kicker": {
+    "texto": "Officials' bet",
+    "en": "1:bet"
+   },
+   "titulo": {
+    "texto": "Cave at *7%* jobless?",
+    "en": "1:cave"
+   }
+  },
+  {
+   "en": "2",
+   "tipo": "titulo",
+   "lineas": [
+    {
+     "texto": "He didn't *cave*",
+     "en": "2:cave",
+     "estilo": "big"
+    },
+    {
+     "texto": "Jobless: *10%+*",
+     "en": "2:ten",
+     "estilo": "huge"
+    }
+   ]
+  },
+  {
+   "en": "3",
+   "tipo": "foto",
+   "clip": "cerrado",
+   "kicker": {
+    "texto": "Businesses failed",
+    "en": "3:failed"
+   },
+   "titulo": {
+    "texto": "Loans *cost a fortune*",
+    "en": "3:fortune"
+   }
+  },
+  {
+   "en": "4",
+   "tipo": "revelacion",
+   "linea1": {
+    "texto": "It was *ugly*"
+   },
+   "linea2": {
+    "texto": "That was *the point*",
+    "en": "4:point"
+   },
+   "golpe": "4:point"
+  },
+  {
+   "en": "5",
+   "tipo": "lista",
+   "icono": "x",
+   "items": [
+    {
+     "texto": "The Fed cut too soon",
+     "en": "5:cut"
+    },
+    {
+     "texto": "Inflation came roaring back",
+     "en": "5:roaring"
+    }
+   ]
+  },
+  {
+   "en": "6",
+   "tipo": "titulo",
+   "fondo": {
+    "clip": "obra",
+    "opacidad": 0.4
+   },
+   "kicker": {
+    "texto": "Volcker waited",
+    "en": "6:waited"
+   },
+   "lineas": [
+    {
+     "texto": "Prices fell.",
+     "en": "6:prices",
+     "estilo": "big"
+    },
+    {
+     "texto": "*Then* he cut.",
+     "en": "6:cut",
+     "estilo": "huge"
+    }
+   ]
+  },
+  {
+   "en": "7",
+   "tipo": "revelacion",
+   "linea1": {
+    "texto": "Demand: *giant cut*"
+   },
+   "linea2": {
+    "texto": "Markets: *a hike*",
+    "en": "7:markets"
+   },
+   "golpe": "7:hike"
+  },
+  {
+   "en": "8",
+   "tipo": "lista",
+   "icono": "x",
+   "items": [
+    {
+     "texto": "Cut too early: inflation returns",
+     "en": "8:right"
+    },
+    {
+     "texto": "Cut too late: jobs suffer",
+     "en": "8:not"
+    }
+   ]
+  },
+  {
+   "en": "9",
+   "tipo": "foto",
+   "clip": "llaves",
+   "kicker": {
+    "texto": "The bill",
+    "en": "9:bill"
+   },
+   "titulo": {
+    "texto": "A rate cut: *a gift?*",
+    "en": "9:gift"
+   }
+  }
+ ],
+ "pruebas": [
+  {
+   "en": "2",
+   "img": "fred",
+   "texto": "Effective Federal Funds Rate",
+   "marca": "2:unemployment",
+   "hasta": "2+1.8"
+  }
+ ],
+ "social": {
+  "carrusel": [
+   {
+    "fondo": "img:volcker",
+    "kicker": "",
+    "titulo": "20%",
+    "texto": "Paul Volcker, the twenty percent Fed chief, pushed your mortgage rate into pain."
+   },
+   {
+    "fondo": "clip:llaves@2",
+    "kicker": "The Fed chief",
+    "titulo": "Your mortgage *felt it*",
+    "texto": "Paul Volcker, the twenty percent Fed chief, pushed your mortgage rate into pain."
+   },
+   {
+    "fondo": "img:oval",
+    "kicker": "Officials' bet",
+    "titulo": "Cave at *7%* jobless?",
+    "texto": "Officials bet he would cave once unemployment hit seven percent."
+   },
+   {
+    "fondo": "clip:cerrado@2",
+    "kicker": "Businesses failed",
+    "titulo": "Loans *cost a fortune*",
+    "texto": "Businesses failed, because loans suddenly cost a fortune."
+   },
+   {
+    "fondo": "clip:obra@2",
+    "kicker": "Volcker waited",
+    "titulo": "*Then* he cut.",
+    "texto": "So Volcker waited until prices truly fell, then he cut."
+   },
+   {
+    "fondo": "clip:llaves@2",
+    "kicker": "The bill",
+    "titulo": "A rate cut: *a gift?*",
+    "texto": "A rate cut feels like a gift until the bill arrives."
+   }
+  ],
+  "caption": "Paul Volcker took the Fed's rate to 20 percent and held while unemployment passed 10 percent. Not financial advice."
+ }
+}

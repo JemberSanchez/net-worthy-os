@@ -4,7 +4,7 @@ description: Producción diaria de un Short v2 de punta a punta (tema → guion 
 
 Produce el Short de hoy con el motor v2. Español al usuario; contenido del canal en inglés. Una sesión por vídeo.
 `CLAUDE.md` ya está cargado. El catálogo de escenas está en `video-v2/motor/README.md`: `Grep`, no `Read` entero;
-storyboards igual (copia la forma de `video-v2/read-janitor/storyboard.json` con un extracto). Las puertas dicen
+storyboards no se leen: el spec los compila (paso 3). Las puertas dicen
 qué falla: corrige la causa, nunca un umbral. Si algo se resiste dos rondas, para y pregunta si ya está resuelto.
 
 ## 0. Estado
@@ -40,31 +40,42 @@ qué falla: corrige la causa, nunca un umbral. Si algo se resiste dos rondas, pa
    sus puertas (G-GANCHO, G-TU, G-CIFRAS, G-COMODIN, G-CIERRE, longitud, relleno) dicen qué reescribir, y pide tu juicio 1-5.
    No juzgues para salvar una alternativa. Ganador al `guion` del storyboard; descartadas en `guiones.md`.
 
-## 3. Storyboard (`video-v2/<ref>/storyboard.json`)
+## 3. Spec (`video-v2/<ref>/spec.json`) → storyboard compilado
 
-6. Con solo `guion` en el storyboard, lanza la voz **en segundo plano** y sigue escribiendo escenas sin esperarla:
-   `python video-v2/motor/voz.py video-v2/<ref>`. Si su aviso trae ✗, reescribe la frase que señala y relánzala con
-   `--forzar`. Las anclas se escriben contra las palabras exactas del guion ("—" es una palabra; "seventy-five" va con guion).
-7. Decisiones que las puertas no toman por ti:
-   - Medios: primero los clips de la cola (`cola` da su hoja ya hecha con OCR): mira la hoja, y si sirve declara
+El `storyboard.json` ya no se escribe a mano: lo compila `video-v2/motor/compilar.py` desde un spec corto (forma en su
+docstring; ejemplo real: `video-v2/motor/spec.ejemplo.json`). Escenas = las del catálogo (README) con las anclas escritas
+como PALABRAS de su línea ("fortune", "it#2" = 2.ª de la línea, "key$+0.2"); el compilador pone `frase:palabra#n`,
+subtítulos, calientes, golpes de re-gancho, efectos sin repetir los últimos 3 vídeos, ventana del aviso YMYL, `adn`,
+carrusel social (salvo que des `social`) y comprueba variedad y estructura < 0.6 contra los vídeos previos.
+
+6. `lineas` = el guion ganador, UNA frase por línea (acaba en . ? !); `giro: true` en los giros. En cuanto estén:
+   `python video-v2/motor/compilar.py video-v2/<ref> --guion` y lanza la voz **en segundo plano**
+   (`python video-v2/motor/voz.py video-v2/<ref>`); si su aviso trae ✗, reescribe esa línea, `--guion` y `voz.py --forzar`.
+7. Decisiones que el compilador no toma por ti (van en el spec):
+   - Medios (`medios`): primero los clips de la cola (`cola` da su hoja ya hecha con OCR): mira la hoja, y si sirve declara
      `{"pexels": <id>}` o `{"commons": "<File:…>"}` con `"visto": true`. Luego `video-v2/*/assets/` + su `creditos.json`.
      Para lo que falte, una búsqueda por concepto, sin bucles:
      `python tools/imagenes_libres.py buscar "<q>"` (objetos y lugares, nunca personas ni fotos de prensa),
-     `python tools/broll.py buscar pexels|commons "<q>"`. ≥3 imágenes en `imagenes`, ≥4 clips en `clips`, uno en el gancho (0-3 s).
+     `python tools/broll.py buscar pexels|commons "<q>"`. ≥3 imágenes, ≥4 clips, uno en el gancho (0-3 s).
      Sin caras reconocibles, logos ni noticias con personas: `python tools/broll.py lote video-v2/<ref>` deja `assets/clips/<n>.hoja.jpg` e imprime el
      texto que el OCR lee en cada clip (billetes de otro país, tickers, marcas). Mira cada hoja y solo entonces pon `"visto": true`: sin él `construir` rechaza el clip.
      Metraje histórico con `"duotono": true`; documentos con `"documento": true`.
-   - Música: `"musica": {"pista": {"mood": "tension|oscuro|documental|reflexivo|urgente|neutro"}}`.
-   - Edición: no escribas `mov`; `"cam"` o `"transicion"` solo para fijar algo. `--reelegir` en `construir.py` repite la elección.
-   - Sonido: 4-7 efectos de `video-v2/motor/sfx.json`, solo si casan con lo que se ve (`"sfx"` en clip, `"sonidos"` en palabras).
-   - Prueba: documento REAL que diga el dato, en `pruebas`, con la frase tal cual (`python tools/ocr_doc.py assets/t/<img>.jpg "<frase>"`).
+   - Portada (obligatoria en Shorts nuevos, puerta `sin_portada`): primera escena de la línea 0, sin `en`:
+     `{"tipo": "portada", "img": <retrato REAL del protagonista en medios, PD/CC>, "cifra": {"texto": "<la cifra que la voz
+dice en sus 5 primeras palabras>"}, "foco": [x, y]}` (`foco` = dónde está la cara, fracción). Es la única excepción a
+     "sin caras". La siguiente escena de la línea 0 lleva `en`. El guion cumple G-PORTADA (nombre + cifra en 5 palabras).
+   - `mood`: tension|oscuro|documental|reflexivo|urgente|neutro. `oscuro: true` en la línea donde cae la música.
+   - Edición: no escribas `mov`; `"cam"` o `"transicion"` solo para fijar algo.
+   - Prueba: documento REAL que diga el dato, `"prueba": {"img", "texto", "marca": "<palabra>"}` en su línea, con la frase
+     tal cual (`python tools/ocr_doc.py assets/t/<img>.jpg "<frase>"`).
    - Serie: `"serie": {"nombre": "Quiet Millionaires", "ep": N}` si es de gente corriente rica en silencio.
    - Variedad (puerta): `foto` + `titulo` ≤ 70 % de las escenas y ≥ 4 tipos distintos. Donde el guion dice un dato, la escena
      es de dato (`grafica`, `puntos`, `lista`, `anios`, `revelacion`), no otro clip con texto encima.
    - Nada genérico: metraje, documento o dato real. `"desde_anio"` solo con año verificado, si no "Yr N". Como mucho un `contador3d`.
-   - Subtítulos sin gancho ni CTA; la `pregunta` del CTA antes que los `botones`.
-   - `publicacion` (título ≤100, descripción, tags, hashtags; sin dicotomía, `comentario`); `adn` con `renderer_version: v2-hyperframes`.
-   - `social` (formato en `motor/social.py`): 5-7 diapositivas con fondo real, portada con el gancho, última con la pregunta.
+   - `aviso` (líneas YMYL), `publicacion` (título ≤100, descripción, tags, hashtags; sin dicotomía, `comentario`), `caption`.
+
+**Compilar:** `python video-v2/motor/compilar.py video-v2/<ref>` hasta `✓ storyboard.json` (puertas del storyboard sobre palabras
+sintéticas, sin voz). Nunca edites `storyboard.json`: corrige `spec.json` y recompila.
 
 ## 4. Comprobar y producir
 

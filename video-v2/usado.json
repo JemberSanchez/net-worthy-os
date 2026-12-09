@@ -1958,6 +1958,79 @@
      "desde": 14.0
     }
    }
+  },
+  {
+   "ref": "volcker-cut",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "inercia_der",
+     "push_arriba"
+    ],
+    "camara": [
+     "baja",
+     "der",
+     "deriva",
+     "push"
+    ],
+    "punch": [
+     "doble"
+    ],
+    "texto": [
+     "sube"
+    ],
+    "tipografia": [
+     "condensada"
+    ],
+    "efectos": [
+     "Computer mouse single click.ogg",
+     "Dull thud.ogg",
+     "Flapping window closing.ogg",
+     "Hollow stick hit 2 (Gravity Sound).wav",
+     "Mechanical tack.ogg",
+     "Slam closet door (Gravity Sound).wav",
+     "Timpani 64-c-p5.wav",
+     "Watch tick.ogg"
+    ],
+    "riser": [
+     "ARP-Solina Crescendo clean.ogg"
+    ],
+    "musica": [
+     "PeriTune - Investigation2(Suspense-Royalty Free Music).opus"
+    ]
+   },
+   "eleccion": {
+    "semilla": "volcker-cut",
+    "transiciones": [
+     "push_arriba",
+     "inercia_der"
+    ],
+    "camara": [
+     "der",
+     "baja",
+     "deriva"
+    ],
+    "punch": "doble",
+    "texto": "sube",
+    "tipografia": "condensada",
+    "sfx": {
+     "bombo_mini": "tick",
+     "thud": "timbal",
+     "portazo": "thud",
+     "clic_raton": "tack",
+     "baqueta": "clic_fino",
+     "tick": "baqueta"
+    },
+    "motor": {
+     "whoosh": "ventana",
+     "impacto": "portazo",
+     "riser": "riser_cuerdas"
+    },
+    "musica": {
+     "commons": "File:PeriTune - Investigation2(Suspense-Royalty Free Music).opus",
+     "desde": 25.0
+    }
+   }
   }
  ]
 }
