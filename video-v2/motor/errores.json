@@ -293,5 +293,16 @@
     "estado": "abierto",
     "ejemplo": "[media] L1 t=28.5s-28.5s escena 6 · \"$114 75 TN AN\" mide 27px de alto (< 35px a 1920)",
     "desde": "2026-12-04"
+  },
+  {
+    "id": "E32",
+    "patron": "✓\\ fondos\\ nítidos;\\ suaves\\ por\\ exceso\\ de\\ detalle:\\ fabrica,\\ obra\\\n✓\\ prueba:\\ .+?\\ en\\ fred",
+    "estado": "imposible",
+    "ejemplo": "build: ✓ fondos nítidos; suaves por exceso de detalle: fabrica, obra\n✓ prueba: \"FRED— Effective Feral Funds Rate\" en fred (OCR 0.92, parecido 0.93)\n⚠ retención: 85 % del tiempo con texto grande (> 70)",
+    "desde": "2026-12-09",
+    "donde": "construir.args_core",
+    "test": "test_carve_gets_core_only_if_it_takes_the_flag",
+    "cerrado": "2026-12-09",
+    "causa": "media-use carve.mjs (updated 9-dec) bundles its core and exits on --core: no ducking, build gate failed; the pattern caught the head of the build output, not the carve line"
   }
 ]

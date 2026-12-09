@@ -2295,6 +2295,13 @@ def estilo_avisofin(av: dict) -> str:
     return f' style="font-size:{int(av["tam"])}px"' if (av.get("tam") or 0) > 30 else ""
 
 
+def args_core(carve: str, core: str) -> list[str]:
+    """media-use's carve.mjs bundles its own core since 9-dec and exits on `--core` (E32); older ones need it."""
+    return (
+        ["--core", core] if "--core" in Path(carve).read_text(encoding="utf-8") else []
+    )
+
+
 def _carve(out: Path) -> None:
     carve = ruta_carve()
     core = os.environ.get("HF_CORE")
@@ -2314,18 +2321,8 @@ def _carve(out: Path) -> None:
             )
             return
         r = subprocess.run(
-            [
-                "node",
-                carve,
-                "--comp",
-                str(out),
-                "--bed",
-                "music-bed",
-                "--voice",
-                "vo",
-                "--core",
-                core,
-            ],
+            ["node", carve, "--comp", str(out), "--bed", "music-bed", "--voice", "vo"]
+            + args_core(carve, core),
             capture_output=True,
             text=True,
             check=False,
