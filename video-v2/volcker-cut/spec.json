@@ -30,7 +30,7 @@
  ],
  "publicacion": {
   "titulo": "The Fed chief who raised rates to 20% on purpose",
-  "descripcion": "Paul Volcker pushed the federal funds rate to a record 20 percent. Officials bet he would cave once unemployment hit 7 percent; it passed 10 percent and he held. Years earlier the Fed had cut too soon and inflation came back. Now a President demands a giant cut while markets expected a hike. The honest part: nobody can promise which way a cut ends. Figures: Federal Reserve History, St. Louis Fed. Not financial advice.",
+  "descripcion": "Paul Volcker pushed the federal funds rate to a record 20 percent. A Treasury official bet he would cave once unemployment hit 7 percent; it passed 10 percent and he held. Years earlier the Fed had cut too soon and inflation came back. Now a President demands a giant cut while markets expected a hike. The honest part: nobody can promise which way a cut ends. Figures: Federal Reserve History, St. Louis Fed. Not financial advice.",
   "tags": [
    "paul volcker",
    "rate cut",
@@ -48,8 +48,7 @@
    "#fed",
    "#money",
    "#economy"
-  ],
-  "comentario": "Would you rather the Fed cut too early or too late?"
+  ]
  },
  "adn": {
   "hook_type": "contrast",
@@ -127,14 +126,14 @@
    ]
   },
   {
-   "t": "Officials bet he would cave once unemployment hit seven percent.",
+   "t": "A Treasury official bet he would cave once unemployment hit seven percent.",
    "v": [
     {
      "tipo": "foto",
      "img": "oval",
      "mov": "push",
      "kicker": {
-      "texto": "Officials' bet",
+      "texto": "One official's bet",
       "en": "bet"
      },
      "titulo": {
@@ -227,7 +226,7 @@
    "giro": true
   },
   {
-   "t": "So Volcker waited until prices truly fell, then he cut.",
+   "t": "So Volcker waited until inflation truly fell, then he cut.",
    "v": [
     {
      "tipo": "titulo",
@@ -241,8 +240,8 @@
      },
      "lineas": [
       {
-       "texto": "Prices fell.",
-       "en": "prices",
+       "texto": "Inflation fell.",
+       "en": "inflation",
        "estilo": "big"
       },
       {
