@@ -172,6 +172,9 @@ def resumen(
         "subs_gained": int(basicas["subscribersGained"])
         if basicas.get("subscribersGained") is not None
         else None,
+        "comments": int(basicas["comments"])
+        if basicas.get("comments") is not None
+        else None,
     }
 
 
@@ -254,6 +257,10 @@ def consultar(video_id: str, yt=None, yta=None, hoy: date | None = None) -> dict
         subs = q(metrics="subscribersGained", filters=base)
         if subs:
             basicas[0]["subscribersGained"] = subs[0].get("subscribersGained")
+    with contextlib.suppress(Exception):  # follow engine: comments per video (9-dec)
+        com = q(metrics="comments", filters=base)
+        if com:
+            basicas[0]["comments"] = com[0].get("comments")
     ret = q(
         dimensions="elapsedVideoTimeRatio",
         metrics="audienceWatchRatio,relativeRetentionPerformance",

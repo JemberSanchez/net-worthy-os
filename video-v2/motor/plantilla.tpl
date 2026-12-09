@@ -53,10 +53,8 @@
       .prueba .foco { position: absolute; border-radius: 8px; box-shadow: 0 0 0 4000px rgba(4,10,8,0.84); opacity: 0; }
       .prueba .marca { position: absolute; background: rgba(255, 208, 40, 0.62); mix-blend-mode: multiply; border-radius: 6px;
                        transform-origin: 0 50%; transform: scaleX(0); }
-      /* sello de serie (storyboard.serie): bajo la marca, solo en el gancho */
-      #serieclip { position: absolute; top: 166px; left: 0; width: 100%; display: flex; justify-content: center; }
-      #serie { font-weight: 800; font-size: 25px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold);
-               padding: 9px 24px 9px 30px; border: 3px solid rgba(216,178,90,0.8); border-radius: 999px; background: rgba(10,26,20,0.78); }
+      /* series chip (storyboard.serie, serie.py): under the brand, the whole video; inherits its ink and plate */
+      #brand .ep { margin-top: 6px; font-size: 20px; letter-spacing: 0.24em; padding-top: 5px; padding-bottom: 5px; }
       #aviso { position: absolute; left: 70px; right: 70px; top: 1440px; text-align: center; font-weight: 600; font-size: 23px; line-height: 1.45; color: rgba(244,246,243,0.72); opacity: 0; }
 
       /* área útil de escena: 250-1150 px (debajo: subtítulos y la UI de Shorts) */
@@ -250,13 +248,12 @@ __PRUEBAS__
       <div id="flashclip" class="clip" data-start="0" data-duration="__END__" data-track-index="60"><div id="flash"></div></div>
       <div id="captions" class="clip" data-start="0" data-duration="__END__" data-track-index="61"><div id="caps"></div></div>
       <div id="chrome" class="clip" data-start="0" data-duration="__END__" data-track-index="62">
-        <div id="brand"><span>Net Worthy</span></div>
+        <div id="brand"><span>Net Worthy</span>__SERIE__</div>
         <div id="aviso"__AVISOESTILO__>__AVISO__</div>
 __AVISOFIN__
         <div id="vignette"></div>
         <div id="grain"></div>
       </div>
-__SERIE__
     </div>
     <script>window.PLAN = __PLAN__;</script>
     <script>

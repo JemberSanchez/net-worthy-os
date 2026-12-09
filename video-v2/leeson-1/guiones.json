@@ -1,0 +1,131 @@
+{
+  "fuentes": [
+    "https://en.wikipedia.org/wiki/Nick_Leeson",
+    "https://en.wikipedia.org/wiki/Barings_Bank"
+  ],
+  "estructuras": [
+    {
+      "id": "cuenta",
+      "nombre": "the secret account, then the earthquake, stop at the doubled bet",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Nick Leeson, who hid £827 million in losses, did it with one secret account."
+        },
+        {
+          "id": "f2",
+          "texto": "You would think his bank would check, but every losing trade vanished into account 88888."
+        },
+        {
+          "id": "f3",
+          "texto": "So on paper he was the bank's star, and nobody checked his books."
+        },
+        {
+          "id": "f4",
+          "texto": "Then an earthquake hit Kobe, Japan, and the market he'd bet on fell apart.",
+          "giro": true
+        },
+        {
+          "id": "f5",
+          "texto": "A sane trader cuts his losses, but Leeson doubled his bet.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "So the hole in that secret account grew until it could swallow the whole bank.",
+          "giro": true
+        },
+        {
+          "id": "f7",
+          "texto": "Part 2 tomorrow. Follow so you don't miss it.",
+          "cierre": "seguir"
+        }
+      ]
+    },
+    {
+      "id": "estrella",
+      "nombre": "the star trader of an old bank, then the hidden losses",
+      "frases": [
+        {
+          "id": "f1",
+          "texto": "Nick Leeson, who hid £827 million, was the star trader at a bank older than America."
+        },
+        {
+          "id": "f2",
+          "texto": "But you only saw his wins, because his losses went into account 88888."
+        },
+        {
+          "id": "f3",
+          "texto": "So his bosses cheered profits that did not exist.",
+          "giro": true
+        },
+        {
+          "id": "f4",
+          "texto": "Then an earthquake hit Kobe, Japan, and the market he'd bet on fell apart.",
+          "giro": true
+        },
+        {
+          "id": "f5",
+          "texto": "Any sane trader cuts his losses, but Leeson doubled his bet.",
+          "giro": true
+        },
+        {
+          "id": "f6",
+          "texto": "So the hole kept growing until it was bigger than the bank itself.",
+          "giro": true
+        },
+        {
+          "id": "f7",
+          "texto": "Part 2 tomorrow. Follow so you don't miss it.",
+          "cierre": "seguir"
+        }
+      ]
+    }
+  ],
+  "ganchos": [
+    {
+      "id": "g1",
+      "texto": "Nick Leeson, who hid £827 million in losses, did it with one secret account."
+    },
+    {
+      "id": "g2",
+      "texto": "Nick Leeson, who lost £827 million, hid every cent in one secret account."
+    },
+    {
+      "id": "g3",
+      "texto": "Nick Leeson, who buried £827 million, needed just one secret account to do it."
+    }
+  ],
+  "juicio": {
+    "cuenta+g1": {
+      "una_idea": 5,
+      "bucle_abierto": 5,
+      "giro": 4,
+      "nota": "most exact: losses hidden, not money; the account is the promise"
+    },
+    "cuenta+g2": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "'hid every cent' is wrong: he hid losses, not cash"
+    },
+    "cuenta+g3": {
+      "una_idea": 4,
+      "bucle_abierto": 5,
+      "giro": 4,
+      "nota": "'buried' is vivid but 'needed just' is slower"
+    },
+    "cuenta": {
+      "una_idea": 5,
+      "bucle_abierto": 5,
+      "giro": 4,
+      "nota": "one object (the secret account) carries the whole part; stops on the doubled bet with the hole about to swallow the bank"
+    },
+    "estrella": {
+      "una_idea": 4,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "opens on status (star trader), weaker action in sentence 2; the bank-age comparison is better saved for Part 2"
+    }
+  }
+}
