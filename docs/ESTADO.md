@@ -64,6 +64,17 @@ storyboard (los Shorts pesan 10-13 KB con sangría, no 44: esos son los largos).
 dos: 0.571 y 0.476. Lo que gana no es tamaño: las clases de fallo de storyboard que quedan tras el triaje (descripción sin cifra,
 subtítulos, prueba, ancla) salen al compilar, en un turno y sin voz ni render.
 
+**3. Lote medido (9-dic, `lote.py --dias 1 --sin-guardar`, tema `volcker-cut` / "rate cut", con portada).** Corrida 1
+del lote: 487 s; escritura `claude -p` (tema, guion, spec compilado, voz) **432 s**; `producir` 55 s y falló en `build`:
+**E32**, la skill `media-use` actualizó `carve.mjs` hoy (01:37) y ya no acepta `--core` (trae su core) → sin ducking →
+la puerta exige "carve (ducking)". Arreglado en `construir.args_core` (test en `test_hfversion`). Relanzado solo
+`producir.py --sin-subir`: **317 s, en verde** a la primera: build 5.6 · lint 16.3 · gancho 15.6 · portada 12.3 (pasa) ·
+hoja 28.1 · texto 6.1 · render 148.5 (boceto 137 s + final) · loudnorm 16.2 · loudness 7.7 · crítico 57.9 (1 fallo `baja`).
+Máquina por Short: 432 + 317 = **~12.5 min** sin el fallo (13.4 min con él) contra mediana 37 min y 42-171 min en
+diciembre. Fallidas hoy 1 de 2 (la E32, rotura de dependencia, no de contenido). Diciembre acumulado 58/99 (era
+57/97). No medido: el pase de juicio del lote (no corrió: no había final en la corrida 1) ni minutos del usuario en /hoy.
+Trampa: el pendiente de `build` mostró la cabeza de la salida, no `✗ carve falló`; E32 nació con un patrón inútil.
+
 ## Crítico antes del render (25-nov, `huang-exit-largo`, HF 0.9.96): boceto a 10 fps
 
 `critico.py` sin `--mp4`: cada ronda mide un **boceto** (`producir.py --boceto`: render 10 fps draft +
