@@ -13,13 +13,11 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from unittest import mock
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "video-v2" / "motor"), str(RAIZ / "tools")]
 
 import construir as c
-import guionista
 
 FIX = Path(__file__).parent / "fixtures" / "formato_regresion.json"
 
@@ -29,22 +27,19 @@ def hashes() -> dict[str, str]:
         (c.MOTOR / f).read_text(encoding="utf-8") for f in ("motor.js", "motor3d.js")
     ]
     out = {}
-    # the fixture is built with no data/omega.sqlite (as in CI): with a local base, con_placa() drops the
-    # plates of published refs and 5 pages differ (9-dec)
-    with mock.patch.object(guionista, "refs_publicadas", return_value=[]):
-        for sb in sorted((RAIZ / "video-v2").glob("*/storyboard.json")):
-            w = sb.parent / "assets" / "words.json"
-            if not w.exists():
-                continue
-            h = c._html(
-                c.plan(
-                    json.loads(sb.read_text(encoding="utf-8")),
-                    json.loads(w.read_text(encoding="utf-8")),
-                )
+    for sb in sorted((RAIZ / "video-v2").glob("*/storyboard.json")):
+        w = sb.parent / "assets" / "words.json"
+        if not w.exists():
+            continue
+        h = c._html(
+            c.plan(
+                json.loads(sb.read_text(encoding="utf-8")),
+                json.loads(w.read_text(encoding="utf-8")),
             )
-            for s in scripts:
-                h = h.replace(s, "<script-masked>")
-            out[sb.parent.name] = hashlib.sha256(h.encode()).hexdigest()
+        )
+        for s in scripts:
+            h = h.replace(s, "<script-masked>")
+        out[sb.parent.name] = hashlib.sha256(h.encode()).hexdigest()
     return out
 
 
