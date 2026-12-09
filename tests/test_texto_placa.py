@@ -11,6 +11,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "video-v2" / "motor"), str(RAIZ / "tools")]
@@ -107,12 +108,15 @@ class Marcado(unittest.TestCase):
             c.txt("a *b*"), '<span class="pl">a <span class="gold">b</span></span>'
         )
 
-    def test_placa_por_defecto_solo_en_refs_no_publicadas(self):
+    def test_publicar_no_cambia_la_placa(self):
+        """A ref entering data/omega.sqlite must not change its page: 5 Dec 2-4 Shorts lost their plate (9-dic)."""
+        import guionista
+
         sb = {"ref": "nueva"}
-        self.assertTrue(c.con_placa(sb, publicadas=[]))
-        self.assertFalse(c.con_placa(sb, publicadas=["nueva"]))
-        self.assertFalse(c.con_placa({**sb, "texto_placa": False}, publicadas=[]))
-        self.assertTrue(c.con_placa({**sb, "texto_placa": True}, publicadas=["nueva"]))
+        with mock.patch.object(guionista, "refs_publicadas", return_value=["nueva"]):
+            self.assertTrue(c.con_placa(sb))
+        self.assertTrue(c.con_placa(sb))
+        self.assertFalse(c.con_placa({**sb, "texto_placa": False}))
 
 
 if __name__ == "__main__":
