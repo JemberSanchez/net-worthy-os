@@ -38,7 +38,7 @@ def lineas(img: Path) -> list[dict]:
     W, H = im.size
     # rapidocr 3 reduce la tira por defecto y parte el titular en dos (medido 21-oct en crash.jpg);
     # sin reducir el lado largo lo lee entero con confianza 0,99
-    motor = RapidOCR(params={"Det.limit_type": "max", "Det.limit_side_len": max(W, TIRA)})
+    motor = RapidOCR(params={"Global.log_level": "error", "Det.limit_type": "max", "Det.limit_side_len": max(W, TIRA)})
     out: list[dict] = []
     y = 0
     while True:

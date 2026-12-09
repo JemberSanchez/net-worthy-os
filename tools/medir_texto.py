@@ -550,6 +550,21 @@ def confirmar_contraste(
                 ),
                 default=0.0,
             )
+            # the OCR may split a plated caption at its highlight (james-howells 4-dic): pieces that
+            # together cover most of the text count, judged by the worst one
+            trozos = [
+                l
+                for l in lineas
+                if len(norm(l["texto"])) >= 4
+                and parecido(l["texto"], x["texto"]) >= 0.8
+            ]
+            if (
+                not c
+                and trozos
+                and sum(len(norm(l["texto"])) for l in trozos)
+                >= 0.6 * len(norm(x["texto"]))
+            ):
+                c = min(l.get("contraste") or 0.0 for l in trozos)
             if c >= umbral:
                 continue
         out.append(x)

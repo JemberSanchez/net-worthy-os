@@ -251,6 +251,16 @@ def errores_seleccion(sb: dict, proy: Path) -> list[str]:
         errores.append(
             "hay `cifras` y ninguna `pruebas`: enseña el documento real (mínimo 1)"
         )
+    # plan() sums both lists, so the motor riser+thud play twice and bury the voice
+    import guionista
+
+    if proy.name not in guionista.refs_publicadas():  # published pages must not change
+        en_escena = {s.get("golpe") for s in sb.get("escenas") or [] if s.get("golpe")}
+        errores += [
+            f"golpe {g!r} ya está en su escena (`golpe`): quítalo de `golpes` o sonará doble"
+            for g in sb.get("golpes") or []
+            if g in en_escena
+        ]
     return errores
 
 
@@ -902,8 +912,13 @@ def m_curva(s, id_):
 
 
 def m_puntos(s, id_):
+    # "95 companies" at 190px wrapped onto the dot grid (E17): fit the line to the 1080px frame
+    tam = min(190, 2090 // (len(s.get("etiqueta", "")) + 3))
+    nowrap = (
+        ";white-space:nowrap" if tam < 190 else ""
+    )  # unchanged HTML for labels that fit
     out = (
-        f'<div id="{id_}-num" style="position:absolute;top:280px;width:100%;text-align:center"><div class="huge" style="font-size:190px">'
+        f'<div id="{id_}-num" style="position:absolute;top:280px;width:100%;text-align:center"><div class="huge" style="font-size:{tam}px{nowrap}">'
         f'<span id="{id_}-n">0</span> <span class="gold">{txt(s.get("etiqueta", ""))}</span></div></div><div class="dots" id="{id_}-dots"></div>'
     )
     c = s.get("cae") or {}

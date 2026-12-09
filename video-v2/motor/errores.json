@@ -2,14 +2,15 @@
   {
     "id": "E1",
     "patron": "gancho\\ oscuro\\ o\\ plano:\\ luma\\ \\d+(?:[.,]\\d+)?",
-    "estado": "prevenido",
+    "estado": "abierto",
     "ejemplo": "gancho: gancho oscuro o plano: luma 8.2 (mín. 30), contraste 27.1 (mín. 25): más opacidad del fondo o un clip más claro",
     "desde": "2026-11-14",
     "donde": "puertas.gancho_clip_oscuro",
     "test": "test_clip_oscuro_en_el_gancho_bloquea_antes_del_render",
     "cerrado": "2026-11-18",
     "causa": "a dark clip (raw luma < 60) chosen for the first 2 s; now blocked at validation, before any render",
-    "nota": "recurred in huang-exit-largo (18-nov, luma 30.0 and 31.8 against 30 + 3.5): its hook clip 'placa' changed source and assets/clips/luma.json kept the old value 89.2 (the new clip measures 43.5), so the clip gate passed. broll._quitar_derivados now purges luma.json too (test_new_source_with_same_key_drops_every_cached_derivative). The 3.5 margin holds: snapshot minus MP4 hook luma re-measured on 8 Shorts / 21 frames = +2.1 to +4.4, per-video mean 2.7-3.5 (21-nov)"
+    "nota": "recurred in huang-exit-largo (18-nov, luma 30.0 and 31.8 against 30 + 3.5): its hook clip 'placa' changed source and assets/clips/luma.json kept the old value 89.2 (the new clip measures 43.5), so the clip gate passed. broll._quitar_derivados now purges luma.json too (test_new_source_with_same_key_drops_every_cached_derivative). The 3.5 margin holds: snapshot minus MP4 hook luma re-measured on 8 Shorts / 21 frames = +2.1 to +4.4, per-video mean 2.7-3.5 (21-nov) · recurred 3-dic ronald-read: hook clip used as `fondo` at opacity 0.6 (raw 95 -> hook 29.2); scaling the gate by layer opacity was tried and REVERTED: published average-401k has clip 107.8 x 0.5 = 53.9 yet its MP4 hook measures 62.6, so opacity does not predict the rendered hook (the editorial theme overlay likely does); ronald-read fixed with opacity 0.85, the render gate still catches it. | Reopened 4-dic (james-howells): hook clip 'dron' (overcast aerial landfill, Pexels 12159333) measured raw luma 89.7 in luma.json (fresh value, passes the <60 check) but the rendered hook measured 28.3 / contrast 21.1. The raw-luma gate does not predict the rendered frame. Assumption, not measured: the dark texto_placa plates plus scrim/vignette darken a low-contrast overcast clip. Fixed in the video by swapping to a sunlit clip ('vertedero', Pexels 11843113); the gate passed.",
+    "reabierto": "2026-12-04"
   },
   {
     "id": "E2",
@@ -91,13 +92,14 @@
   {
     "id": "E9",
     "patron": "\\[alta\\]\\ L\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ .+?\\ \\d+(?:[.,]\\d+)?:\\d+(?:[.,]\\d+)?\\ en\\ el\\ DOM",
-    "estado": "autoarreglo",
+    "estado": "abierto",
     "ejemplo": "[alta] L1 t=12.6s escena 3 · \"burst\" 2.02:1 en el DOM (< 3, WCAG AA) → parche",
     "desde": "2026-11-15",
     "donde": "critico.fallos_de_qa",
     "test": "test_palabra_caliente_ilegible_sale_de_calientes",
     "causa": "a hot caption word in the accent colour over a same-colour title; fondo_suave was at its floor, so --auto now drops the word from calientes",
-    "cerrado": "2026-11-18"
+    "cerrado": "2026-11-18",
+    "nota": "2026-12-04 hetty-green: recurred as a gold *title* (not a hot caption word) on a bright clip in a `foto` scene; --auto had no patch for it. Fixed in the storyboard (revelacion + fondo_suave); motor fix pending."
   },
   {
     "id": "E10",
@@ -138,5 +140,158 @@
     "estado": "abierto",
     "ejemplo": "pausas: silencio de 0.85s sin puntuación tras \"So\": toma rota, re-sintetiza",
     "desde": "2026-12-02"
+  },
+  {
+    "id": "E14",
+    "patron": "\\[media\\]\\ M\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ música\\ tapa\\ la\\ voz\\ en\\ \\d+(?:[.,]\\d+)?\\ ventana\\(s\\)\\ de\\ \\d+(?:[.,]\\d+)?s",
+    "estado": "abierto",
+    "ejemplo": "[media] M1 t=7.0s-7.5s escena 2 · música tapa la voz en 1 ventana(s) de 0.5s (peor 4.2 dB < 10.0 dB)",
+    "desde": "2026-12-03"
+  },
+  {
+    "id": "E15",
+    "patron": "\\[media\\]\\ A\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ escuchar:\\ guion\\ .+?,\\ transcrito\\ .+?",
+    "estado": "abierto",
+    "ejemplo": "[media] A1 t=28.5s escena 8 · escuchar: guion \"\", transcrito \"price\" (una sola medida, puede ser error del reconocedor)",
+    "desde": "2026-12-03"
+  },
+  {
+    "id": "E16",
+    "patron": "se\\ repite\\ tras\\ \\d+(?:[.,]\\d+)?\\ renders:\\ \\[media\\]\\ M\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ motor\\ whoosh",
+    "estado": "abierto",
+    "ejemplo": "se repite tras 2 renders: [media] M1 t=24.5s-25.0s escena 6 · motor whoosh (escaner) tapa la voz en 2 ventana(s) de 0.5s (peor -1.7 dB < 10.0 dB) → parche",
+    "desde": "2026-12-03"
+  },
+  {
+    "id": "E17",
+    "patron": "\\d+(?:[.,]\\d+)?\\ textos\\ ilegibles\\ o\\ rotos",
+    "estado": "abierto",
+    "ejemplo": "contraste: 1 textos ilegibles o rotos (11 de 11 escenas medidas): text_occluded #s6-num > div:nth-of-type(1) > span:nth-of-type(2) en t≈20.06s: Text is hidden beneath an opaque element.",
+    "desde": "2026-12-03",
+    "donde": "construir.m_puntos",
+    "test": "test_long_label_shrinks_and_stays_on_one_line",
+    "cerrado": "2026-12-03",
+    "causa": "a long `puntos` label ('95 companies') at 190px wrapped under the dot grid; the font now shrinks to fit one line",
+    "nota": "variant not covered by the puntos fix: james-howells, content_overlap of a `foto` title with its kicker. With texto_placa (PR #43) the 210 px `huge` title loses ~92 px of width to the plate padding; 24-27 letter titles took 3-4 lines (548/878 px tall) and grew into the kicker. Letter-count estimate (0.42 em) gave a false positive on a published title ('Never over *$4,000* a year'), so prevention needs real font metrics. Workaround: <=19 letters. | Update 4-dic: plate narrowing fixed in PR #44 (`.pl` margin 0 -0.22em). The overlap also occurs WITHOUT a plate on 24-27 letter `foto` titles: root cause is title length at 210 px. Prevention still needs a real-metrics wrap check; workaround: <=19 letters.",
+    "reabierto": "2026-12-04"
+  },
+  {
+    "id": "E18",
+    "patron": "\\[alta\\]\\ L\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ .+?\\ con\\ contraste\\ \\d+(?:[.,]\\d+)?:\\d+(?:[.,]\\d+)?\\ en\\ el\\ píxel\\ final",
+    "estado": "abierto",
+    "ejemplo": "[alta] L1 t=10.5s-10.5s escena 3 · \"JCPenney floorsl\" con contraste 2.4:1 en el píxel final (< 3.0) → parche",
+    "desde": "2026-12-03"
+  },
+  {
+    "id": "E19",
+    "patron": "\\[media\\]\\ V\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ silencio\\ de\\ \\d+(?:[.,]\\d+)?s\\ dentro\\ de\\ frase\\ tras\\ .+?",
+    "estado": "imposible",
+    "ejemplo": "[media] V1 t=30.1s-30.6s escena 9 · silencio de 0.48s dentro de frase tras \"warning:\" (se arregla re-sintetizando la voz, no en el storyboard)",
+    "desde": "2026-12-03",
+    "donde": "critico.revisar",
+    "test": "test_hueco_con_voz_no_es_pausa",
+    "cerrado": "2026-12-04",
+    "causa": "the aligner ends a spelled acronym ('NSA,') early, so real voice counted as a pause; a gap with voice (detector_voz) is no longer a pause"
+  },
+  {
+    "id": "E20",
+    "patron": "✓\\ fondos\\ nítidos;\\ suaves\\ por\\ exceso\\ de\\ detalle:\\ candado,\\ server\\\n\u001b\\[\\d+(?:[.,]\\d+)?m\\[INFO\\]\\ \\d+(?:[.,]\\d+)?\\-\\d+(?:[.,]\\d+)?\\-\\d+(?:[.,]\\d+)?\\ \\d+(?:[.,]\\d+)?:",
+    "estado": "abierto",
+    "ejemplo": "build: ✓ fondos nítidos; suaves por exceso de detalle: candado, server\n\u001b[32m[INFO] 2026-12-03 23:41:15,709 [RapidOCR] base.py:23: Using engine_name: onnxruntime\u001b[0m\n\u001b[32m[INFO] 2026-12-03 23:41:16,379",
+    "desde": "2026-12-03"
+  },
+  {
+    "id": "E21",
+    "patron": "✓\\ fondos\\ nítidos;\\ suaves\\ por\\ exceso\\ de\\ detalle:\\ candado,\\ server\\\n✗\\ prueba\\ .+?:\\ el\\ OCR\\ no\\ la\\ e",
+    "estado": "abierto",
+    "ejemplo": "build: ✓ fondos nítidos; suaves por exceso de detalle: candado, server\n✗ prueba 'no public evidence that this encryption has been broken': el OCR no la encuentra en nsa (mira nsa.ocr.json y usa el tex",
+    "desde": "2026-12-03"
+  },
+  {
+    "id": "E22",
+    "patron": "\\[alta\\]\\ L\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ .+?\\ no\\ se\\ lee",
+    "estado": "abierto",
+    "ejemplo": "[alta] L1 t=28.0s-31.4s escena 7 · \"The whole network must agree\" no se lee (OCR, parecido 0.54) → parche",
+    "desde": "2026-12-04"
+  },
+  {
+    "id": "E23",
+    "patron": "⚠\\ V\\d+(?:[.,]\\d+)?\\ queda:\\ silencio\\ de\\ \\d+(?:[.,]\\d+)?s\\ tras\\ .+?",
+    "estado": "imposible",
+    "ejemplo": "⚠ V1 queda: silencio de 0.5s tras \"NSA,\" (t=0.6s)",
+    "desde": "2026-12-04",
+    "donde": "voz.pausas_rotas",
+    "test": "test_hueco_con_voz_no_es_pausa",
+    "cerrado": "2026-12-04",
+    "causa": "the aligner ends a spelled acronym ('NSA,') early, so real voice counted as a pause; a gap with voice (detector_voz) is no longer a pause"
+  },
+  {
+    "id": "E24",
+    "patron": "\u001b\\[\\d+(?:[.,]\\d+)?m\\[INFO\\]\\ \\d+(?:[.,]\\d+)?\\-\\d+(?:[.,]\\d+)?\\-\\d+(?:[.,]\\d+)?\\ \\d+(?:[.,]\\d+)?:\\d+(?:[.,]\\d+)?:\\d+(?:[.,]\\d+)?\\ \\[RapidOCR\\]\\ base\\.py:\\d+(?:[.,]\\d+)?:\\ Using\\ engine_name:\\ onnxruntime\u001b",
+    "estado": "imposible",
+    "ejemplo": "build: \u001b[32m[INFO] 2026-12-04 11:05:41,079 [RapidOCR] base.py:23: Using engine_name: onnxruntime\u001b[0m\n\u001b[32m[INFO] 2026-12-04 11:05:41,362 [RapidOCR] download_file.py:60: File exists and is valid: C:\\Us",
+    "desde": "2026-12-04",
+    "donde": "construir.localizar_pruebas",
+    "test": "test_lineas_no_imprime_logs_de_rapidocr",
+    "cerrado": "2026-12-04",
+    "causa": "tools/ocr_doc.py printed RapidOCR INFO logs; the ratchet fingerprinted that noise as a new error (real one: E21). Fixed with Global.log_level=error"
+  },
+  {
+    "id": "E25",
+    "patron": "mismo\\ final:\\ cta\\ ·\\ misma\\ apertura:\\ titulo",
+    "estado": "prevenido",
+    "ejemplo": "mismo final: cta · misma apertura: titulo",
+    "desde": "2026-12-04",
+    "donde": "producir.producir",
+    "test": "test_mismo_final_apertura_o_autor_en_ventana_falla",
+    "cerrado": "2026-12-04",
+    "causa": "repetition gate working as designed (opening and ending scene types equal to a recent video); fixed in the storyboard, no motor change"
+  },
+  {
+    "id": "E26",
+    "patron": "\\[media\\]\\ V\\d+(?:[.,]\\d+)?\\ voz\\ a\\ \\d+(?:[.,]\\d+)?\\ palabras/min",
+    "estado": "abierto",
+    "ejemplo": "[media] V1 voz a 202 palabras/min (fuera de 150-200)",
+    "desde": "2026-12-04"
+  },
+  {
+    "id": "E27",
+    "patron": "\\[alta\\]\\ R\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ \\d+(?:[.,]\\d+)?s\\ sin\\ nada\\ nuevo\\ en\\ pantalla\\ →\\ parche",
+    "estado": "abierto",
+    "ejemplo": "[alta] R1 t=28.4s-31.8s escena 10 · 3.4s sin nada nuevo en pantalla → parche",
+    "desde": "2026-12-04"
+  },
+  {
+    "id": "E28",
+    "patron": "\\[alta\\]\\ R\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ \\d+(?:[.,]\\d+)?s\\ sin\\ nada\\ nuevo\\ en\\ pantalla",
+    "estado": "abierto",
+    "ejemplo": "[alta] R1 t=32.0s-35.0s escena 10 · 3.0s sin nada nuevo en pantalla",
+    "desde": "2026-12-04"
+  },
+  {
+    "id": "E29",
+    "patron": "\\[alta\\]\\ A\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ la\\ voz\\ dice\\ .+?\\ donde\\ el\\ guion\\ dice\\ .+?",
+    "estado": "prevenido",
+    "ejemplo": "[alta] A1 t=9.3s escena 3 · la voz dice \"e n\" donde el guion dice \"oh\" (también en la voz limpia): re-sintetiza",
+    "desde": "2026-12-04",
+    "donde": "puertas_final.revisar_audio",
+    "test": "test_mal_tambien_en_la_voz_limpia_bloquea_como_toma",
+    "cerrado": "2026-12-04",
+    "causa": "Kokoro at speed 0.95 slurred \"oh\" in \"nineteen-oh-seven\"; A1 caught the bad take as designed. Fixed in the storyboard with per-phrase voz.speed (f4 at 1.0), no motor change"
+  },
+  {
+    "id": "E30",
+    "patron": "✓\\ fondos\\ nítidos;\\ suaves\\ por\\ exceso\\ de\\ detalle:\\ vertedero,\\ excavadora\\\n✗\\ prueba\\ .+?:\\ el\\ OCR\\ n",
+    "estado": "abierto",
+    "ejemplo": "build: ✓ fondos nítidos; suaves por exceso de detalle: vertedero, excavadora\n✗ prueba 'without going through a financial institution': el OCR no la encuentra en whitepaper (mira whitepaper.ocr.json y ",
+    "desde": "2026-12-04",
+    "causa": "storyboard error: the proof phrase spans two OCR lines of the whitepaper; ocr_doc matches one line. Fixed in the storyboard by quoting the OCR line verbatim."
+  },
+  {
+    "id": "E31",
+    "patron": "\\[media\\]\\ L\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ .+?\\ mide\\ \\d+(?:[.,]\\d+)?px\\ de\\ alto",
+    "estado": "abierto",
+    "ejemplo": "[media] L1 t=28.5s-28.5s escena 6 · \"$114 75 TN AN\" mide 27px de alto (< 35px a 1920)",
+    "desde": "2026-12-04"
   }
 ]

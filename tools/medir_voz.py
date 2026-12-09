@@ -73,7 +73,9 @@ def medir(words: list[dict], *, voz_en=None, pausa_dentro: float = 0.45, pausa_e
     for i in range(len(words) - 1):
         hueco = words[i + 1]["start"] - words[i]["end"]
         entre = i in ultimo_de_frase
-        if hueco > (pausa_entre if entre else pausa_dentro):
+        # a gap that still has voice is an alignment error, not a pause (spelled "NSA," ran 0.4 s past its end)
+        con_voz = voz_en is not None and voz_en(words[i]["end"] + 0.05, words[i + 1]["start"] - 0.05)
+        if hueco > (pausa_entre if entre else pausa_dentro) and not con_voz:
             pausas.append({"t": round(words[i]["end"], 2), "dur": round(hueco, 2),
                            "tipo": "entre" if entre else "dentro", "tras": words[i]["text"]})
     dur_voz = words[-1]["end"] - words[0]["start"]
