@@ -7,7 +7,7 @@
     },
     {
       "id": "f2",
-      "texto": "You would think his bank would check, but every losing trade vanished into account 88888."
+      "texto": "You would think his bank would check, but every losing trade vanished into a hidden account: eight-eight-eight-eight-eight."
     },
     {
       "id": "f3",
@@ -39,5 +39,370 @@
     "ep": 1,
     "parte": 1,
     "partes": 2
-  }
+  },
+  "pronuncia_ok": [
+    "Leeson"
+  ],
+  "adn": {
+    "hook_type": "story",
+    "story_type": "character",
+    "cta_type": "follow",
+    "renderer_version": "v2-hyperframes"
+  },
+  "publicacion": {
+    "titulo": "He hid £827 million in one secret account",
+    "descripcion": "Nick Leeson was Barings Bank's star trader in Singapore. Every losing trade vanished into account 88888, and nobody checked his books. Then an earthquake hit Kobe, and instead of cutting his losses, he doubled his bet. Part 1 of 2. Figures: Wikipedia (Nick Leeson, Barings Bank). Not financial advice.",
+    "tags": [
+      "nick leeson",
+      "barings bank",
+      "rogue trader",
+      "account 88888",
+      "kobe earthquake",
+      "history of money"
+    ],
+    "hashtags": [
+      "#shorts",
+      "#history",
+      "#money",
+      "#finance"
+    ]
+  },
+  "cifras": [
+    {
+      "dato": "Leeson's hidden losses reached £827 million",
+      "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
+    },
+    {
+      "dato": "Losses hidden in Barings error account 88888 (eight eight eight eight eight)",
+      "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
+    },
+    {
+      "dato": "Kobe earthquake, 17 January 1995; Leeson doubled his bet instead of cutting losses",
+      "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
+    },
+    {
+      "dato": "Barings Bank founded in 1762",
+      "fuente": "https://en.wikipedia.org/wiki/Barings_Bank"
+    },
+    {
+      "dato": "Japanese stock market plunged after the January 1995 Kobe earthquake; losses topped $1.4 billion and bankrupted Barings",
+      "fuente": "https://www.cftc.gov/sites/default/files/opa/speeches/opadial-52.htm"
+    }
+  ],
+  "aviso": {
+    "lineas": [
+      "Figures: Wikipedia (Nick Leeson, Barings Bank)",
+      "Not financial advice"
+    ],
+    "final": true,
+    "placa": true,
+    "tam": 30,
+    "ventanas": [
+      [
+        "4",
+        "5"
+      ]
+    ]
+  },
+  "subtitulos": [
+    "1",
+    "5"
+  ],
+  "calientes": [
+    "secret",
+    "hidden",
+    "star",
+    "nobody",
+    "earthquake",
+    "apart",
+    "doubled",
+    "swallow"
+  ],
+  "musica": {
+    "oscuro": [
+      "5",
+      "5"
+    ],
+    "pista": {
+      "mood": "tension"
+    }
+  },
+  "golpes": [
+    "5:bank"
+  ],
+  "sonidos": [
+    {
+      "sfx": "tick",
+      "en": "0:secret"
+    },
+    {
+      "sfx": "pagina",
+      "en": "2:books"
+    },
+    {
+      "sfx": "braam_sub",
+      "en": "3:earthquake"
+    },
+    {
+      "sfx": "thud",
+      "en": "3:apart"
+    },
+    {
+      "sfx": "monedas",
+      "en": "4:doubled"
+    },
+    {
+      "sfx": "latido",
+      "en": "5",
+      "dur": 2.5
+    }
+  ],
+  "clips": {
+    "singapur": {
+      "pexels": 30570498,
+      "desde": 0,
+      "visto": true
+    },
+    "fichas": {
+      "pexels": 35728850,
+      "desde": 0,
+      "visto": true
+    },
+    "libro": {
+      "pexels": 7055343,
+      "desde": 0,
+      "visto": true
+    },
+    "papeles": {
+      "pexels": 7710340,
+      "desde": 0,
+      "visto": true
+    }
+  },
+  "imagenes": {
+    "kobe": {
+      "commons": "File:Hanshin-Awaji earthquake 1995 Chuo-ku Kobe city Hyogo prefecture 350.jpg",
+      "recorte": 0.02
+    },
+    "kobe2": {
+      "commons": "File:Hanshin-Awaji earthquake 1995 344.jpg",
+      "recorte": 0.02
+    },
+    "barings": {
+      "commons": "File:Messrs Baring Brothers & Co.jpg",
+      "recorte": 0.02
+    },
+    "cftc": {
+      "documento": true,
+      "color": true
+    }
+  },
+  "escenas": [
+    {
+      "tipo": "portada",
+      "en": "0",
+      "img": "kobe",
+      "cifra": {
+        "texto": "£827 million"
+      },
+      "foco": [
+        0.5,
+        0.45
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "en": "0:did",
+      "fondo": {
+        "clip": "singapur",
+        "opacidad": 0.6
+      },
+      "kicker": {
+        "texto": "Barings Bank · Singapore",
+        "en": "0:did"
+      },
+      "lineas": [
+        {
+          "texto": "One *secret* account",
+          "en": "0:secret",
+          "estilo": "big"
+        }
+      ]
+    },
+    {
+      "tipo": "foto",
+      "en": "1",
+      "img": "barings",
+      "kicker": {
+        "texto": "Barings · since 1762",
+        "en": "1"
+      },
+      "titulo": {
+        "texto": "Any *checks*?",
+        "en": "1:check"
+      }
+    },
+    {
+      "tipo": "titulo",
+      "en": "1:vanished",
+      "fondo": {
+        "clip": "papeles",
+        "opacidad": 0.5
+      },
+      "kicker": {
+        "texto": "Every losing trade went to",
+        "en": "1:vanished"
+      },
+      "lineas": [
+        {
+          "texto": "Account",
+          "en": "1:hidden",
+          "estilo": "mid"
+        },
+        {
+          "texto": "*88888*",
+          "en": "1:account",
+          "estilo": "huge",
+          "color": "gold"
+        }
+      ]
+    },
+    {
+      "tipo": "foto",
+      "en": "2",
+      "clip": "libro",
+      "kicker": {
+        "texto": "On paper",
+        "en": "2"
+      },
+      "titulo": {
+        "texto": "Bank's *star*",
+        "en": "2:star"
+      },
+      "sub": {
+        "texto": "Nobody checked his books",
+        "en": "2:nobody"
+      }
+    },
+    {
+      "tipo": "foto",
+      "en": "3",
+      "img": "kobe2",
+      "kicker": {
+        "texto": "Kobe, Japan · 17 Jan 1995",
+        "en": "3"
+      },
+      "titulo": {
+        "texto": "The *earthquake*",
+        "en": "3:earthquake"
+      }
+    },
+    {
+      "tipo": "revelacion",
+      "en": "4",
+      "fondo": {
+        "clip": "fichas",
+        "opacidad": 0.6
+      },
+      "linea1": {
+        "texto": "A sane trader cuts his losses"
+      },
+      "linea2": {
+        "texto": "*Leeson doubled his bet*",
+        "en": "4:doubled"
+      },
+      "golpe": "4:doubled"
+    },
+    {
+      "tipo": "contador3d",
+      "en": "5",
+      "valor": 827000000,
+      "prefijo": "£",
+      "llega": "5:bank",
+      "kicker": {
+        "texto": "The hole in account 88888",
+        "en": "5"
+      },
+      "pill": {
+        "texto": "Enough to sink Barings",
+        "en": "5:swallow"
+      }
+    },
+    {
+      "tipo": "titulo",
+      "en": "6",
+      "kicker": {
+        "texto": "The Money Files · Part 1 of 2",
+        "en": "6"
+      },
+      "lineas": [
+        {
+          "texto": "Part 2 tomorrow",
+          "en": "6",
+          "estilo": "big"
+        },
+        {
+          "texto": "Follow",
+          "en": "7:follow",
+          "estilo": "boton"
+        }
+      ]
+    }
+  ],
+  "social": {
+    "carrusel": [
+      {
+        "fondo": "img:kobe",
+        "kicker": "Nick Leeson",
+        "titulo": "*£827 million* in one secret account",
+        "texto": "How one trader hid his losses from a bank founded in 1762."
+      },
+      {
+        "fondo": "clip:singapur@1",
+        "kicker": "Singapore",
+        "titulo": "Account *88888*",
+        "texto": "Every losing trade vanished into it. On paper, he was the bank's star."
+      },
+      {
+        "fondo": "img:barings",
+        "kicker": "Barings Bank",
+        "titulo": "Nobody *checked his books*",
+        "texto": "The bank saw profits. The losses sat in one hidden account."
+      },
+      {
+        "fondo": "img:kobe2",
+        "kicker": "17 Jan 1995",
+        "titulo": "Then Kobe *shook*",
+        "texto": "An earthquake hit Japan, and the market he'd bet on fell apart."
+      },
+      {
+        "fondo": "clip:fichas@1",
+        "kicker": "His move",
+        "titulo": "He *doubled* the bet",
+        "texto": "The hole grew until it could swallow the whole bank. Not financial advice."
+      },
+      {
+        "fondo": "clip:libro@2",
+        "kicker": "The Money Files · Part 1",
+        "titulo": "Would *you* have cut the loss?",
+        "texto": "Part 2 tomorrow. Follow so you don't miss it."
+      }
+    ],
+    "caption": "Nick Leeson hid £827 million in losses in one secret account. Then Kobe shook. Part 1 of 2: The Money Files.",
+    "historia": {
+      "hasta": "0:account$",
+      "cierre": "Part 2 in Reels"
+    }
+  },
+  "formato": "expediente",
+  "pruebas": [
+    {
+      "img": "cftc",
+      "texto": "Japanese stock market plunged",
+      "en": "3:market",
+      "marca": "3:fell",
+      "hasta": "3:apart$+0.48"
+    }
+  ],
+  "texto_placa": true
 }
