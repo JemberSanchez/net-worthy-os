@@ -1,0 +1,95 @@
+"""Compiled storyboard (video-v2/motor/compilar.py): spec -> storyboard.json that the existing gates accept."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "video-v2" / "motor"))
+sys.path.insert(0, str(RAIZ / "tools"))
+
+import compilar as C
+import construir
+import social
+
+V2 = RAIZ / "video-v2"
+TRES = ("james-howells", "hetty-green", "buffett-1942")
+
+
+def cargar(ref: str, f: str):
+    return json.loads((V2 / ref / f).read_text(encoding="utf-8"))
+
+
+class AnclaTest(unittest.TestCase):
+    def setUp(self):
+        self.fr = C.frases_por_linea(
+            ["It rose. Then it fell, and it fell hard.", "Done."]
+        )
+
+    def test_palabra_a_frase_y_ocurrencia(self):
+        self.assertEqual(C.ancla(self.fr[0], "rose", 0), "0:rose")
+        self.assertEqual(C.ancla(self.fr[0], "fell", 0), "1:fell")
+        # 2nd "fell" in the LINE is the 2nd in sentence 1; 3rd "it" in the line is the 2nd in sentence 1
+        self.assertEqual(C.ancla(self.fr[0], "fell#2", 0), "1:fell#2")
+        self.assertEqual(C.ancla(self.fr[0], "it#3", 0), "1:it#2")
+        self.assertEqual(C.ancla(self.fr[0], "hard$+0.2", 0), "1:hard$+0.2")
+
+    def test_pasan_tal_cual_y_errores(self):
+        self.assertEqual(C.ancla(self.fr[0], "1:then", 0), "1:then")
+        self.assertEqual(C.ancla(self.fr[0], "1", 0), "1")
+        with self.assertRaises(C.SpecError):
+            C.ancla(self.fr[0], "banana", 0)
+
+    def test_numero_que_dice_la_linea_es_palabra(self):
+        fr = C.frases_por_linea(["Hi.", "By 2009 it was gone."])
+        self.assertEqual(C.ancla(fr[1], "2009", 1), "1:2009")
+
+    def test_linea_sin_punto_final(self):
+        with self.assertRaises(C.SpecError):
+            C.frases_por_linea(["no end"])
+
+
+class TresStoryboardsTest(unittest.TestCase):
+    """The 3 newest published Shorts: spec_de -> compilar validates against their REAL words.json."""
+
+    def test_compilado_valida_con_la_voz_real(self):
+        for ref in TRES:
+            with self.subTest(ref=ref):
+                sb0 = cargar(ref, "storyboard.json")
+                sb = C.compilar(C.spec_de(sb0), V2)
+                words = cargar(ref, "assets/words.json")
+                self.assertEqual(
+                    construir.validar(json.loads(json.dumps(sb)), words), []
+                )
+                self.assertEqual(social.validar(sb), [])
+                self.assertEqual(
+                    sb["escenas"], sb0["escenas"]
+                )  # anchors round-trip exactly
+                self.assertEqual(sb["guion"], sb0["guion"])
+                self.assertTrue(sb["golpes"] and sb["sonidos"] and sb["calientes"])
+                en_escena = {e.get("golpe") for e in sb["escenas"]}
+                self.assertFalse(en_escena & set(sb["golpes"]))  # never a hit twice
+
+    def test_sfx_evita_los_ultimos_videos(self):
+        cat = construir.catalogo_sfx()
+        todos = C.elegir_sfx(cat, set(), "x", 99)
+        usados = {(cat[k].get("commons") or k).removeprefix("File:") for k in todos[:3]}
+        libres = C.elegir_sfx(cat, usados, "x", 99)
+        self.assertFalse(set(todos[:3]) & set(libres))
+        self.assertEqual(C.elegir_sfx(cat, usados, "x", 4), libres[:4])  # deterministic
+
+
+class PortadaTest(unittest.TestCase):
+    def test_con_portada_en_el_catalogo_la_escena_0_debe_serlo(self):
+        sb = C.compilar(C.spec_de(cargar("james-howells", "storyboard.json")), V2)
+        with mock.patch.object(construir, "CATALOGO", (*construir.CATALOGO, "portada")):
+            errs = C.errores(sb, V2 / "james-howells")
+        self.assertTrue(any("portada" in e for e in errs), errs)
+
+
+if __name__ == "__main__":
+    unittest.main()

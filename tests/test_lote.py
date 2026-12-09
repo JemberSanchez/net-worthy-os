@@ -81,6 +81,21 @@ class TestLote(unittest.TestCase):
         self.assertIn("L1 no se lee s12", md)
         self.assertIn("tema-x-largo-final.mp4", md)
 
+    def test_times_per_stage_advisories_and_no_push(self):
+        qa = self.tmp / "video-v2" / "tema-x" / "renders" / "qa.json"
+        qa.parent.mkdir(parents=True)
+        qa.write_text(json.dumps({"avisos": ["ritmo: 3 s quieto"]}), encoding="utf-8")
+        run = Falso(self.tmp, self.plan)
+        r = self.lote.dia("d1", run, guardar=False)
+        t = r["tiempos"]
+        self.assertTrue({"escritura_s", "juicio_s", "total_s", "video-v2/tema-x"} <= set(t))
+        self.assertEqual(r["avisos"]["video-v2/tema-x"], ["ritmo: 3 s quieto"])
+        juicio = [c[2] for c in run.llamadas if c[0] == "claude"][-1]
+        self.assertNotIn("estado-subir", juicio)  # a trial run pushes nothing
+        md = (self.lote.LOTES / "d1.md").read_text(encoding="utf-8")
+        self.assertIn("## Tiempos", md)
+        self.assertIn("ritmo: 3 s quieto", md)
+
     def test_a_listed_project_without_storyboard_is_pending_not_a_crash(self):
         self.plan["proyectos"].append("video-v2/nunca-escrito")
         r = self.lote.dia("d1", Falso(self.tmp, self.plan, rotos={"nunca-escrito"}))

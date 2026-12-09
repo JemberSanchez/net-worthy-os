@@ -10,8 +10,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "video-v2" / "motor"))
 sys.path.insert(0, str(RAIZ / "tools"))
 
-import critico  # noqa: E402
-import resumen_corridas as rc  # noqa: E402
+import critico  # noqa: E402 -- sys.path set above
+import resumen_corridas as rc  # noqa: E402 -- sys.path set above
 
 
 class TriajeTest(unittest.TestCase):
