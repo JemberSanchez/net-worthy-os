@@ -207,7 +207,12 @@ class PuertaTest(unittest.TestCase):
             antes = (raiz / "usado.json").read_text(encoding="utf-8")
             e = sa["_edicion"]
             d = crear(raiz, sb_nuevo("b", edicion={"punch": e["punch"]}))
-            with self.assertRaisesRegex(c.StoryboardError, "punch"):
+            # a manual override that repeats is the author's error: it still blocks (edicion.preparar)
+            with (
+                mock.patch("puertas.clips_sin_ver", return_value=[]),
+                mock.patch("puertas.variedad_escenas", return_value=[]),
+                self.assertRaisesRegex(c.StoryboardError, "punch"),
+            ):
                 c.construir(d, solo_validar=True, sin_contraste=True)
             d2 = crear(raiz, sb_nuevo("c"))
             # toy script: this test covers the edit gate and usado.json, not script or text repetition

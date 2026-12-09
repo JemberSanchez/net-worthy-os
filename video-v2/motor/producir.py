@@ -45,6 +45,9 @@ MOTOR = Path(__file__).resolve().parent
 RAIZ = MOTOR.parents[1]
 PY = sys.executable
 RONDAS_AUTO = 3  # --auto: fix-and-retry rounds; each later one may cost a render
+# Gate triage (9-dec, critico.triaje): what a viewer of THIS video does not notice (variety against past
+# videos, script style, hook brightness, pacing, voice speed) is an `aviso` in qa.json, never a stop.
+PUERTAS_AVISO = {"repeticion", "guion", "gancho", "ritmo", "velocidad"}
 DETALLES: dict[
     str, tuple[bool, str]
 ] = {}  # last run, full gate detail (qa.json keeps 600 chars)
@@ -1365,6 +1368,10 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
     DETALLES.clear()
 
     def puerta(nombre: str, ok: bool, detalle: str, seguir: bool = False) -> None:
+        if not ok and nombre in PUERTAS_AVISO:  # listed for /hoy, never stops a run
+            qa.setdefault("avisos", []).append(f"{nombre}: {detalle.strip()[-600:]}")
+            print(f"⚠ aviso {nombre}: {detalle.strip()[-300:]}")
+            ok = True
         ahora = time.monotonic()
         qa["puertas"].append(
             {
@@ -1426,8 +1433,9 @@ def producir(proy: Path, boceto: bool = False, contraste: bool = True) -> dict:
     ):  # voz.py leaves its best take when none passes: it does not get built
         words = json.loads((proy / "assets" / "words.json").read_text(encoding="utf-8"))
         malas = [r["detalle"] for r in voz.pausas_rotas(words)]
-        malas += [v] if (v := voz.velocidad_fuera(words)) else []
         puerta("pausas", not malas, "\n".join(malas) or "sin pausas rotas")
+        v = voz.velocidad_fuera(words)
+        puerta("velocidad", not v, v or "velocidad en rango")
     r = _run([PY, str(MOTOR / "construir.py"), str(proy)], env=env)
     puerta(
         "build",

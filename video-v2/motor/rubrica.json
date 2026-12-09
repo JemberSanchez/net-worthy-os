@@ -95,5 +95,5 @@
       }
     }
   },
-  "severidad_bloquea": ["alta", "media"]
+  "severidad_bloquea": ["alta"]
 }

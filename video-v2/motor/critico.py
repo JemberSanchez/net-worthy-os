@@ -48,6 +48,23 @@ PY = sys.executable
 from omega import canales
 
 SEV = {"alta": 3, "media": 2, "baja": 1}
+# Gate triage (9-dec, docs/ESTADO.md): `alta` is the only severity that blocks (--auto, lote.py, publishing)
+# and it is kept for what a viewer notices: black/frozen/empty frames, text cut or unreadable, voice != script
+# on two readings, a word lost in the mix, a broken take, loudness or peak out of spec, a figure without
+# source. Pacing, hook style, variety and the visual judgment are advisory: listed in informe.md for /hoy.
+AVISO = ("G1", "G2", "R1", "P1", "S1", "J")
+
+
+def triaje(criterio: str, sev: str, detalle: str) -> str:
+    if criterio == "M1" and detalle.startswith("pico real"):
+        return "alta"  # a true peak over -1 dBTP is out of spec, like loudness
+    if criterio.startswith(AVISO) or (
+        criterio == "C1" and detalle.startswith("gancho oscuro")
+    ):
+        return "media" if sev == "alta" else sev
+    return sev
+
+
 # Un parche de volumen nunca baja más de esto por ronda: la siguiente ronda vuelve a medir. Sin tope,
 # una ventana con poca voz y un efecto entero (-29,9 dB en el #7) mandaba la caja de 0,6 a 0,05.
 PASO_MAX_DB = 6.0
@@ -114,7 +131,7 @@ def fallo(
 ) -> dict:
     return {
         "criterio": criterio,
-        "severidad": sev,
+        "severidad": triaje(criterio, sev, detalle),
         "t": None if t is None else round(float(t), 2),
         "t_fin": None if t_fin is None else round(float(t_fin), 2),
         "escena": escena,

@@ -676,7 +676,13 @@ def arreglar(
             if f.get("parche"):
                 sb, h, pend = _aplicar_parches(sb, [f], proy)
                 hechos, pendientes = hechos + h, pendientes + pend
-            elif f["criterio"] == "V1" and " dentro de frase " in f["detalle"]:
+            elif (
+                f["criterio"] in ("V1", "A1")
+                and (
+                    " dentro de frase " in f["detalle"]
+                    or "re-sintetiza" in f["detalle"]
+                )
+            ):  # since the 9-dec triage only the `alta` broken take / misread word gets here
                 voz = True  # the critic's own advice: re-synthesise, not the storyboard
                 pendientes.append(
                     critico.linea(f)
