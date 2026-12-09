@@ -99,6 +99,17 @@ class CorridasTest(unittest.TestCase):
         self.assertEqual(nueva["avisos"], ["ritmo: 3.1 s quieto"])
         self.assertNotIn("avisos", vieja)
 
+    def test_a_half_written_qa_json_still_logs_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            renders = Path(d) / "renders"
+            renders.mkdir()
+            (renders / "qa.json").write_text('{"avisos": ["rit', encoding="utf-8")
+            reg = renders / "corridas.jsonl"
+            P.registrar_corrida(reg, 0.0, "✗ boom", [], {}, [])
+            linea = json.loads(reg.read_text(encoding="utf-8"))
+        self.assertEqual(linea["fallo"], "✗ boom")
+        self.assertNotIn("avisos", linea)
+
     def test_clean_run_has_no_rules(self):
         with tempfile.TemporaryDirectory() as d:
             reg = Path(d) / "corridas.jsonl"

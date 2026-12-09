@@ -101,6 +101,17 @@ class SubtitulosYAvisoTest(unittest.TestCase):
         # the first figure after the hook is in the last sentence: the window ends there, not [2, 2]
         self.assertEqual(sb["aviso"]["ventanas"], [["1", "2"]])
 
+    def test_la_ventana_del_aviso_nunca_pisa_el_gancho(self):
+        spec = {
+            "ref": "t-y",
+            "aviso": ["Not financial advice."],
+            "lineas": [
+                {"t": "He saved for years.", "v": {"tipo": "titulo"}},
+                {"t": "It hit $9."},
+            ],
+        }
+        self.assertEqual(C.compilar(spec, V2)["aviso"]["ventanas"], [["1", "1"]])
+
 
 class PortadaTest(unittest.TestCase):
     def setUp(self):

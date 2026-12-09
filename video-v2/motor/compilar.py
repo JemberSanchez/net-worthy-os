@@ -242,6 +242,7 @@ def compilar(spec: dict, raiz: Path) -> dict:
         raise SpecError("spec sin `lineas`")
     frases = frases_por_linea([x["t"] for x in ls])
     ultima = frases[-1][-1][0]
+    primera = min(frases[0][-1][0] + 1, ultima)  # first sentence the hook line does not touch
     escenas, pruebas, golpes, oscuro = [], [], [], []
     sin_golpe = 0
     for n, (x, fr) in enumerate(zip(ls, frases, strict=True)):
@@ -298,7 +299,7 @@ def compilar(spec: dict, raiz: Path) -> dict:
         **{k: v for k, v in spec.items() if k not in NO_COPIAR},
         "adn": {**(spec.get("adn") or {}), "renderer_version": "v2-hyperframes"},
         # from the first sentence the hook line does not touch (a hook ending mid-sentence shares it)
-        "subtitulos": [str(min(frases[0][-1][0] + 1, ultima)), str(ultima)],
+        "subtitulos": [str(primera), str(ultima)],
         "calientes": calientes(
             escenas, {anclas.norm(t) for x in ls for t in x["t"].split()}
         ),
@@ -330,7 +331,7 @@ def compilar(spec: dict, raiz: Path) -> dict:
             "lineas": spec["aviso"],
             # a figure in the last sentence: the window ends there instead of collapsing to zero
             "ventanas": [
-                [str(s - 1), str(s)]
+                [str(max(s - 1, primera)), str(s)]  # never over the hook/cover
                 if s == ultima
                 else [str(s), str(min(s + 1, ultima))]
             ],
