@@ -2,9 +2,12 @@
   "production_ref": "volcker-cut",
   "hook_type": "contrast",
   "story_type": "character",
-  "cta_type": "none",
+  "cta_type": "binary_question",
   "renderer_version": "v2-hyperframes",
-  "length_s": 38,
+  "serie": "The Money Files",
+  "episodio": 2,
+  "parte": null,
+  "length_s": 41,
   "blocks": [
     {
       "block": "f1",
@@ -14,22 +17,22 @@
     {
       "block": "f2",
       "technique": "foto",
-      "length_s": 3.73
+      "length_s": 4.14
     },
     {
       "block": "f3",
       "technique": "titulo",
-      "length_s": 2.67
+      "length_s": 3.0
     },
     {
       "block": "f4",
       "technique": "foto+clip",
-      "length_s": 3.72
+      "length_s": 3.76
     },
     {
       "block": "f5",
       "technique": "revelacion",
-      "length_s": 3.78
+      "length_s": 3.74
     },
     {
       "block": "f6",
@@ -39,7 +42,7 @@
     {
       "block": "f7",
       "technique": "titulo",
-      "length_s": 3.68
+      "length_s": 3.81
     },
     {
       "block": "f8",
@@ -49,12 +52,17 @@
     {
       "block": "f9",
       "technique": "lista",
-      "length_s": 3.55
+      "length_s": 3.53
     },
     {
       "block": "f10",
       "technique": "foto+clip",
-      "length_s": 3.83
+      "length_s": 3.12
+    },
+    {
+      "block": "f11",
+      "technique": "cta",
+      "length_s": 2.84
     }
   ]
 }
