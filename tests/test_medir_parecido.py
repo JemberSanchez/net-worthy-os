@@ -172,6 +172,16 @@ class RepeticionTest(unittest.TestCase):
         a = {**_sb("One.", primero="foto"), "tema": "editorial"}
         self.assertFalse(any("apertura" in m for m in P.repeticiones(a, [b])))
 
+    def test_portada_obligatoria_no_cuenta_como_apertura(self):
+        # Since PR #46 every new Short opens with `portada`: compare the scene after it.
+        def con_portada(primero):
+            sb = _sb("One.", primero=primero)
+            return {**sb, "escenas": [{"tipo": "portada"}] + sb["escenas"]}
+
+        a, b, c = con_portada("foto"), con_portada("curva"), con_portada("foto")
+        self.assertFalse(any("apertura" in m for m in P.repeticiones(a, [b])))
+        self.assertTrue(any("apertura: foto" in m for m in P.repeticiones(a, [c])))
+
     def test_sellos_fuera_de_ventana_no_fallan_pero_frases_si(self):
         viejo = _sb(
             "Here's the part nobody tells you.",

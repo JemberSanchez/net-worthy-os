@@ -302,6 +302,12 @@ def _autor_musica(sb_: dict) -> str | None:
     return f.split(" - ")[0].strip().lower() if " - " in f else (f.lower() or None)
 
 
+def _apertura(sb_: dict) -> str | None:
+    """First scene type after the mandatory cover (PR #46): every new Short opens with `portada`."""
+    tipos = [e.get("tipo") for e in sb_.get("escenas") or []]
+    return next((t for t in tipos if t != "portada"), None)
+
+
 def repeticiones(sa: dict, previos: list[dict]) -> list[str]:
     """Motivos por los que `sa` repite a `previos` (el más reciente primero). Vacío = pasa."""
     motivos = []
@@ -317,14 +323,10 @@ def repeticiones(sa: dict, previos: list[dict]) -> list[str]:
     for pv in previos[:VENTANA_SELLOS]:
         if _sello_final(sa) == _sello_final(pv):
             motivos.append(f"mismo final: {_sello_final(sa)}")
-        if (sa.get("escenas") or [{}])[0].get("tipo") == (pv.get("escenas") or [{}])[
-            0
-        ].get("tipo") and sa.get("tema") == pv.get(
+        if _apertura(sa) == _apertura(pv) and sa.get("tema") == pv.get(
             "tema"
         ):  # a new visual theme is not a repeat
-            motivos.append(
-                f"misma apertura: {(sa.get('escenas') or [{}])[0].get('tipo')}"
-            )
+            motivos.append(f"misma apertura: {_apertura(sa)}")
         if _autor_musica(sa) and _autor_musica(sa) == _autor_musica(pv):
             motivos.append(f"misma música (autor): {_autor_musica(sa)}")
     return list(dict.fromkeys(motivos))

@@ -146,6 +146,18 @@ def velocidad_fuera(words: list[dict]) -> str | None:
     )
 
 
+def speed_corregida(cfg: dict, words: list[dict]) -> float | None:
+    """Kokoro speed that brings the measured wpm to the middle of the V1 range (None = not measured)."""
+    import medir_voz
+
+    u = _v1()
+    wpm = medir_voz.medir(words)["wpm"]
+    if wpm <= 0:
+        return None
+    meta = (u["wpm_min"] + u["wpm_max"]) / 2
+    return round((cfg.get("speed") or 1.0) * meta / wpm, 2)
+
+
 def _v1() -> dict:
     return json.loads(
         (Path(__file__).parent / "rubrica.json").read_text(encoding="utf-8")
@@ -371,14 +383,26 @@ def main() -> None:
             return gv.sintetizar_piper(g["texto"].strip(), gv.VOZ_PIPER)
         return sintetizar_por_tomas({"guion": [g], "voz": cfg}, voz, gv)
 
-    # one whole take, then only the sentences with a V1 silence inside are re-synthesized
-    r = mejor_toma(sintetizar, alinear, n=1)
-    rep = reparar_frases(sb, r["toma"], r["palabras"], sintetizar_frase, alinear)
-    r = {
-        "toma": rep["toma"],
-        "palabras": rep["palabras"],
-        "rotas": pausas_rotas(_a_words(rep["palabras"])),
-    }
+    # one whole take, then only the sentences with a V1 silence inside are re-synthesized;
+    # a take outside the V1 speed range gets one retake at the corrected Kokoro speed (E33)
+    for retoma in (False, True):
+        r = mejor_toma(sintetizar, alinear, n=1)
+        rep = reparar_frases(sb, r["toma"], r["palabras"], sintetizar_frase, alinear)
+        r = {
+            "toma": rep["toma"],
+            "palabras": rep["palabras"],
+            "rotas": pausas_rotas(_a_words(rep["palabras"])),
+        }
+        lenta = velocidad_fuera(_a_words(r["palabras"]))
+        nueva = speed_corregida(cfg, _a_words(r["palabras"]))
+        if retoma or not lenta or motor != "kokoro" or nueva is None:
+            break
+        cfg["speed"] = nueva
+        sb["voz"] = cfg
+        (proy / "storyboard.json").write_text(
+            json.dumps(sb, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"↻ {lenta.split(':')[0]}: voz.speed {nueva} y otra toma")
     if rep["rehechas"]:
         print(f"re-sintetizadas: frase(s) {', '.join(map(str, rep['rehechas']))}")
     for p in rep[
@@ -397,6 +421,8 @@ def main() -> None:
             f"✗ {MAX_TOMAS} intentos por frase y sigue la pausa rota (queda la mejor). Reescribe:\n  - "
             + "\n  - ".join(frases_a_reescribir(sb, r["palabras"], r["rotas"])),
         )
+    if lenta := velocidad_fuera(_a_words(r["palabras"])):
+        fallar(proy, f"✗ {lenta}")
 
 
 def _escribir_words(proy: Path, palabras: list[dict]) -> None:
