@@ -18,6 +18,51 @@ Si este archivo y la realidad discrepan, gana la realidad (`git log`, la DB): co
 - **Queja abierta:** el piloto `interest-vs-defense` "se ve mucho más simple": 0 clips, 0 imágenes,
   0 cortes (auditoría del 3-nov, `docs/mejora/auditoria.md`; `docs/mejora/` está gitignored, solo local).
 
+## Velocidad sin vigilancia (9-dic, rama `claude/velocidad-70eddc`): triaje, storyboard compilado, lote
+
+**Antes (diciembre, `tools/resumen_corridas.py --desde 2026-12-01`):** 57 de 97 corridas fallidas (59 %), 187 de
+449 min de máquina en fallidas; mediana 37 min de máquina y ~8 corridas por Short. El lote del 3-dic no terminó
+ningún vídeo (bloqueado por un M1 de 0.5 s y un A1 de una sola lectura, ambos `media`).
+
+**1. Triaje de puertas.** Solo `alta` bloquea (`rubrica.severidad_bloquea = ["alta"]`), y `alta` queda para lo que ve
+el espectador: cuadros negros/congelados/vacíos (C1), texto ilegible o pisado (L1, C2, contraste), voz ≠ guion con dos
+lecturas (A1), palabra perdida en la mezcla y toma rota (M1/V1 `alta`), loudness y pico real fuera de spec (M1; el pico
+sube de `media` a `alta`), cifra sin fuente (D1, `fuentes`). Aviso (lista para /hoy, nunca para `--auto` ni `lote.py`):
+R1, G1, G2, P1, S1, J*, C1 "gancho oscuro" (`critico.triaje`, en la fuente: `fallo()`) y las puertas `repeticion`,
+`guion`, `gancho`, `ritmo` y la nueva `velocidad` (wpm, separada de `pausas`) de `producir.py` (`PUERTAS_AVISO`, van a
+`qa.json["avisos"]`). `construir --validar` imprime repetición y estilo de guion como `⚠ aviso`. Sustituye la decisión del
+12-nov "media no se publica" salvo en las dos clases que nombraba (toma rota, voz tapada), que son `alta`. Siguen
+bloqueando: el override manual de edición que repite (`edicion.preparar`) y `gancho_clip_oscuro` (se autoarregla antes
+de la voz, coste 0). `autoarreglo` ahora re-sintetiza también el V1/A1 `alta` ("re-sintetiza"); antes solo el V1 medio.
+Historial releído (`resumen_corridas.py --desde 2026-12-01 --triaje`): de 57 fallidas, **14** solo tenían avisos (no
+habrían parado ahí; lo que venía después nunca se midió) y **43** siguen bloqueadas, todas por reglas de la lista de
+arriba. Ninguna bloqueante pasa a aviso (`tests/test_triaje.py`).
+
+| bloqueo restante (corridas, dic.)           | n     | qué es                                                         |
+| ------------------------------------------- | ----- | -------------------------------------------------------------- |
+| L1 "no se lee" (OCR)                        | 11    | instrumento SIN validar en el MP4 (en captura: 2 de 11 reales) |
+| contraste / solape DOM                      | 8     | dos textos pisados en la página                                |
+| build: prueba que el OCR no halla           | 6     | `pruebas.texto` distinto del OCR del documento                 |
+| C1 negro/congelado                          | 5     | render roto                                                    |
+| fuentes: cifra que no está en la URL | 4 | red, no se mira al compilar                        |
+| descripción, subtítulos, prueba que falta, ancla ambigua | 4+3+2+1 | **el compilador los caza antes de la voz** (5 corridas solo por esto) |
+
+Proyección (sin medir en corridas nuevas): 57 → ~38 fallidas de 97 (59 % → ~39 %). La meta < 10 % pide atacar
+L1/OCR (validar el instrumento) y el solape DOM; no está hecho.
+
+**2. Storyboard compilado** (`video-v2/motor/compilar.py`, ejemplo `video-v2/motor/spec.ejemplo.json`). Claude escribe
+`spec.json`: líneas (una frase cada una), escenas del catálogo con las anclas como PALABRAS de su línea, cifras, medios,
+mood, publicación. El compilador pone `frase:palabra#n`, subtítulos, calientes, golpes (giros + cada ~28 palabras),
+efectos que los últimos 3 vídeos no usaron, ventana del aviso, carrusel; valida con palabras sintéticas (sin voz) y la
+estructura < 0.6 contra los demás storyboards. `--guion` escribe solo lo que lee `voz.py`. `portada`: en cuanto exista en
+`construir.CATALOGO`, la escena 0 debe serlo (`compilar.errores`, test con el tipo simulado). Medido: los 30 Shorts
+existentes ida y vuelta (`spec_de` → `compilar`) validan contra su `words.json` real sin error nuevo; en james-howells,
+hetty-green y buffett-1942 `construir.py --validar --sin-contraste` da `✓ storyboard válido` y las escenas salen
+idénticas. Tamaño: spec ~5.5 KB compacto (núcleo sin publicación/cifras/medios 2.7-3.2 KB) contra 7.2-7.9 KB del
+storyboard (los Shorts pesan 10-13 KB con sangría, no 44: esos son los largos). Estructura del compilado contra los otros
+dos: 0.571 y 0.476. Lo que gana no es tamaño: las clases de fallo de storyboard que quedan tras el triaje (descripción sin cifra,
+subtítulos, prueba, ancla) salen al compilar, en un turno y sin voz ni render.
+
 ## Crítico antes del render (25-nov, `huang-exit-largo`, HF 0.9.96): boceto a 10 fps
 
 `critico.py` sin `--mp4`: cada ronda mide un **boceto** (`producir.py --boceto`: render 10 fps draft +
@@ -116,13 +161,14 @@ GitHub 295 s, todo verde (signals 58 s, 3 temas, 8 clips). Lo que sigue es el pr
 `YOUTUBE_TOKEN_JSON`, `META_TOKEN_JSON`, `META_APP_ID`, `META_APP_SECRET`); antes, un `estado-subir --forzar` en el PC
 (crea `data/.estado_base` y sube el primer volcado sin señales).
 **Tamaño de `omega.sql` (21-nov):** `signal` era 26 de 30 MB y crecía ~2.4 MB/día (GitHub rechaza archivos
+
 > 100 MB: ~24 días con la cola diaria). Es caché derivada de `observed_content`: ya no viaja en el volcado
-(30.5 → 4.4 MB) y `decide` la regenera si falta (39 376 señales, idénticas a la tabla original).
-Lo que queda crece ~0.3 MB/día (`observed_content`): ~1 año hasta 100 MB. Sin eso, `/producir` cae al camino viejo (`/daily`).
-Hallazgo: los clips buscados con el término crudo son flojos (2 de 3 temas sin clip admitido; "worst
-week" trajo un discurso con persona reconocible). La hoja lo enseña y la sesión decide; la cifra de
-`lote` sí vale para cualquier clip que se reutilice. La columna "después" exige un `/producir` real con
-la cola instalada.
+> (30.5 → 4.4 MB) y `decide` la regenera si falta (39 376 señales, idénticas a la tabla original).
+> Lo que queda crece ~0.3 MB/día (`observed_content`): ~1 año hasta 100 MB. Sin eso, `/producir` cae al camino viejo (`/daily`).
+> Hallazgo: los clips buscados con el término crudo son flojos (2 de 3 temas sin clip admitido; "worst
+> week" trajo un discurso con persona reconocible). La hoja lo enseña y la sesión decide; la cifra de
+> `lote` sí vale para cualquier clip que se reutilice. La columna "después" exige un `/producir` real con
+> la cola instalada.
 
 ## F1 long-form (18-nov, rama `claude/f1-longform-35b6f4`): previo en verde, render medido 22-nov (sin publicar)
 
