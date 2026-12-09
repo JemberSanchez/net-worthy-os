@@ -574,7 +574,9 @@ def asignar_camara(fotos: list[dict], esc: list[dict], ed: dict) -> None:
     field, every written storyboard carries it, and honouring it would repeat by construction."""
     i = 0
     for f in fotos:
-        if f.get("mov") == "final":
+        if (
+            f.get("mov") == "final" or f.get("capa") == "portada"
+        ):  # the cover zooms on its face
             continue
         s = esc[int(re.match(r"ph(\d+)", f["id"]).group(1))]
         fondo = s.get("fondo")

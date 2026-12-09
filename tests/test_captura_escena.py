@@ -30,7 +30,7 @@ class CapturaTest(unittest.TestCase):
         self.puertas.append((nombre, ok))
         producir.DETALLES[nombre] = (ok, detalle)
 
-    def correr(self, texto_ok: bool, hoja_ok: bool = True):
+    def correr(self, texto_ok: bool, hoja_ok: bool = True, portada_ok: bool = True):
         with (
             mock.patch.object(
                 critico,
@@ -48,6 +48,9 @@ class CapturaTest(unittest.TestCase):
                 producir, "gancho_temprano", return_value=(True, "gancho ok")
             ),
             mock.patch.object(
+                producir, "portada_previa", return_value=(portada_ok, "luma 40")
+            ),
+            mock.patch.object(
                 producir, "hoja_previa", return_value=(hoja_ok, "hoja.jpg")
             ),
             mock.patch.object(
@@ -63,7 +66,21 @@ class CapturaTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.correr(texto_ok=False)
         self.assertIn("texto", str(e.exception))
-        self.assertEqual([n for n, _ in self.puertas], ["gancho", "hoja", "texto"])
+        self.assertEqual(
+            [n for n, _ in self.puertas], ["gancho", "portada", "hoja", "texto"]
+        )
+
+    def test_a_dark_cover_stops_before_the_boceto(self):
+        with self.assertRaises(SystemExit) as e:
+            self.correr(texto_ok=True, portada_ok=False)
+        self.assertIn("portada", str(e.exception))
+
+    def test_published_projects_skip_the_cover_gate(self):
+        viejo = self.tmp.parent / "hetty-green"
+        with mock.patch.object(producir.puertas, "pide_portada", return_value=False):
+            self.correr(texto_ok=True, portada_ok=False)
+        self.assertNotIn("portada", [n for n, _ in self.puertas])
+        self.assertFalse(producir.puertas.pide_portada({}, viejo))
 
     def test_all_green_lets_the_boceto_render(self):
         self.correr(texto_ok=True)
@@ -72,7 +89,7 @@ class CapturaTest(unittest.TestCase):
     def test_no_frames_no_ocr(self):
         with self.assertRaises(SystemExit):
             self.correr(texto_ok=True, hoja_ok=False)
-        self.assertEqual([n for n, _ in self.puertas], ["gancho", "hoja"])
+        self.assertEqual([n for n, _ in self.puertas], ["gancho", "portada", "hoja"])
 
     def test_previo_review_includes_text_collisions(self):
         """revisar_previo now runs the critic's box checks (C2 text on text), not only text over a document."""

@@ -10,7 +10,7 @@ Lee `<proyecto>/guiones.json`:
 
 Dos etapas: 1) gana una estructura; 2) gana un gancho sobre esa estructura (ids "estructura+gN").
 Orden: primero las PUERTAS medibles (menos fallos gana), luego el juicio (lo que no se mide).
-Las puertas de retención (G-GANCHO, G-TU, G-CIFRAS, G-COMODIN, G-CIERRE) y su evidencia:
+Las puertas de retención (G-GANCHO, G-PORTADA, G-TU, G-CIFRAS, G-COMODIN, G-CIERRE) y su evidencia:
 docs/mejora/guion/. `producir.py` las aplica solo a guiones nuevos (puerta_guion).
 Si falta juicio de algún candidato, lo lista con sus puertas y sale con código 2: se rellena y se repite.
 Sale con `guiones.md` (ganador + descartadas y por qué) y el `guion` del storyboard. PROVISIONAL:
@@ -38,6 +38,7 @@ CRITERIOS = ("una_idea", "bucle_abierto", "giro")
 # PROVISIONAL thresholds (docs/mejora/guion/linea_base.md): 10 scripts, 5 with >=30 measured views.
 TU_PALABRA_MAX = 19  # second 6 at 3.1 words/s; measured: median 19 words before 6 s (words.json, n=10)
 CIFRAS_MAX = 3
+PORTADA_PALABRAS = 5  # the cover's figure and face, said before ~1.6 s at 3.1 words/s
 # long-form (tipo_video "largo", decision 6 of F1): 8-10 min, chapters, the promise inside 30 s, no figure cap;
 # the per-chapter creative structure only warns (docs/POLITICA.md: creative issues do not block)
 LARGO_PALABRAS = (1300, 1600)
@@ -468,6 +469,40 @@ def _puerta_gancho(fs: list[dict]) -> dict:
     }
 
 
+def _protagonista(palabras: list[str], guion: str) -> str | None:
+    """A capitalised name. A sentence's first word counts only if CONOCIDOS has it ("America"), inside a name
+    ("Hetty Green") or if the script capitalises it mid-sentence too: "This" or "One" open sentences anyway."""
+    for i, w in enumerate(palabras):
+        w = re.sub(r"'s$", "", w.strip(".,:;?!\"'"))
+        if not w[:1].isupper() or w == "I" or w.lower() in VACIAS | PRONOMBRES:
+            continue
+        if (
+            w not in CONOCIDOS
+            and (i == 0 or palabras[i - 1].endswith((".", "?", "!")))
+            and not (i + 1 < len(palabras) and palabras[i + 1][:1].isupper())
+            and not re.search(rf"[a-z,]\s{re.escape(w)}\b", guion)
+        ):
+            continue
+        return w
+    return None
+
+
+def _puerta_portada(fs: list[dict]) -> dict:
+    """The cover (palanca A, 9-dic) shows a real face and one figure from frame 0: the voice must say both
+    in its first PORTADA_PALABRAS words, or picture and voice tell two stories."""
+    cinco: list[str] = " ".join(f["texto"] for f in fs).split()[:PORTADA_PALABRAS]
+    cifra = cifras_protagonistas(" ".join(cinco))
+    quien = _protagonista(cinco, " ".join(f["texto"] for f in fs))
+    falta = [x for x, ok in (("cifra", cifra), ("protagonista", quien)) if not ok]
+    return {
+        "id": "G-PORTADA",
+        "ok": not falta,
+        "detalle": f"sin {' ni '.join(falta)} en las {PORTADA_PALABRAS} primeras palabras: «{' '.join(cinco)}»"
+        if falta
+        else f"{quien} + {cifra[0]} en «{' '.join(cinco)}»",
+    }
+
+
 def _puerta_tu(fs: list[dict], tope: int = TU_PALABRA_MAX) -> dict:
     ps = [w.strip('.,:;?!"') for f in fs for w in _normal(f["texto"]).split()]
     pos = next(
@@ -578,10 +613,14 @@ def _puerta_repite(fs: list[dict], guiones: list[list]) -> dict:
     import medir_parecido as mp
 
     def cuatro(g: list) -> set[str]:
-        return mp._cuatrigramas({"guion": [x if isinstance(x, dict) else {"texto": x} for x in g]})
+        return mp._cuatrigramas(
+            {"guion": [x if isinstance(x, dict) else {"texto": x} for x in g]}
+        )
 
     propio = cuatro(fs)
-    comun = sorted({q for g in guiones[: mp.VENTANA_FRASES] for q in propio & cuatro(g)})
+    comun = sorted(
+        {q for g in guiones[: mp.VENTANA_FRASES] for q in propio & cuatro(g)}
+    )
     return {
         "id": "G-REPITE",
         "ok": not comun,
@@ -626,6 +665,8 @@ def puertas(
     out = []
 
     out.append(_puerta_gancho(fs))
+    if not largo:
+        out.append(_puerta_portada(fs))
     if guiones is not None:
         out.append(_puerta_repite(fs, guiones))
     out.append(_puerta_tu(fs, LARGO_TU_MAX if largo else TU_PALABRA_MAX))
@@ -785,12 +826,16 @@ def elegir(cands: list[dict], juicio: dict) -> tuple[dict, list[dict]]:
     faltan = [c["id"] for c in cands if c["id"] not in juicio]
     if faltan:
         raise FaltaJuicio(faltan)
-    ranking = sorted(cands, key=lambda c: (c["fallos"], -c.get("v3", 0), -_nota(juicio[c["id"]])))
+    ranking = sorted(
+        cands, key=lambda c: (c["fallos"], -c.get("v3", 0), -_nota(juicio[c["id"]]))
+    )
     return ranking[0], ranking
 
 
 def evaluar(
-    cands: list[dict], previos: list[str] | None = None, guiones: list[list] | None = None
+    cands: list[dict],
+    previos: list[str] | None = None,
+    guiones: list[list] | None = None,
 ) -> list[dict]:
     for c in cands:
         c["puertas"] = puertas(c["frases"], previos, guiones=guiones)
@@ -829,9 +874,7 @@ def _fila(c: dict, juicio: dict) -> str:
     j = juicio.get(c["id"], {})
     fallan = ", ".join(p["id"] for p in c["puertas"] if not p["ok"]) or "—"
     nota = _nota(j) if j else "?"
-    return (
-        f"| `{c['id']}` | {c['fallos']} ({fallan}) | {c.get('v3', '?')}/5 | {nota}/15 | {j.get('nota', '')} |"
-    )
+    return f"| `{c['id']}` | {c['fallos']} ({fallan}) | {c.get('v3', '?')}/5 | {nota}/15 | {j.get('nota', '')} |"
 
 
 def informe(etapas: list[tuple[str, list[dict]]], juicio: dict, ganador: dict) -> str:
@@ -967,6 +1010,7 @@ def reglas(
     return f"""\
 G-LARGO    {PALABRAS_MIN}-{PALABRAS_MAX} palabras en total.
 G-GANCHO   1.ª oración: no empieza por número solo ni pronombre; nombre propio poco conocido con aposición ("Ronald Wayne, a ...").
+G-PORTADA  en las {PORTADA_PALABRAS} primeras palabras, el protagonista por su nombre y una cifra ("Hetty Green had $100 million ..."): es lo que enseña la portada.
 G-TU       you/your (o "most people") antes de la palabra {TU_PALABRA_MAX}.
 G-GIRO     un giro cada ≤{p10} palabras. Cuenta como giro: frase con cifra, o "giro": true (solo si de verdad gira).
 G-CIFRAS   ≤{CIFRAS_MAX} cifras protagonistas dichas en todo el guion (los años cuentan).
