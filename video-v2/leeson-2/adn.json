@@ -1,0 +1,53 @@
+{
+  "production_ref": "leeson-2",
+  "hook_type": "story",
+  "story_type": "character",
+  "cta_type": "binary_question",
+  "renderer_version": "v2-hyperframes",
+  "serie": "The Money Files",
+  "episodio": 1,
+  "parte": 2,
+  "length_s": 33,
+  "blocks": [
+    {
+      "block": "f1",
+      "technique": "portada,revelacion",
+      "length_s": 4.18
+    },
+    {
+      "block": "f2",
+      "technique": "titulo",
+      "length_s": 3.62
+    },
+    {
+      "block": "f3",
+      "technique": "foto",
+      "length_s": 4.82
+    },
+    {
+      "block": "f4",
+      "technique": "revelacion",
+      "length_s": 4.05
+    },
+    {
+      "block": "f5",
+      "technique": "foto+clip",
+      "length_s": 4.39
+    },
+    {
+      "block": "f6",
+      "technique": "titulo",
+      "length_s": 4.04
+    },
+    {
+      "block": "f7",
+      "technique": "anios,titulo",
+      "length_s": 5.46
+    },
+    {
+      "block": "f8",
+      "technique": "cta",
+      "length_s": 2.68
+    }
+  ]
+}

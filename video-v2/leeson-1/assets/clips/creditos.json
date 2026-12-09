@@ -1,0 +1,46 @@
+[
+ {
+  "archivo": "singapur.src",
+  "origen": "pexels",
+  "titulo": "pexels:30570498",
+  "autor": "Timo Volz",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/singapore-city-skyline-at-night-reflections-30570498/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "fichas.src",
+  "origen": "pexels",
+  "titulo": "pexels:35728850",
+  "autor": "Evgenij Mikhailov",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/casino-table-poker-game-action-close-up-35728850/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "libro.src",
+  "origen": "pexels",
+  "titulo": "pexels:7055343",
+  "autor": "Kindel Media",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/accounting-sheet-7055343/",
+  "desde": 0.0
+ },
+ {
+  "archivo": "papeles.src",
+  "origen": "pexels",
+  "titulo": "pexels:7710340",
+  "autor": "kaboompics",
+  "licencia": "Pexels License",
+  "clase": "pexels",
+  "url_licencia": "https://www.pexels.com/license/",
+  "fuente": "https://www.pexels.com/video/documents-on-the-table-7710340/",
+  "desde": 0.0
+ }
+]

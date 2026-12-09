@@ -3,11 +3,11 @@
   "guion": [
     {
       "id": "f1",
-      "texto": "Nick Leeson, who hid £827 million in losses, did it with one secret account."
+      "texto": "Nick Leeson hid losses of £827 million, and he did it with one secret account."
     },
     {
       "id": "f2",
-      "texto": "You would think his bank would check, but every losing trade vanished into a hidden account: eight-eight-eight-eight-eight."
+      "texto": "You would think his bank would check, but every losing trade vanished into a hidden account called five eights."
     },
     {
       "id": "f3",
@@ -25,7 +25,7 @@
     },
     {
       "id": "f6",
-      "texto": "So the hole in that secret account grew until it could swallow the whole bank.",
+      "texto": "So the hole in that secret account grew big enough to swallow the whole bank.",
       "giro": true
     },
     {
@@ -73,7 +73,7 @@
       "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
     },
     {
-      "dato": "Losses hidden in Barings error account 88888 (eight eight eight eight eight)",
+      "dato": "Losses hidden in Barings error account 88888 (five eights)",
       "fuente": "https://en.wikipedia.org/wiki/Nick_Leeson"
     },
     {
@@ -404,5 +404,8 @@
       "hasta": "3:apart$+0.48"
     }
   ],
-  "texto_placa": true
+  "texto_placa": true,
+  "voz": {
+    "speed": 0.86
+  }
 }

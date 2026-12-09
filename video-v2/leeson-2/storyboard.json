@@ -20,7 +20,7 @@
     },
     {
       "id": "f5",
-      "texto": "Then German police arrested Leeson the moment he landed in Frankfurt.",
+      "texto": "Then German police arrested him the moment he landed in Frankfurt.",
       "giro": true
     },
     {
@@ -352,13 +352,29 @@
       "fondo": "ciudad"
     },
     {
-      "tipo": "foto",
+      "tipo": "titulo",
       "en": "6:paid",
-      "clip": "sandwich",
-      "titulo": {
-        "texto": "Less than a *sandwich*",
-        "en": "6:sandwich"
-      }
+      "fondo": {
+        "clip": "sandwich",
+        "opacidad": 0.55
+      },
+      "kicker": {
+        "texto": "What ING paid",
+        "en": "6:paid"
+      },
+      "lineas": [
+        {
+          "texto": "£1",
+          "en": "6:paid",
+          "estilo": "huge",
+          "color": "gold"
+        },
+        {
+          "texto": "Less than a *sandwich*",
+          "en": "6:sandwich",
+          "estilo": "mid"
+        }
+      ]
     },
     {
       "tipo": "cta",
