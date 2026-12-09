@@ -1,0 +1,78 @@
+{
+  "ref": "volcker-cut",
+  "nota": "Cola #1 'rate cut': Trump pide recorte gigante, mercado espera alza (titulares 6-7 dic, URLs en spec). Resultado de la decision del 8-dic no verificado: solo historia. Fuentes: Fed History (anti_inflation_measures), StL Fed Page One Economics 2012.",
+  "estructuras": [
+    {
+      "id": "cuenta",
+      "nombre": "cuenta atras",
+      "frases": [
+        {
+          "id": "hook",
+          "texto": "Paul Volcker, the twenty percent Fed chief, pushed your mortgage rate into pain."
+        },
+        {
+          "id": "bet",
+          "texto": "Officials bet he would cave once unemployment hit seven percent.",
+          "giro": true
+        },
+        {
+          "id": "held",
+          "texto": "He didn't cave, so unemployment passed ten percent.",
+          "giro": true
+        },
+        {
+          "id": "pain",
+          "texto": "Businesses failed, because loans suddenly cost a fortune."
+        },
+        {
+          "id": "point",
+          "texto": "It was ugly, but that was the point: inflation had to break.",
+          "giro": true
+        },
+        {
+          "id": "past",
+          "texto": "Years earlier, the Fed cut too soon, and inflation came roaring back.",
+          "giro": true
+        },
+        {
+          "id": "wait",
+          "texto": "So Volcker waited until prices truly fell, then he cut.",
+          "giro": true
+        },
+        {
+          "id": "now",
+          "texto": "Now a President demands a giant cut, while markets expected a hike.",
+          "giro": true
+        },
+        {
+          "id": "risk",
+          "texto": "Maybe a cut is right, maybe not, and no one can promise which."
+        },
+        {
+          "id": "close",
+          "texto": "A rate cut feels like a gift until the bill arrives."
+        }
+      ]
+    }
+  ],
+  "ganchos": [
+    {
+      "id": "g1",
+      "texto": "Paul Volcker, the twenty percent Fed chief, pushed your mortgage rate into pain."
+    }
+  ],
+  "juicio": {
+    "cuenta": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Cuenta una historia: apuesta, desafio, dolor, razon; cierre vuelve a rate."
+    },
+    "cuenta+g1": {
+      "una_idea": 5,
+      "bucle_abierto": 4,
+      "giro": 4,
+      "nota": "Apuesta de los oficiales vs. su desafio: la frase de mitad avanza la historia (nadie cedio, el desempleo paso de diez). Cierre vuelve a rate."
+    }
+  }
+}
