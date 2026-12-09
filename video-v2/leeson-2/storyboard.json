@@ -200,10 +200,6 @@
     }
   },
   "imagenes": {
-    "barings": {
-      "commons": "File:Messrs Baring Brothers & Co.jpg",
-      "recorte": 0.02
-    },
     "carta": {
       "commons": "File:Barings circular letter of credit 1892.jpg",
       "documento": true
@@ -215,20 +211,19 @@
     "cftc": {
       "documento": true,
       "color": true
+    },
+    "credito": {
+      "commons": "File:Barings circular letter of credit 1892.jpg"
     }
   },
   "escenas": [
     {
       "tipo": "portada",
       "en": "0",
-      "img": "barings",
+      "img": "credito",
       "cifra": {
         "texto": "£827 million"
-      },
-      "foco": [
-        0.5,
-        0.45
-      ]
+      }
     },
     {
       "tipo": "revelacion",
@@ -407,7 +402,7 @@
   "social": {
     "carrusel": [
       {
-        "fondo": "img:barings",
+        "fondo": "clip:singapur@1",
         "kicker": "Nick Leeson · Part 2",
         "titulo": "*£827 million* lost. Then he ran.",
         "texto": "What happened to the bank, and to him."

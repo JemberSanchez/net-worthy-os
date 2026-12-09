@@ -1,15 +1,5 @@
 [
  {
-  "archivo": "barings.jpg",
-  "origen": "wikimedia",
-  "titulo": "File:Messrs Baring Brothers & Co.jpg",
-  "autor": "Ambrose McEvoy",
-  "licencia": "Public domain",
-  "clase": "pd",
-  "url_licencia": "",
-  "fuente": "https://commons.wikimedia.org/wiki/File:Messrs_Baring_Brothers_%26_Co.jpg"
- },
- {
   "archivo": "carta.jpg",
   "origen": "wikimedia",
   "titulo": "File:Barings circular letter of credit 1892.jpg",
@@ -28,5 +18,15 @@
   "clase": "cc-by",
   "url_licencia": "https://creativecommons.org/licenses/by/4.0",
   "fuente": "https://commons.wikimedia.org/wiki/File:Singapore,_Downtown_Core_(I).jpg"
+ },
+ {
+  "archivo": "credito.jpg",
+  "origen": "wikimedia",
+  "titulo": "File:Barings circular letter of credit 1892.jpg",
+  "autor": "Baring Brothers",
+  "licencia": "Public domain",
+  "clase": "pd",
+  "url_licencia": "",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Barings_circular_letter_of_credit_1892.jpg"
  }
 ]

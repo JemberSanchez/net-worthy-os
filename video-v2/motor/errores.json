@@ -374,5 +374,13 @@
     "estado": "abierto",
     "ejemplo": "voz: ✗ 3 intentos por frase y sigue la pausa rota (queda la mejor). Reescribe:\n  - frase f5 \"Then German police arrested Leeson the moment he landed in Frankfurt.\": silencio de 0.76s sin puntuación tr",
     "desde": "2026-12-09"
+  },
+  {
+    "id": "E40",
+    "patron": "diapositiva\\ \\d+(?:[.,]\\d+)?:\\ imagen\\ .+?\\ no\\ declarada\\ en\\ `imagenes`",
+    "estado": "abierto",
+    "ejemplo": "diapositiva 1: imagen 'barings' no declarada en `imagenes`",
+    "desde": "2026-12-09",
+    "nota": "leeson-2 cover swap removed an image the carousel still used; construir --validar does not check `social`, so it only failed after the 2.5 min draft render"
   }
 ]
