@@ -287,8 +287,20 @@ def _rotulos(o) -> set[str]:
     return out
 
 
+def _frase_de(e: dict) -> int:
+    s = str(e.get("en", "")).split(":")[0]
+    return int(s) if s.isdigit() else -1
+
+
 def _sello_final(sb_: dict) -> str:
-    e = (sb_.get("escenas") or [{}])[-1]
+    """Last scene before the series tail (PR #47): G-SERIE forces the follow/question tail scene."""
+    cola = next(
+        (i for i, f in enumerate(sb_.get("guion") or []) if f.get("cierre")), None
+    )
+    esc = sb_.get("escenas") or [{}]
+    if cola is not None:
+        esc = [e for e in esc if _frase_de(e) < cola] or esc
+    e = esc[-1]
     return e.get("tipo", "?") + ("+botones" if e.get("botones") else "")
 
 

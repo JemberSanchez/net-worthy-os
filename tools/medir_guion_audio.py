@@ -59,11 +59,14 @@ _ESCALAS = {
     "billion": 10**9,
     "trillion": 10**12,
 }
+_MONEDA = {"$": "dollars", "£": "pounds", "€": "euros"}
+_MONEDAS = {w for p in _MONEDA.values() for w in (p, p[:-1])}
 NUMERICAS = (
     set(_UNIDADES)
     | set(_DECENAS)
     | set(_ESCALAS)
-    | {"oh", "o", "percent", "dollars", "dollar", "cents"}
+    | {"oh", "o", "percent", "cents"}
+    | _MONEDAS
 )
 PARECIDO_NUMERO = 0.7  # "four oh" heard as "for a" (0.73) is a slip; "oh" heard as "hundred" (0.15) is the defect
 _HOMOFONOS = {"for": "four", "to": "two", "too": "two", "won": "one", "ate": "eight"}
@@ -85,6 +88,14 @@ def tokens(texto: str) -> list[str]:
         .replace("–", " ")
         .replace("—", " ")
     )
+    # the currency sign is said after the figure: "£827 million" -> "827 million pounds", "£1" -> "1 pound"
+    t = re.sub(
+        r"([$£€])\s?([\d.,]+)((?:\s+(?:hundred|thousand|million|billion|trillion))?)",
+        lambda m: (
+            f"{m[2]}{m[3]} {_MONEDA[m[1]][:-1] if m[2] == '1' else _MONEDA[m[1]]}"
+        ),
+        t,
+    )
     return [
         _IGUALES.get(w, w)
         for w in re.findall(r"[a-z0-9]+(?:'[a-z]+)?", t.replace(",", ""))
@@ -96,7 +107,7 @@ def valor(ws: list[str]) -> int | None:
     total = actual = 0
     visto = False
     for w in ws:
-        if w in ("dollars", "dollar", "percent", "and", "a"):
+        if w in ("percent", "and", "a") or w in _MONEDAS:
             continue
         if w.isdigit():
             actual += int(w)
@@ -135,7 +146,7 @@ def anio_hablado(ws: list[str]) -> int | None:
 
 
 def _es_anio(escrito: list[str], oido: list[str]) -> bool:
-    """shortcut: "$1,929" said as a year also passes (tokens lose the "$"); add context if a script ever has one."""
+    """A written year ("1929", "1920s") against how it was heard ("nineteen twenty nine", "nineteen twenties")."""
     m = re.fullmatch(r"(\d{4})(s?)", escrito[0]) if len(escrito) == 1 else None
     if not m or not oido:
         return False
@@ -146,6 +157,11 @@ def _es_anio(escrito: list[str], oido: list[str]) -> bool:
     return anio_hablado(oido) == int(m.group(1)) or (
         not m.group(2) and valor(oido) == int(m.group(1))
     )
+
+
+def _cifra(ws: list[str]) -> tuple[int | None, list[str]]:
+    """Value and currency of a run of number words: "five dollars" and "five pounds" differ."""
+    return valor(ws), [w.rstrip("s") for w in ws if w in _MONEDAS]
 
 
 def _de_numero(a: list[str], b: list[str]) -> bool:
@@ -162,9 +178,9 @@ def _parecido(a: list[str], b: list[str]) -> float:
 def _mismo_sonido(a: list[str], b: list[str]) -> bool:
     """Same audio written differently. A number word never gets the fuzzy pass: only an equal value does."""
     if _de_numero(a, b):
-        va, vb = valor(a), valor(b)
+        ca = _cifra(a)
         return (
-            (va is not None and va == vb)
+            (ca[0] is not None and ca == _cifra(b))
             or _es_anio(a, b)
             or _es_anio(b, a)
             or [_HOMOFONOS.get(w, w) for w in a] == [_HOMOFONOS.get(w, w) for w in b]
@@ -202,6 +218,12 @@ def comparar(guion: str, oidas: list[dict]) -> dict:
             continue
         if _mismo_sonido(a, b):
             continue
+        num_a, num_b = ([w for w in x if w in NUMERICAS or w.isdigit()] for x in (a, b))
+        if num_a and _cifra(num_a)[0] is not None and _cifra(num_a) == _cifra(num_b):
+            # same figure, other words in the block ("hid 827" / "had eight hundred..."): judge those alone
+            a, b = [w for w in a if w not in num_a], [w for w in b if w not in num_b]
+            if _parecido(a, b) >= PARECIDO_MIN:
+                continue
         ref = hechas[min(j0, len(hechas) - 1)][1] if hechas else {"start": 0}
         d = {
             "t": round(float(ref.get("start", 0)), 2),

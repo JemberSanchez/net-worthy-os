@@ -84,6 +84,39 @@ class AudioContraGuionTest(unittest.TestCase):
             mga.comparar("the thirty-six hours", hablado("the 36 hours"))["grave"], []
         )
 
+    def test_moneda_se_dice_tras_la_cifra(self):
+        # leeson-2: "£1" said "one pound" was an A1 false positive ("£" is no token)
+        for g, o in (
+            ("bought it for £1.", "bought it for one pound"),
+            (
+                "hid $827 million in",
+                "hid eight hundred twenty seven million dollars in",
+            ),
+        ):
+            r = mga.comparar(g, hablado(o))
+            self.assertEqual((r["grave"], r["leve"]), ([], []), g)
+        self.assertTrue(mga.comparar("cost £5", hablado("cost five dollars"))["grave"])
+
+    def test_palabra_pegada_a_cifra_igual_no_es_grave(self):
+        # leeson-1: "hid £827" heard "had eight hundred twenty seven": same figure, one word to listen to
+        r = mga.comparar(
+            "who hid £827 million",
+            hablado("who had eight hundred twenty seven million pounds"),
+        )
+        self.assertEqual((r["grave"], r["leve"]), ([], []))  # hid/had: PARECIDO_MIN
+        r = mga.comparar(
+            "who hid £827 million",
+            hablado("who sold eight hundred twenty seven million pounds"),
+        )
+        self.assertEqual(
+            [(d["guion"], d["oido"]) for d in r["leve"]], [("hid", "sold")]
+        )
+        self.assertTrue(
+            mga.comparar(
+                "who hid £827", hablado("who had eight hundred twenty six pounds")
+            )["grave"]
+        )
+
     def test_frase_perdida_es_grave(self):
         self.assertTrue(
             mga.comparar("the fed held rates again this week", hablado("the fed week"))[

@@ -182,6 +182,33 @@ class RepeticionTest(unittest.TestCase):
         self.assertFalse(any("apertura" in m for m in P.repeticiones(a, [b])))
         self.assertTrue(any("apertura: foto" in m for m in P.repeticiones(a, [c])))
 
+    def test_cola_de_serie_no_cuenta_como_final(self):
+        # E34/E35: G-SERIE forces the follow/question tail scene; compare the scene before it.
+        def con_cola(antes, cola):
+            return {
+                "guion": [
+                    {"texto": "One."},
+                    {"texto": "Part 2 tomorrow. Follow.", "cierre": "seguir"},
+                ],
+                "escenas": [
+                    {"tipo": "portada", "en": "0"},
+                    {"tipo": antes, "en": "0:one"},
+                    {"tipo": cola, "en": "1"},
+                ],
+            }
+
+        a = con_cola("contador3d", "titulo")
+        self.assertFalse(any("final" in m for m in P.repeticiones(a, [_sb("x.")])))
+        self.assertFalse(
+            any("final" in m for m in P.repeticiones(a, [con_cola("foto", "titulo")]))
+        )
+        self.assertTrue(
+            any(
+                "final: contador3d" in m
+                for m in P.repeticiones(a, [_sb("x.", ultimo="contador3d")])
+            )
+        )
+
     def test_sellos_fuera_de_ventana_no_fallan_pero_frases_si(self):
         viejo = _sb(
             "Here's the part nobody tells you.",
