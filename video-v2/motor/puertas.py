@@ -73,6 +73,56 @@ ANTES_DE_PORTADA = frozenset(
         "strategy-underwater",
     }
 )
+# Every `ref` built before the opening floor (G3, 9-dic): their pages stay byte-identical (cover cap, opening
+# grade, toned cover) and G3 only warns on them. By `ref`, not folder: plan() never sees the folder.
+# Closed list, never add to it.
+ANTES_DE_APERTURA = frozenset(
+    {
+        "anne-scheiber",
+        "average-401k",
+        "aws-profit",
+        "berkshire-1999",
+        "binance-heist",
+        "bitcoin-quantum",
+        "buffett-1942",
+        "buffett-deficit",
+        "buffett-wife",
+        "fed-vs-card",
+        "gdp-annualized",
+        "grace-groner-secretary-v2-2026-09",
+        "hetty-green",
+        "holiday-debt",
+        "hot-inflation",
+        "housing-turn",
+        "huang-exit",
+        "huang-exit-largo",
+        "huang-resigns",
+        "interest-outran-defense",
+        "interest-vs-defense",
+        "james-howells",
+        "jesse-livermore",
+        "laszlo-pizza",
+        "leeson-1",
+        "leeson-2",
+        "midterm-rally",
+        "newton-bubble",
+        "nvidia-weight",
+        "oseola-mccarty",
+        "ronald-read-janitor-v2-2026-09",
+        "ronald-wayne",
+        "saving-rate",
+        "stefan-mandel",
+        "strategy-underwater",
+        "sylvia-bloom",
+        "volcker-cut",
+    }
+)
+
+
+def apertura_nueva(sb: dict) -> bool:
+    """New Short: opening built to the niche floor (construir.PORTADA_MAX_S, APERTURA_S) and G3 blocks."""
+    return sb.get("ref") not in ANTES_DE_APERTURA and sb.get("tipo_video") != "largo"
+
 
 # Kokoro's G2P (misaki) reads the digits as a plain number, measured 6-nov: "401k" -> fˈɔɹ hˈʌndɹəd wˈʌn kˈA.
 # shortcut: closed list of measured terms, add one when the G2P is measured to misread it
@@ -472,6 +522,22 @@ def sin_portada(sb: dict, proy: Path) -> list[str]:
         return []
     return [
         'escena 0: tiene que ser `portada` ({"tipo": "portada", "en": "0", "img": <cara real>, "cifra": {"texto": ...}})'
+    ]
+
+
+def apertura_sin_metraje(sb: dict, proy: Path) -> list[str]:
+    """Scene 1 takes the cut inside the first second (construir.PORTADA_MAX_S): real footage in action, in
+    colour. A still or a title card there left 0/14 published Shorts over the niche's opening floor (G3)."""
+    esc = sb.get("escenas") or []
+    if not (pide_portada(sb, proy) and apertura_nueva(sb)) or len(esc) < 2:
+        return []
+    e1 = esc[1]
+    clip = (sb.get("clips") or {}).get(e1.get("clip")) or {}
+    if e1.get("tipo") == "foto" and clip and not clip.get("duotono"):
+        return []
+    return [
+        "escena 1: tiene que ser `foto` con `clip` (metraje real de una persona u objeto en acción, en color, sin "
+        + 'duotono): `python tools/broll.py buscar pexels "<consulta>"`'
     ]
 
 

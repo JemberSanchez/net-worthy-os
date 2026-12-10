@@ -420,9 +420,10 @@ class BrollTest(unittest.TestCase):
         self.assertEqual(len(v), 2)
         self.assertEqual(v[0]["desde"], 4.0)
         dur = round((v[0]["t1"] - v[0]["t0"]) * 100)
+        modo = "a" if v[0]["t0"] < c.APERTURA_S else "c"  # the opening's bright grade (G3)
         self.assertEqual(
-            v[0]["src"], f"parque-4-{dur}-c.mp4"
-        )  # duración exacta + modo color
+            v[0]["src"], f"parque-4-{dur}-{modo}.mp4"
+        )  # duración exacta + modo
         self.assertNotEqual(v[0]["src"], v[1]["src"])
         h = c._capa_html(v[0], 0)
         # el <video> lleva el tiempo; su contenedor NO (lint video_nested_in_timed_element)
@@ -449,12 +450,16 @@ class BrollTest(unittest.TestCase):
         self.assertTrue(
             auto
             and all(
-                f.get("video") and f["fondo_vid"] and f["modo"] == "color" for f in auto
+                f.get("video")
+                and f["fondo_vid"]
+                and f["modo"] == ("apertura" if f["t0"] < c.APERTURA_S else "color")
+                for f in auto
             )
         )
         self.assertTrue(
             all(
-                f["src"].endswith("-cf2.mp4") and f["opacidad"] == c.OPACIDAD_AUTO_CLIP
+                f["src"].endswith(f"-{f['modo'][0]}f2.mp4")
+                and f["opacidad"] == c.OPACIDAD_AUTO_CLIP
                 for f in auto
             )
         )

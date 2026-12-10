@@ -1231,6 +1231,13 @@ def revisar(
         medir_cuadros.leer_grises(mp4), frames, vs, u, fallo, escena_en
     )
     fallos += pf.revisar_cajas(frames, diseno, plan, vs, u, fallo, escena_en)
+    import medir_apertura
+    import puertas
+
+    med["apertura"] = medir_apertura.medir(mp4)
+    fallos += pf.revisar_apertura(
+        med["apertura"], u, fallo, "alta" if puertas.apertura_nueva(sb) else "media"
+    )
     fallos += revisar_datos(sb, rt)
     rp = medir_parecido.medir(proy, mp4=mp4)
     med["parecido"] = rp["max"]

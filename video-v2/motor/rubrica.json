@@ -5,7 +5,11 @@
     "largo": {
       "_nota": "16:9 long-form: no Shorts UI; the player's control bar covers the bottom ~8 %",
       "zona_inferior": 0.92,
-      "zona_derecha": 1.01
+      "zona_derecha": 1.01,
+      "apertura_luma_min": 0,
+      "apertura_colorido_min": 0,
+      "apertura_mov_1s_min": 0,
+      "apertura_cortes_3s_min": 0
     }
   },
   "criterios": {
@@ -15,6 +19,13 @@
       "texto_antes_de_s": 0.8
     },
     "G2": { "nombre": "Re-ganchos", "hueco_max_s": 12.0 },
+    "G3": {
+      "nombre": "Apertura sobre el suelo del nicho (tools/medir_apertura.py, docs/INVESTIGACION-VISTAS-MASIVAS.md 2.4)",
+      "apertura_luma_min": 75,
+      "apertura_colorido_min": 30,
+      "apertura_mov_1s_min": 8,
+      "apertura_cortes_3s_min": 1
+    },
     "L1": {
       "nombre": "Legibilidad",
       "leidos_min_pct": 100,

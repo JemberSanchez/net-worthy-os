@@ -382,5 +382,16 @@
     "ejemplo": "diapositiva 1: imagen 'barings' no declarada en `imagenes`",
     "desde": "2026-12-09",
     "nota": "leeson-2 cover swap removed an image the carousel still used; construir --validar does not check `social`, so it only failed after the 2.5 min draft render"
+  },
+  {
+    "id": "E41",
+    "patron": "\\[alta\\]\\ G\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ apertura\\ bajo\\ el\\ suelo\\ del\\ nicho:\\ cortes_\\d+(?:[.,]\\d+)?s\\ \\d+(?:[.,]\\d+)?",
+    "estado": "prevenido",
+    "ejemplo": "[alta] G3 t=0.0s-3.0s escena 0 · apertura bajo el suelo del nicho: cortes_3s 0 (mín. 1)",
+    "desde": "2026-12-09",
+    "donde": "medir_apertura.escena_min",
+    "test": "test_min_scene_len_is_half_a_second_at_any_fps",
+    "cerrado": "2026-12-09",
+    "causa": "instrument, not the video: ContentDetector's default min_scene_len is 15 frames, 1.5 s on the critic's 10 fps draft, so the cover's real cut at 0.9 s (frame diff 97.8) was never reported; now 0.5 s at any fps"
   }
 ]

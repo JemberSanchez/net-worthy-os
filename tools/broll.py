@@ -502,7 +502,10 @@ DESENFOQUE_FONDO = "scale=540:960,gblur=sigma=3,scale=1080:1920"  # 26-sep: la m
 # Light grade (aspecto "cine"): only ties sources together; no tint and no vignette, which is what turned
 # every video into the same green-black (docs/mejora/auditoria.md, tell 3: 72-83 % green-yellow pixels).
 GRADO_LIGERO = "eq=contrast=1.04:saturation=0.94"
-MODOS = ("color", "duotono", "natural", "ligero")
+# Opening (first 3 s, construir.APERTURA_S): brighter and more saturated than the raw, never darker. The niche's
+# flops open at luma 73 / colourfulness 31, ours at 57 / 16 (docs/INVESTIGACION-VISTAS-MASIVAS.md 2.4).
+GRADO_APERTURA = "eq=contrast=1.06:saturation=1.3:brightness=0.04"
+MODOS = ("color", "duotono", "natural", "ligero", "apertura")
 
 
 # Clip con mucho detalle (broll.detalle > construir.UMBRAL_DETALLE) detrás de texto: con sigma 3 un
@@ -555,6 +558,8 @@ def filtro(
         if modo == "color"
         else GRADO_LIGERO
         if modo == "ligero"
+        else GRADO_APERTURA
+        if modo == "apertura"
         else "null"  # natural: untouched colour, the brand grade read as a green filter (docs/mejora/auditoria.md)
         if modo == "natural"
         else f"format=gray,format=rgb24,lut1d=file={cube}"
