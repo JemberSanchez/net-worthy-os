@@ -25,7 +25,7 @@ Diario: `ingest` (RSS) · `youtube-scan` (demanda YouTube) · `signals` · `deci
 Idea: `think "<tema>"` → pegar pack en Claude → rellenar data/think_result.json → `record-think`
 Explorar: `trends` · `youtube <q>` · `related <tema>` · `patterns` · `combine <s>`
 Publicar: `youtube-auth` (una vez; también Analytics; repetir una vez para comentar, scope `youtube.force-ssl`) · `publish <ref>` · `meta-auth` (una vez) · `publish-fb <ref> [--publicar]` ·
-`publish-ig <ref> [--publicar]`: privados/borrador por defecto. **Meta (FB/IG) SIEMPRE requiere
+`publish-ig <ref> [--publicar] [--trial]` (`--trial` = Trial Reel solo a no seguidores, se gradúa sola si rinde): privados/borrador por defecto. **Meta (FB/IG) SIEMPRE requiere
 confirmación explícita en el chat antes de `--publicar`**: no se automatiza publicar en vivo.
 Páginas: `python video-v2/motor/social.py video-v2/<ref>` (carrusel + historia + textos; lo hace producir.py) · `publish-social <ref> [--publicar]` (sin --publicar solo el plan; --publicar SOLO con confirmación en el chat)
 Publicar todo tras el crítico: `publicar <ref> [--publicar] [--reemplazar <redes>]` (sin --publicar solo el plan; con él, confirmación en el chat)

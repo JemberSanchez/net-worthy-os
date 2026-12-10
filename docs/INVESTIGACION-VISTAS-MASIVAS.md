@@ -92,6 +92,12 @@ segundo no para el pulgar. El estilo "documental oscuro" es nuestro, no del nich
 4. **Temas de dinero con mecanismo curioso universal** (incentivos, trucos, sistemas raros), no
    boletín ni personaje en retrospectiva.
 5. Instagram: probar **Trial Reels** (se muestran solo a no seguidores) [reportado].
+   API [verificado 9-dic en developers.facebook.com, IG User Media + Content Publishing]: `trial_params`
+   en `POST /<IG_USER_ID>/media` ("An optional parameter for publishing trial reels"), con
+   `graduation_strategy` `MANUAL` o `SS_PERFORMANCE` (se gradúa sola si rinde bien); exige
+   `media_type=REELS`. Ningún campo de IG Media dice si un reel es trial: lo guarda `publish-ig --trial`
+   en `production_video.trial` y `meta-sync` lo copia a `production_social.trial` para comparar.
+   No verificado: Meta lo documenta en la subida estándar (`video_url`); nosotros usamos la reanudable.
 
 ## 5. Lo que este estudio NO puede decir
 

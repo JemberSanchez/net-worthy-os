@@ -20,6 +20,7 @@ SEGURIDAD POR DEFECTO (mismo espíritu que privacy_status="private" en publish.p
 
 from __future__ import annotations
 
+import json
 import re
 import time
 from pathlib import Path
@@ -358,13 +359,15 @@ def _ig_contenedor_subido(
 
 
 def upload_instagram_reel(
-    video_path: Path, caption: str, *, publish: bool = False
+    video_path: Path, caption: str, *, publish: bool = False, trial: str | None = None
 ) -> dict:
     """Sube video_path como Reel de Instagram. Devuelve el estado del contenedor, o si
     publish=True, {"media_id": ..., "url": ...} tras publicarlo.
 
     publish=False por defecto: Instagram NO tiene borrador vía API — media_publish es
     inmediato e irreversible, así que solo se llama si se pide explícitamente.
+    trial: graduation strategy (MANUAL | SS_PERFORMANCE) to publish as a Trial Reel, shown only to
+    non-followers (IG User Media reference, `trial_params`). None = normal reel.
     """
     if not video_path.exists():
         raise PublishError(f"No existe el video: {video_path}")
@@ -375,12 +378,12 @@ def upload_instagram_reel(
             "No hay una cuenta de Instagram Business vinculada a la Página (meta_token.json "
             "sin ig_user_id). Vincúlala en Meta Business Suite y corre 'meta-auth' de nuevo."
         )
-    container_id = _ig_contenedor_subido(
-        ig_user_id,
-        page_token,
-        video_path,
-        {"media_type": "REELS", "upload_type": "resumable", "caption": caption},
-    )
+    campos = {"media_type": "REELS", "upload_type": "resumable", "caption": caption}
+    if trial:
+        # shortcut: Meta documents trial_params on the standard upload example only; untested with
+        # upload_type=resumable until the first real trial publish. If rejected, switch to video_url.
+        campos["trial_params"] = json.dumps({"graduation_strategy": trial})
+    container_id = _ig_contenedor_subido(ig_user_id, page_token, video_path, campos)
 
     deadline = time.time() + _POLL_TIMEOUT_S
     status = None
