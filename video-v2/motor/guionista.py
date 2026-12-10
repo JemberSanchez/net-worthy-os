@@ -224,6 +224,31 @@ CONOCIDOS = {
     "Sunday",
 }
 PRONOMBRES = {"he", "she", "it", "they", "that", "those", "these"}
+# Hook = a concrete, VISIBLE odd situation ("If you put a speed camera on the road..."), never a thesis told in
+# hindsight, a ranking, a backstory or news (docs/INVESTIGACION-VISTAS-MASIVAS.md §2.3). Cheap veto, fit on the
+# 76 transcribed hooks of research/vistas_masivas.json (in-sample, PROVISIONAL): fires on 10, 8 of them flops.
+ABSTRACTO = (
+    (
+        r"\b(solved|outsmarted|outwitted|revolutioni[sz]ed|changed (the world|history|everything))\b",
+        "tesis en retrospectiva",
+    ),
+    (r"\b(no ?one|nobody) believed\b", "tesis en retrospectiva"),
+    (
+        r"\b(created|invented|built|founded) an? (invention|empire|company|fortune)\b",
+        "tesis en retrospectiva",
+    ),
+    (
+        r"\b(biggest|greatest) \w+ (in|of) (history|the world|all time)\b|\bin history\b",
+        "superlativo",
+    ),
+    (r"^(top \d+|the \d+ \w+est)\b|\bhere are \d+\b|\bat number \d+\b", "ranking"),
+    (r"\b(had long been|was born|grew up|came across)\b", "biografía"),
+    (
+        r"\b(just (announced|cut|raised|reported)|breaking news|this week)\b",
+        "noticia",
+    ),
+    (r"\b(is dead|everybody wants to know|the truth about|the secret to)\b", "tesis"),
+)
 IMPERATIVOS = {
     "add",
     "ask",
@@ -459,6 +484,19 @@ def _nombres_sin_explicar(gancho: str, guion: str) -> list[str]:
     return out
 
 
+def es_mecanismo(proy: Path) -> bool:
+    """A topic of the money-mechanism lane (video-v2/mecanismos.json, cola.turno)."""
+    f = RAIZ / "video-v2" / "mecanismos.json"
+    banco = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    return proy.name in {m["ref"] for m in banco}
+
+
+def gancho_abstracto(gancho: str) -> str | None:
+    """Kind of abstract opener in the hook's first sentence (ABSTRACTO), or None."""
+    s = re.split(r"(?<=[.?!])\s", gancho.strip(), maxsplit=1)[0].lower()
+    return next((k for p, k in ABSTRACTO if re.search(p, s)), None)
+
+
 def _puerta_gancho(fs: list[dict]) -> dict:
     g = _gancho(fs)
     toks = [t.strip(".,:;?!'") for t in _normal(g).split()]
@@ -470,6 +508,10 @@ def _puerta_gancho(fs: list[dict]) -> dict:
         motivos.append(f"nombre sin explicar: {', '.join(nombres)}")
     if toks and toks[0] in PRONOMBRES:
         motivos.append(f"pronombre sin referente: {toks[0]}")
+    if abstracto := gancho_abstracto(g):
+        motivos.append(
+            f"{abstracto}: abre con una situación concreta y visible, no con una tesis"
+        )
     return {
         "id": "G-GANCHO",
         "ok": not motivos,
@@ -608,6 +650,7 @@ def puerta_guion(proy: Path, publicados: list[str] | None = None) -> tuple[bool,
         tipo_video=sb.get("tipo_video", "short"),
         capitulos=sb.get("capitulos"),
         serie=sr,
+        portada=not es_mecanismo(proy),
     )
     fallan = [f"{p['id']}: {p['detalle']}" for p in ps if not p["ok"]]
     if (
@@ -672,12 +715,14 @@ def puertas(
     capitulos: list[dict] | None = None,
     guiones: list[list] | None = None,
     serie: dict | None = None,
+    portada: bool = True,
 ) -> list[dict]:
     """Criterios que se miden sin juicio. `frases`: textos o dicts {texto, giro?, cierre?}.
     `previos`: close types of earlier videos, newest first (None = no history, nothing vetoed).
     `guiones`: their scripts, newest first (G-REPITE; None = not checked).
     `tipo_video` "largo": long-form limits; `capitulos` [{titulo, desde: index in `frases`}].
-    `serie`: the storyboard's series episode (G-SERIE: the close it asks for)."""
+    `serie`: the storyboard's series episode (G-SERIE: the close it asks for).
+    `portada` False: no G-PORTADA (a mechanism Short has no protagonist to name, `es_mecanismo`)."""
     fs = [f if isinstance(f, dict) else {"texto": f} for f in frases]
     n = [len(f["texto"].split()) for f in fs]
     total = sum(n)
@@ -686,7 +731,7 @@ def puertas(
     out = []
 
     out.append(_puerta_gancho(fs))
-    if not largo:
+    if not largo and portada:
         out.append(_puerta_portada(fs))
     if guiones is not None:
         out.append(_puerta_repite(fs, guiones))
@@ -862,9 +907,12 @@ def evaluar(
     previos: list[str] | None = None,
     guiones: list[list] | None = None,
     serie: dict | None = None,
+    portada: bool = True,
 ) -> list[dict]:
     for c in cands:
-        c["puertas"] = puertas(c["frases"], previos, guiones=guiones, serie=serie)
+        c["puertas"] = puertas(
+            c["frases"], previos, guiones=guiones, serie=serie, portada=portada
+        )
         c["fallos"] = sum(not p["ok"] for p in c["puertas"])
         c["patrones"] = patrones_v3(c["frases"])
         c["v3"] = sum(p["ok"] for p in c["patrones"])
@@ -1036,7 +1084,12 @@ def reglas(
     return f"""\
 G-LARGO    {PALABRAS_MIN}-{PALABRAS_MAX} palabras en total.
 G-GANCHO   1.ª oración: no empieza por número solo ni pronombre; nombre propio poco conocido con aposición ("Ronald Wayne, a ...").
+           Y es UNA situación concreta y VISIBLE, rara pero de cualquiera, que se filma en un plano ("If you put a speed
+           camera on the road, drivers slam on the brakes", "This guy called the FBI because his grass was too green");
+           nunca tesis en retrospectiva ("solved the biggest problem", "outsmarted a billion-dollar company"), ranking,
+           biografía ni noticia: esas las veta la puerta.
 G-PORTADA  en las {PORTADA_PALABRAS} primeras palabras, el protagonista por su nombre y una cifra ("Hetty Green had $100 million ..."): es lo que enseña la portada.
+           Con G-GANCHO a la vez: "Hetty Green, worth $100 million, ate her oatmeal cold to save on heating it". Temas de mecanismo: no aplica.
 G-TU       you/your (o "most people") antes de la palabra {TU_PALABRA_MAX}.
 G-GIRO     un giro cada ≤{p10} palabras. Cuenta como giro: frase con cifra, o "giro": true (solo si de verdad gira).
 G-CIFRAS   ≤{CIFRAS_MAX} cifras protagonistas dichas en todo el guion (los años cuentan).
@@ -1083,11 +1136,13 @@ def main() -> None:
     # every new Short is an episode: assigned once here, kept on re-runs
     sr = None if sb.get("tipo_video") == "largo" else motor_serie.siguiente(proy)
 
+    portada = not es_mecanismo(proy)
     ests = evaluar(
         [{"id": e["id"], "frases": e["frases"]} for e in datos["estructuras"]],
         previos,
         gs,
         sr,
+        portada,
     )
     try:
         mejor_est, rank1 = elegir(ests, juicio)
@@ -1095,7 +1150,7 @@ def main() -> None:
         _pedir_juicio(e, ests)
     est = next(e for e in datos["estructuras"] if e["id"] == mejor_est["id"])
     variantes = evaluar(
-        candidatos_gancho(est, datos.get("ganchos") or []), previos, gs, sr
+        candidatos_gancho(est, datos.get("ganchos") or []), previos, gs, sr, portada
     )
     try:
         ganador, rank2 = elegir(variantes, juicio)

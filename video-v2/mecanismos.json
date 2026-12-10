@@ -1,0 +1,130 @@
+[
+  {
+    "ref": "hanoi-rat-tails",
+    "tema": "a bounty that bred the pest it paid to kill (perverse incentive)",
+    "gancho": "Hanoi, a colonial capital, paid one cent for every rat tail, and soon tailless rats were running through the streets.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Perverse_incentive"]
+  },
+  {
+    "ref": "dollar-auction",
+    "tema": "escalation: bidding past the value of the prize because you already bid",
+    "gancho": "A professor held up a $20 bill, auctioned it to his class, and someone paid $204 for it.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Dollar_auction"]
+  },
+  {
+    "ref": "economist-decoy",
+    "tema": "the decoy price nobody buys that steers you to the expensive option",
+    "gancho": "A magazine put a subscription on sale that nobody chose, and that empty option pushed most readers to the expensive one.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Decoy_effect"]
+  },
+  {
+    "ref": "gas-nine-tenths",
+    "tema": "why every gas price ends in 9/10 of a cent",
+    "gancho": "Every gas price sign in America ends in nine tenths of a cent, a coin nobody has ever held.",
+    "fuentes": [],
+    "pista": "1930s federal gasoline tax of fractions of a cent; verify with a primary source"
+  },
+  {
+    "ref": "gift-card-breakage",
+    "tema": "gift card breakage: unspent balances the store books as profit",
+    "gancho": "A gift card sitting in your kitchen drawer is money the store already booked as profit.",
+    "fuentes": [],
+    "pista": "Bankrate unused gift card survey; a retailer 10-K 'breakage' line"
+  },
+  {
+    "ref": "rent-to-own-tv",
+    "tema": "rent-to-own: paying several times the price for a TV in small weekly payments",
+    "gancho": "A family walks into a rent-to-own store for a $500 television and walks out owing more than double that.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Rent-to-own"]
+  },
+  {
+    "ref": "extended-warranty",
+    "tema": "extended warranties: the high-margin product sold at the checkout",
+    "gancho": "When the cashier asks if you want the protection plan, they are selling one of the most profitable things in the store.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Extended_warranty"]
+  },
+  {
+    "ref": "lottery-cash-option",
+    "tema": "the advertised jackpot vs the cash option after taxes",
+    "gancho": "Win a billion-dollar lottery jackpot, and the giant check is the only part that says a billion.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Powerball"]
+  },
+  {
+    "ref": "zimbabwe-trillion",
+    "tema": "hyperinflation: a 100 trillion dollar bill now worth more as a souvenir",
+    "gancho": "Zimbabwe printed a 100 trillion dollar bill, and today collectors pay more for it than it ever bought.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Hyperinflation_in_Zimbabwe"]
+  },
+  {
+    "ref": "penny-cost",
+    "tema": "seigniorage gone negative: a coin that cost more than it was worth",
+    "gancho": "Every penny the government minted cost almost four cents, so each new coin lost money before it left the factory.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Penny_(United_States_coin)"]
+  },
+  {
+    "ref": "starbucks-float",
+    "tema": "stored-value cards: a coffee chain holding customers' cash at zero interest",
+    "gancho": "Millions of people preload money onto a coffee shop card, and the chain gets to hold billions of it without paying a cent of interest.",
+    "fuentes": [],
+    "pista": "Starbucks 10-K, stored value card liability"
+  },
+  {
+    "ref": "gym-no-shows",
+    "tema": "gym memberships priced on members who never come",
+    "gancho": "A gym can charge $10 a month because it signs up far more members than could ever fit inside.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Planet_Fitness"]
+  },
+  {
+    "ref": "tip-screen",
+    "tema": "tip prompts on payment screens and default percentages",
+    "gancho": "The screen at the coffee counter spins around and asks for a 25% tip before you even get your coffee.",
+    "fuentes": [],
+    "pista": "Pew Research 2023 survey on tipping culture"
+  },
+  {
+    "ref": "jcpenney-fake-sales",
+    "tema": "anchoring: a store that dropped fake 'was' prices and lost its customers",
+    "gancho": "JCPenney, an American department store, stopped putting fake sale prices on its tags, and its customers walked out.",
+    "fuentes": ["https://en.wikipedia.org/wiki/J._C._Penney"]
+  },
+  {
+    "ref": "airline-overbooking",
+    "tema": "overbooking: selling more seats than the plane has, then paying people to stay",
+    "gancho": "Airlines sell more tickets than the plane has seats, on purpose, and then pay passengers to stay behind.",
+    "fuentes": [],
+    "pista": "US DOT Air Travel Consumer Report, denied boardings"
+  },
+  {
+    "ref": "tax-refund-loan",
+    "tema": "a tax refund is your own money lent to the government at 0%",
+    "gancho": "Millions of Americans celebrate a $3,000 check from the government that was their own money all along.",
+    "fuentes": [],
+    "pista": "IRS filing season statistics, average refund"
+  },
+  {
+    "ref": "prison-ramen",
+    "tema": "commodity money: ramen packets as prison currency",
+    "gancho": "In prisons across America, a packet of ramen noodles has replaced cigarettes as the money everyone trades.",
+    "fuentes": [],
+    "pista": "Michael Gibson-Light, University of Arizona, 2016 study"
+  },
+  {
+    "ref": "yap-stones",
+    "tema": "money as a shared record: stone coins nobody moves",
+    "gancho": "On Yap, a tiny island in the ocean, people paid with stone coins so heavy that nobody ever moved them.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Rai_stones"]
+  },
+  {
+    "ref": "payday-loan",
+    "tema": "payday loans: small loan, rolled over, fees bigger than the loan",
+    "gancho": "Borrow $375 from a payday lender, and five months later you have paid $520 just in fees.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Payday_loan"],
+    "pista": "Pew Charitable Trusts 2012, Payday Lending in America"
+  },
+  {
+    "ref": "claw-machine-payout",
+    "tema": "claw machines: the owner sets how often the claw grips hard enough to win",
+    "gancho": "Most claw machines only grip hard enough to win once every so many plays, and the owner picks the number.",
+    "fuentes": ["https://en.wikipedia.org/wiki/Claw_machine"]
+  }
+]

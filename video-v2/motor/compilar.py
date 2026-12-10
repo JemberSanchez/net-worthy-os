@@ -12,6 +12,7 @@ Claude writes `spec.json`; everything mechanical is compiled, never hand-written
                  "v": [<catalog scene (README) whose anchors are WORDS of this line>]}],
      "publicacion", "caption", ...any other storyboard key is copied as is}
 
+Line 0 is the hook: one concrete, visible, odd situation (guionista G-GANCHO), never a thesis, ranking or news.
 A new Short's line 0 opens with {"tipo": "portada", "img": <real face>, "cifra": {"texto": <figure the voice says
 in its first 5 words>}} (no `en`: it starts at word 0); line 0's next scene needs its `en`.
 A scene anchor in `v` is a word of its line ("fortune", "key$", "it#2" = 2nd in the line, "bills+0.3");

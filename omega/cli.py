@@ -2059,10 +2059,10 @@ def cmd_cola() -> None:
         )
     import sqlite3
 
-    banco = config.ROOT / "video-v2" / "personajes.json"
+    personajes, mecanismos = cola.bancos(config.ROOT)
     con = sqlite3.connect(config.DB_PATH)
     try:
-        t = cola.turno(con, json.loads(banco.read_text(encoding="utf-8")))
+        t = cola.turno(con, personajes, mecanismos=mecanismos)
     finally:
         con.close()
     print(

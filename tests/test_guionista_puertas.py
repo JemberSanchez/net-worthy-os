@@ -86,6 +86,40 @@ class TestGancho(unittest.TestCase):
     def test_pronombre_sin_referente_falla(self):
         self.assertFalse(puerta(["They lost everything overnight."], "G-GANCHO")["ok"])
 
+    def test_tesis_abstracta_falla_situacion_visible_pasa(self):
+        # flops and hits of research/vistas_masivas.json (docs/INVESTIGACION-VISTAS-MASIVAS.md §2.3)
+        for hook in (
+            "This man solved the biggest problem in the Roman Empire, and the Emperor still sentenced him.",
+            "This man outsmarted a billion dollar company with a clever move.",
+            "Top 10 strongest militaries in the world.",
+            "A gifted teenager had long been burdened by his family's expectations.",
+            "The Fed just cut rates again.",
+        ):
+            with self.subTest(hook=hook):
+                p = puerta([hook], "G-GANCHO")
+                self.assertFalse(p["ok"])
+                self.assertIn("visible", p["detalle"])
+        for hook in (
+            "If you put a speed camera on the road, drivers will slam on the brakes for two seconds.",
+            "This Japanese candy is so fragile that it has to be hidden under a layer of powder.",
+        ):
+            with self.subTest(hook=hook):
+                self.assertIsNone(G.gancho_abstracto(hook))
+
+    def test_banco_de_mecanismos(self):
+        banco = json.loads((RAIZ / "video-v2" / "mecanismos.json").read_text(encoding="utf-8"))
+        refs = [m["ref"] for m in banco]
+        self.assertGreaterEqual(len(banco), 20)
+        self.assertEqual(len(refs), len(set(refs)))
+        for m in banco:
+            with self.subTest(ref=m["ref"]):
+                self.assertTrue(G._puerta_gancho([{"texto": m["gancho"]}])["ok"])
+                self.assertTrue(G.es_mecanismo(RAIZ / "video-v2" / m["ref"]))
+        # a mechanism has no protagonist to name on the cover
+        fs = [banco[0]["gancho"]]
+        self.assertNotIn("G-PORTADA", [p["id"] for p in G.puertas(fs, portada=False)])
+        self.assertIn("G-PORTADA", [p["id"] for p in G.puertas(fs)])
+
 
 class TestTu(unittest.TestCase):
     def test_tu_a_tiempo(self):
