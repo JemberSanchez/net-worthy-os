@@ -118,7 +118,22 @@ class PuertaG3Test(unittest.TestCase):
 W = [
     {"text": x, "start": i * 0.5, "end": i * 0.5 + 0.4}
     for i, x in enumerate(
-        ["He", "died", "with", "eight", "million", "dollars.", "No", "big", "salary.", "Team", "skill,", "or", "team", "time?"]
+        [
+            "He",
+            "died",
+            "with",
+            "eight",
+            "million",
+            "dollars.",
+            "No",
+            "big",
+            "salary.",
+            "Team",
+            "skill,",
+            "or",
+            "team",
+            "time?",
+        ]
     )
 ]
 
@@ -192,6 +207,28 @@ class AperturaPorConstruccionTest(unittest.TestCase):
         )
         self.assertLess(ma.colorido(grad[..., ::-1]), K.PORTADA_GRIS)
         self.assertGreaterEqual(ma.colorido(K.virar(grad)[..., ::-1]), 30)
+
+    def test_dull_flat_cover_is_raised_over_both_floors(self):
+        """E42/E43: the gamma-lifted warsh portrait gave colourfulness 21.6, rata grey std 40."""
+        rng = np.random.default_rng(0)
+        g = rng.normal(150, 38, (320, 240, 1))  # warsh: std 38.5
+        dull = np.clip(np.concatenate([g + 16, g, g - 12], axis=2), 0, 255).astype(
+            np.uint8
+        )
+        crop = K.recorte_visible(dull, (0.5, 0.3))
+        self.assertLess(ma.colorido(crop[..., ::-1]), 30)
+        r = K.realzar(dull, (0.5, 0.3))
+        rc = K.recorte_visible(r, (0.5, 0.3))
+        self.assertGreaterEqual(ma.colorido(rc[..., ::-1]), K.PORTADA_COLORIDO_OBJ)
+        self.assertGreaterEqual(ma.luma(rc[..., ::-1]), 75)
+        gris = rc.astype(float) @ [0.299, 0.587, 0.114]
+        self.assertGreaterEqual(gris.std(), K.PORTADA_STD_OBJ)
+
+    def test_vivid_cover_is_left_alone(self):
+        rng = np.random.default_rng(1)
+        paleta = np.array([[255, 0, 0], [0, 0, 255], [255, 255, 0], [0, 0, 0]], np.uint8)
+        viva = paleta[rng.integers(0, 4, (320, 180))]
+        self.assertTrue((K.realzar(viva) == viva).all())
 
 
 if __name__ == "__main__":

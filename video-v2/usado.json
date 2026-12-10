@@ -2176,6 +2176,223 @@
      "desde": 32.0
     }
    }
+  },
+  {
+   "ref": "fed-raises",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "iris",
+     "luma_baja"
+    ],
+    "camara": [
+     "arco_izq",
+     "diag_asc",
+     "izq",
+     "push"
+    ],
+    "punch": [
+     "inclinado"
+    ],
+    "texto": [
+     "foco"
+    ],
+    "tipografia": [
+     "condensada"
+    ],
+    "efectos": [
+     "Clicker sound.ogg",
+     "Close door (Gravity Sound).wav",
+     "Coins dropped in metallic moneybox 0.ogg",
+     "Deep hit (Gravity Sound).wav",
+     "Kick 2 (Gravity Sound).wav",
+     "Kick 3 (Gravity Sound).wav",
+     "Shaking coins in palm.ogg",
+     "Whip-sound.ogg"
+    ],
+    "riser": [
+     "Crash hit 3 (Gravity Sound).wav"
+    ],
+    "musica": [
+     "Komiku - 12 - Tension.ogg"
+    ]
+   },
+   "eleccion": {
+    "semilla": "fed-raises",
+    "transiciones": [
+     "iris",
+     "luma_baja"
+    ],
+    "camara": [
+     "arco_izq",
+     "izq",
+     "diag_asc"
+    ],
+    "punch": "inclinado",
+    "texto": "foco",
+    "tipografia": "condensada",
+    "sfx": {
+     "clicker": "bombo_mini",
+     "bombo_seco": "puerta_seca",
+     "monedas_mano": "monedas_mano",
+     "puerta_seca": "bombo_seco",
+     "monedas_hucha": "monedas_hucha",
+     "golpecito": "clicker"
+    },
+    "motor": {
+     "whoosh": "latigo",
+     "impacto": "golpe_hondo",
+     "riser": "riser_crash"
+    },
+    "musica": {
+     "commons": "File:Komiku - 12 - Tension.ogg",
+     "desde": 51.0
+    }
+   }
+  },
+  {
+   "ref": "hanoi-rat-tails",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "diagonal",
+     "push_izq"
+    ],
+    "camara": [
+     "baja",
+     "der",
+     "deriva",
+     "push"
+    ],
+    "punch": [
+     "rampa"
+    ],
+    "texto": [
+     "tracking"
+    ],
+    "tipografia": [
+     "serif"
+    ],
+    "efectos": [
+     "Dull thud.ogg",
+     "Hit 1 (Gravity Sound).wav",
+     "Hollow stick hit 2 (Gravity Sound).wav",
+     "Lead - swish rave (Gravity Sound).wav",
+     "Mechanical tack.ogg",
+     "Slam closet door (Gravity Sound).wav",
+     "Timpani 64-c-p5.wav",
+     "Watch tick.ogg"
+    ],
+    "riser": [
+     "Wind outside atmosphere (Gravity Sound).wav"
+    ],
+    "musica": [
+     "Scott Buckley - Signal To Noise (nomelody mix).oga"
+    ]
+   },
+   "eleccion": {
+    "semilla": "hanoi-rat-tails",
+    "transiciones": [
+     "diagonal",
+     "push_izq"
+    ],
+    "camara": [
+     "der",
+     "baja",
+     "deriva"
+    ],
+    "punch": "rampa",
+    "texto": "tracking",
+    "tipografia": "serif",
+    "sfx": {
+     "golpecito": "golpecito",
+     "tick": "tack",
+     "thud": "timbal",
+     "clic_fino": "tick",
+     "tack": "baqueta",
+     "timbal": "portazo"
+    },
+    "motor": {
+     "whoosh": "barrido_sint",
+     "impacto": "thud",
+     "riser": "riser_viento"
+    },
+    "musica": {
+     "commons": "File:Scott Buckley - Signal To Noise (nomelody mix).oga",
+     "desde": 54.0
+    }
+   }
+  },
+  {
+   "ref": "economist-decoy",
+   "marca": null,
+   "firma": {
+    "transiciones": [
+     "continuo",
+     "cortina"
+    ],
+    "camara": [
+     "asentar",
+     "diag_desc",
+     "pull",
+     "push"
+    ],
+    "punch": [
+     "doble"
+    ],
+    "texto": [
+     "corte"
+    ],
+    "tipografia": [
+     "grotesca"
+    ],
+    "efectos": [
+     "Bag of coins.ogg",
+     "Computer Mouse Click.wav",
+     "Computer mouse single click.ogg",
+     "Hardcover books dropped.ogg",
+     "Hollow hit (Gravity Sound).wav",
+     "Softcover books dropped.ogg",
+     "Sword 10 (Gravity Sound).mp3"
+    ],
+    "riser": [
+     "Crash hit (Gravity Sound).wav"
+    ],
+    "musica": [
+     "PeriTune - Investigation2(Suspense-Royalty Free Music).opus"
+    ]
+   },
+   "eleccion": {
+    "semilla": "economist-decoy",
+    "transiciones": [
+     "cortina",
+     "continuo"
+    ],
+    "camara": [
+     "asentar",
+     "diag_desc",
+     "pull"
+    ],
+    "punch": "doble",
+    "texto": "corte",
+    "tipografia": "grotesca",
+    "sfx": {
+     "clic_raton": "clic_fino",
+     "clic_fino": "clic_raton",
+     "libro_blando": "libro_blando",
+     "libro_duro": "libro_duro",
+     "monedas": "monedas"
+    },
+    "motor": {
+     "whoosh": "tajo_c",
+     "impacto": "golpe_hueco",
+     "riser": "riser_crash_corto"
+    },
+    "musica": {
+     "commons": "File:PeriTune - Investigation2(Suspense-Royalty Free Music).opus",
+     "desde": 31.0
+    }
+   }
   }
  ]
 }

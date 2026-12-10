@@ -243,7 +243,9 @@ def compilar(spec: dict, raiz: Path) -> dict:
         raise SpecError("spec sin `lineas`")
     frases = frases_por_linea([x["t"] for x in ls])
     ultima = frases[-1][-1][0]
-    primera = min(frases[0][-1][0] + 1, ultima)  # first sentence the hook line does not touch
+    primera = min(
+        frases[0][-1][0] + 1, ultima
+    )  # first sentence the hook line does not touch
     escenas, pruebas, golpes, oscuro = [], [], [], []
     sin_golpe = 0
     for n, (x, fr) in enumerate(zip(ls, frases, strict=True)):
@@ -293,6 +295,7 @@ def compilar(spec: dict, raiz: Path) -> dict:
                 "id": f"f{n + 1}",
                 "texto": x["t"],
                 **({"giro": True} if x.get("giro") else {}),
+                **({"cierre": x["cierre"]} if x.get("cierre") else {}),
             }
             for n, x in enumerate(ls)
         ],
@@ -395,7 +398,11 @@ def spec_de(sb: dict) -> dict:
     """Spec from an existing storyboard (migration and tests): scenes keep their fields, an anchor becomes a
     bare word when that is unambiguous; everything compilar() generates is dropped."""
     ls = [
-        {"t": g["texto"], **({"giro": True} if g.get("giro") else {})}
+        {
+            "t": g["texto"],
+            **({"giro": True} if g.get("giro") else {}),
+            **({"cierre": g["cierre"]} if g.get("cierre") else {}),
+        }
         for g in sb["guion"]
     ]
     frases = frases_por_linea([x["t"] for x in ls])

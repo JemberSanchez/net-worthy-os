@@ -101,6 +101,19 @@ class SubtitulosYAvisoTest(unittest.TestCase):
         # the first figure after the hook is in the last sentence: the window ends there, not [2, 2]
         self.assertEqual(sb["aviso"]["ventanas"], [["1", "2"]])
 
+    def test_la_cola_de_serie_conserva_su_cierre(self):
+        # G-SERIE/G-CIERRE read `cierre` from the guion: dropping it made the follow tail the "remate"
+        spec = {
+            "ref": "t-z",
+            "lineas": [
+                {"t": "He saved for years.", "v": {"tipo": "titulo"}},
+                {"t": "Part 2 tomorrow.", "cierre": "seguir"},
+            ],
+        }
+        sb = C.compilar(spec, V2)
+        self.assertEqual(sb["guion"][-1]["cierre"], "seguir")
+        self.assertEqual(C.spec_de(sb)["lineas"][-1]["cierre"], "seguir")
+
     def test_la_ventana_del_aviso_nunca_pisa_el_gancho(self):
         spec = {
             "ref": "t-y",

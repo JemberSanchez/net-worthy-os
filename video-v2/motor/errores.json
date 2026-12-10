@@ -393,5 +393,38 @@
     "test": "test_min_scene_len_is_half_a_second_at_any_fps",
     "cerrado": "2026-12-09",
     "causa": "instrument, not the video: ContentDetector's default min_scene_len is 15 frames, 1.5 s on the critic's 10 fps draft, so the cover's real cut at 0.9 s (frame diff 97.8) was never reported; now 0.5 s at any fps"
+  },
+  {
+    "id": "E42",
+    "patron": "\\[alta\\]\\ G\\d+(?:[.,]\\d+)?\\ t=\\d+(?:[.,]\\d+)?s\\-\\d+(?:[.,]\\d+)?s\\ escena\\ \\d+(?:[.,]\\d+)?\\ ·\\ apertura\\ bajo\\ el\\ suelo\\ del\\ nicho:\\ colorido\\ \\d+(?:[.,]\\d+)?",
+    "estado": "prevenido",
+    "ejemplo": "[alta] G3 t=0.0s-3.0s escena 0 · apertura bajo el suelo del nicho: colorido 21.6 (mín. 30)",
+    "desde": "2026-12-09",
+    "donde": "construir.realzar",
+    "test": "test_dull_flat_cover_is_raised_over_both_floors",
+    "cerrado": "2026-12-10",
+    "causa": "GAMMA_PORTADA 0.5 lifts midtones but desaturates: warsh cover 28.4 -> 20.7 colourfulness; asegurar_portada now raises the visible 9:16 crop to colourfulness 36 / grey std 54 (fed-raises 37.0, economist-decoy 37.2)"
+  },
+  {
+    "id": "E43",
+    "patron": "plana:\\ contraste\\ \\d+(?:[.,]\\d+)?\\ <\\ \\d+(?:[.,]\\d+)?",
+    "estado": "prevenido",
+    "ejemplo": "portada: plana: contraste 40.0 < 45 (luma 129.0, contraste 40.0, movimiento 25.14, voz 0.076 s)",
+    "desde": "2026-12-09",
+    "donde": "construir.realzar",
+    "test": "test_dull_flat_cover_is_raised_over_both_floors",
+    "cerrado": "2026-12-10",
+    "causa": "same gamma flattens the cover: rata grey std 45 in the crop, 40 in the frame; realzar stretches contrast to std 54 before saturation (rata 55.5)"
+  },
+  {
+    "id": "E44",
+    "patron": "✗\\ prueba\\ .+?:\\ el\\ OCR\\ no\\ la\\ encuentra\\ en\\ billete\\d+(?:[.,]\\d+)?r",
+    "estado": "prevenido",
+    "ejemplo": "build: ✗ prueba 'TWENTY DOLLARS': el OCR no la encuentra en billete20r (mira billete20r.ocr.json y usa el texto tal cual sale)",
+    "desde": "2026-12-09",
+    "donde": "ocr_doc.sustituto",
+    "test": "test_unreadable_phrase_falls_back_to_the_tallest_line",
+    "cerrado": "2026-12-10",
+    "causa": "ornate engraved 'TWENTY DOLLARS' never OCRs; the writer cannot see OCR. localizar_pruebas now underlines the readable line sharing most words, else the tallest ('20')"
   }
 ]

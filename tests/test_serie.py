@@ -60,6 +60,19 @@ class SiguienteTest(unittest.TestCase):
             self.assertEqual(S.otra_parte(r / "a"), r / "b")
             self.assertIsNone(S.otra_parte(r / "c"))
 
+    def test_tema_de_banco_no_es_la_parte2_de_otra_historia(self):
+        # 9-dec batch: a mechanism produced in parallel became "Part 2" of fed-raises
+        with tempfile.TemporaryDirectory() as d:
+            r = Path(d)
+            (r / "mecanismos.json").write_text(
+                json.dumps([{"ref": "subasta"}]), encoding="utf-8"
+            )
+            _proy(r, "fed", _sr(1, 1))
+            # its own story, and one piece: no second promise while Part 2 is owed
+            self.assertEqual(S.siguiente(r / "subasta"), _sr(2))
+            _proy(r, "subasta", _sr(2))
+            self.assertEqual(S.siguiente(r / "fed-2"), _sr(1, 2))  # still owed
+
 
 class TextosTest(unittest.TestCase):
     def test_titulo_chip_y_etiqueta(self):

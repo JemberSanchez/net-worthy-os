@@ -5,7 +5,8 @@
 Episode, part and alternation come from the series storyboards already in video-v2/ (published or
 produced and waiting), never typed by hand: guionista.py writes `serie` into the storyboard once.
 Alternation for measurement: a story in 2 parts, then one in one piece, then 2 parts... A Part 1
-without its Part 2 makes the next project that Part 2 ("Part 2 tomorrow" is a promise).
+without its Part 2 makes the next project that Part 2 ("Part 2 tomorrow" is a promise), unless that
+project is a bank topic (mecanismos.json/personajes.json): then it is a one-piece episode.
 `omega.cli publicar` checks the number against what is actually published (production_video).
 """
 
@@ -57,6 +58,20 @@ def historial(raiz: Path, salvo: Path | None = None) -> list[tuple[str, dict]]:
     return sorted(out, key=lambda x: (x[1]["ep"], x[1].get("parte") or 0))
 
 
+def _refs_de_banco(raiz: Path) -> set[str]:
+    """Refs of the topic banks (mecanismos.json, personajes.json) under video-v2/."""
+    refs: set[str] = set()
+    for nombre in ("mecanismos.json", "personajes.json"):
+        f = raiz / nombre
+        if f.exists():
+            refs |= {
+                m["ref"]
+                for m in json.loads(f.read_text(encoding="utf-8"))
+                if isinstance(m, dict) and m.get("ref")
+            }
+    return refs
+
+
 def siguiente(proy: Path) -> dict:
     """The `serie` of this project: the one it already has, else the next one (see module doc)."""
     propio = leer_sb(proy).get("serie") or {}
@@ -67,11 +82,12 @@ def siguiente(proy: Path) -> dict:
     for _, sr in h:
         eps.setdefault(sr["ep"], set()).add(sr.get("parte"))
     pendiente = [ep for ep, ps in eps.items() if 1 in ps and 2 not in ps]
-    if pendiente:
+    # a bank topic (mechanism/character, own ref) is its own story, never another one's Part 2
+    if pendiente and proy.name not in _refs_de_banco(proy.parent):
         return {"nombre": SERIE, "ep": min(pendiente), "parte": 2, "partes": 2}
     ep = max(eps, default=0) + 1
-    # the series opens with a 2-part story, then alternates
-    dos = not h or not h[-1][1].get("partes")
+    # the series opens with a 2-part story, then alternates; no second promise while a Part 2 is owed
+    dos = not pendiente and (not h or not h[-1][1].get("partes"))
     return {"nombre": SERIE, "ep": ep, **({"parte": 1, "partes": 2} if dos else {})}
 
 

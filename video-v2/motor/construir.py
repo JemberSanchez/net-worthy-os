@@ -120,6 +120,11 @@ APERTURA_S = 3.0  # clips starting before this get broll's bright `apertura` gra
 # Under PORTADA_GRIS raw colourfulness it gets a warm split tone of strength VIRADO_PORTADA: 34-41. PROVISIONAL.
 PORTADA_GRIS = 10
 VIRADO_PORTADA = 1.5
+# GAMMA_PORTADA lifts midtones but desaturates and flattens: warsh 28.4 -> 20.7 colourfulness (G3 floor 30),
+# rata grey std 45 -> frame 40 (cover gate 45). Raise the 9:16 crop the viewer sees to these, with margin
+# for the frame's overlays and zoom (crop vs frame differed by up to 5 on 3 covers). PROVISIONAL.
+PORTADA_COLORIDO_OBJ = 36.0
+PORTADA_STD_OBJ = 54.0
 
 
 class StoryboardError(ValueError):
@@ -1049,8 +1054,44 @@ MARKUP = {
 # ───────────────────────────── imágenes ─────────────────────────────
 def archivo_portada(img: str, nueva: bool = True) -> str:
     return f"{img}-portada-g{GAMMA_PORTADA:g}" + (
-        f"-v{VIRADO_PORTADA:g}" if nueva else ""
+        f"-v{VIRADO_PORTADA:g}-r{PORTADA_COLORIDO_OBJ:g}" if nueva else ""
     )
+
+
+def recorte_visible(a, foco):
+    """The 9:16 part of an image that object-fit: cover + object-position `foco` shows."""
+    h, w = a.shape[:2]
+    if w / h > 9 / 16:
+        cw = round(h * 9 / 16)
+        x = round((w - cw) * foco[0])
+        return a[:, x : x + cw]
+    ch = round(w * 16 / 9)
+    y = round((h - ch) * foco[1])
+    return a[y : y + ch]
+
+
+def realzar(rgb, foco=(0.5, 0.5)):
+    """Raise contrast, then saturation, of a uint8 RGB cover until its visible crop clears
+    PORTADA_STD_OBJ grey std and PORTADA_COLORIDO_OBJ colourfulness (G3 and the cover gate by construction)."""
+    import numpy as np
+    from medir_apertura import colorido
+
+    a = b = c = rgb.astype(float)
+
+    def gris(x):
+        return x @ [0.299, 0.587, 0.114]
+
+    for k in np.arange(1.0, 2.01, 0.05):  # contrast around the visible mean
+        m = gris(recorte_visible(a, foco)).mean()
+        b = np.clip(m + k * (a - m), 0, 255)
+        if gris(recorte_visible(b, foco)).std() >= PORTADA_STD_OBJ:
+            break
+    for s in np.arange(1.0, 3.01, 0.05):  # saturation: away from each pixel's grey
+        g = gris(b)[..., None]
+        c = np.clip(g + s * (b - g), 0, 255)
+        if colorido(recorte_visible(c, foco)[..., ::-1]) >= PORTADA_COLORIDO_OBJ:
+            break
+    return np.rint(c).astype(np.uint8)
 
 
 def virar(rgb, k: float = VIRADO_PORTADA):
@@ -1085,6 +1126,8 @@ def asegurar_portada(proy: Path, sb: dict) -> None:
     a = np.asarray(im.point(lut * 3))
     if nueva and colorido(a[..., ::-1]) < PORTADA_GRIS:
         a = virar(a)
+    if nueva:
+        a = realzar(a, e0.get("foco", FOCO_PORTADA))
     Image.fromarray(a).save(dst, quality=86)
 
 
@@ -1672,6 +1715,12 @@ def localizar_pruebas(proy: Path, sb: dict) -> None:
     for x in sb["pruebas"]:
         img = proy / "assets" / "t" / f"{x['img']}.jpg"
         r = ocr_doc.buscar(img, x["texto"])
+        if not r and (s := ocr_doc.sustituto(x["texto"], ocr_doc.lineas(img))):
+            print(
+                f"⚠ prueba {x['texto']!r} ilegible para el OCR en {x['img']}: subrayo {s['texto']!r}"
+            )
+            x["texto"] = s["texto"]
+            r = ocr_doc.buscar(img, x["texto"])
         if not r:
             raise StoryboardError(
                 f"prueba {x['texto']!r}: el OCR no la encuentra en {x['img']} "
