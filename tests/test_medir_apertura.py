@@ -215,10 +215,10 @@ class AperturaPorConstruccionTest(unittest.TestCase):
         dull = np.clip(np.concatenate([g + 16, g, g - 12], axis=2), 0, 255).astype(
             np.uint8
         )
-        crop = K.recorte_visible(dull, (0.5, 0.3))
+        crop = K.recorte_visible(dull, (0.5, 0.3), 1.6)
         self.assertLess(ma.colorido(crop[..., ::-1]), 30)
-        r = K.realzar(dull, (0.5, 0.3))
-        rc = K.recorte_visible(r, (0.5, 0.3))
+        r = K.realzar(dull, (0.5, 0.3), 1.6)
+        rc = K.recorte_visible(r, (0.5, 0.3), 1.6)
         self.assertGreaterEqual(ma.colorido(rc[..., ::-1]), K.PORTADA_COLORIDO_OBJ)
         self.assertGreaterEqual(ma.luma(rc[..., ::-1]), 75)
         gris = rc.astype(float) @ [0.299, 0.587, 0.114]

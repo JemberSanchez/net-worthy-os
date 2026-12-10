@@ -1054,24 +1054,32 @@ MARKUP = {
 # ───────────────────────────── imágenes ─────────────────────────────
 def archivo_portada(img: str, nueva: bool = True) -> str:
     return f"{img}-portada-g{GAMMA_PORTADA:g}" + (
-        f"-v{VIRADO_PORTADA:g}-r{PORTADA_COLORIDO_OBJ:g}" if nueva else ""
+        f"-v{VIRADO_PORTADA:g}-r{PORTADA_COLORIDO_OBJ:g}z" if nueva else ""
     )
 
 
-def recorte_visible(a, foco):
-    """The 9:16 part of an image that object-fit: cover + object-position `foco` shows."""
+def recorte_visible(a, foco, zoom=1.0):
+    """The part of an image the first frame shows: object-fit: cover + object-position `foco`, then the
+    camera's `zoom` around `foco` moved to CARA_Y (same dy as `plan`). At 1.6 the cover is mostly skin."""
     h, w = a.shape[:2]
     if w / h > 9 / 16:
         cw = round(h * 9 / 16)
         x = round((w - cw) * foco[0])
-        return a[:, x : x + cw]
-    ch = round(w * 16 / 9)
-    y = round((h - ch) * foco[1])
-    return a[y : y + ch]
+        a = a[:, x : x + cw]
+    else:
+        ch = round(w * 16 / 9)
+        y = round((h - ch) * foco[1])
+        a = a[y : y + ch]
+    fx, fy = foco
+    d = max(min(CARA_Y, fy * zoom) - fy, 1 - fy - (1 - fy) * zoom)
+    h, w = a.shape[:2]
+    y0, y1 = fy + (0 - fy - d) / zoom, fy + (1 - fy - d) / zoom
+    x0, x1 = fx - fx / zoom, fx + (1 - fx) / zoom
+    return a[round(max(0, y0) * h) : round(min(1, y1) * h), round(x0 * w) : round(x1 * w)]
 
 
-def realzar(rgb, foco=(0.5, 0.5)):
-    """Raise contrast, then saturation, of a uint8 RGB cover until its visible crop clears
+def realzar(rgb, foco=(0.5, 0.5), zoom=1.0):
+    """Raise saturation, then contrast, of a uint8 RGB cover until its visible crop clears
     PORTADA_STD_OBJ grey std and PORTADA_COLORIDO_OBJ colourfulness (G3 and the cover gate by construction)."""
     import numpy as np
     from medir_apertura import colorido
@@ -1081,15 +1089,16 @@ def realzar(rgb, foco=(0.5, 0.5)):
     def gris(x):
         return x @ [0.299, 0.587, 0.114]
 
-    for k in np.arange(1.0, 2.01, 0.05):  # contrast around the visible mean
-        m = gris(recorte_visible(a, foco)).mean()
-        b = np.clip(m + k * (a - m), 0, 255)
-        if gris(recorte_visible(b, foco)).std() >= PORTADA_STD_OBJ:
+    # saturation first: its clipping lowers grey std, and the contrast stretch after it only adds colour
+    for s in np.arange(1.0, 3.01, 0.05):  # away from each pixel's grey
+        g = gris(a)[..., None]
+        b = np.clip(g + s * (a - g), 0, 255)
+        if colorido(recorte_visible(b, foco, zoom)[..., ::-1]) >= PORTADA_COLORIDO_OBJ:
             break
-    for s in np.arange(1.0, 3.01, 0.05):  # saturation: away from each pixel's grey
-        g = gris(b)[..., None]
-        c = np.clip(g + s * (b - g), 0, 255)
-        if colorido(recorte_visible(c, foco)[..., ::-1]) >= PORTADA_COLORIDO_OBJ:
+    for k in np.arange(1.0, 2.01, 0.05):  # contrast around the visible mean
+        m = gris(recorte_visible(b, foco, zoom)).mean()
+        c = np.clip(m + k * (b - m), 0, 255)
+        if gris(recorte_visible(c, foco, zoom)).std() >= PORTADA_STD_OBJ:
             break
     return np.rint(c).astype(np.uint8)
 
@@ -1127,7 +1136,7 @@ def asegurar_portada(proy: Path, sb: dict) -> None:
     if nueva and colorido(a[..., ::-1]) < PORTADA_GRIS:
         a = virar(a)
     if nueva:
-        a = realzar(a, e0.get("foco", FOCO_PORTADA))
+        a = realzar(a, e0.get("foco", FOCO_PORTADA), float(e0.get("zoom", ZOOM_PORTADA)))
     Image.fromarray(a).save(dst, quality=86)
 
 
