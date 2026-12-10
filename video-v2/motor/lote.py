@@ -1,11 +1,12 @@
 """Batch ("lote", docs/PLAN-VELOCIDAD.md §C): one command YOU launch, N daily packages, no one watching.
 
-    python video-v2/motor/lote.py [--dias N] [--largo] [--sin-guardar] # N packages (default 1), one after another
+    python video-v2/motor/lote.py [--dias N] [--largo] [--sin-guardar] # N packages (default 1), pipelined
     python video-v2/motor/lote.py --hoy               # "haz lo de hoy": the oldest package not yet reviewed
     python video-v2/motor/lote.py --revisado <nombre> # mark it reviewed (after approving / publishing)
 
 A package = ONE topic: a Short (carousel and story included); with --largo also a long-form on the same topic.
-The topic follows cola.turno (3 character stories per news piece), counting unreviewed packages as made.
+The topic follows cola.turno (characters and money mechanisms alternate, news after 3 of them), counting
+unreviewed packages as made. With N > 1, package k+1 is written while package k renders (one render at a time).
 1. `claude -p` (your subscription) runs /producir steps 0-3: topic from the turn, scripts,
    storyboards, voices. It writes video-v2/lote/<nombre>.json with the projects, Short first.
 2. `producir.py --sin-subir` (--auto: boceto rounds + critic, one final render, carousel, story) per project.
@@ -23,7 +24,9 @@ import json
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 MOTOR = Path(__file__).resolve().parent
@@ -36,11 +39,15 @@ from omega import cola, config
 RAIZ = REPO
 LOTES = RAIZ / "video-v2" / "lote"
 PY = sys.executable
+_LOCK = threading.Lock()  # the renderer thread writes packages while the writer reads them (pendientes)
 HORAS_CLAUDE = 4  # shortcut: a hung `claude -p` costs up to 4 h of the batch; lower it once writing is measured
 
 ESCRIBIR = """Batch mode (video-v2/motor/lote.py), nobody is watching: never ask, decide and note why.
 Follow .claude/commands/producir.md steps 0-3 (state, topic, script, the spec that
-video-v2/motor/compilar.py compiles into the storyboard, voice) for ONE topic and {que}.
+video-v2/motor/compilar.py compiles into the storyboard, voice) for ONE topic and {que}.{estado}
+The first spoken sentence is ONE concrete, visible, odd situation anyone could film ("If you put a speed camera
+on the road, drivers slam on the brakes"), never a hindsight thesis ("This man solved the biggest problem..."),
+a ranking, a backstory or news: G-GANCHO in `guionista.py --reglas` vetoes those.
 This package's turn, which overrides the TURNO line `cola` prints (it already counts packages not yet published):
 {turno}
 Before finishing each project run `python video-v2/motor/producir.py <proyecto> --puertas`
@@ -66,6 +73,10 @@ do .claude/commands/producir.md step 10 on its final render renders/<ref>-final.
 (juicio.json with mp4_sha256) and run critico.py --mp4 on that file with --solo-revisar so aprobacion.json
 covers it.{guardar} Do NOT upload or publish anything. """
 GUARDAR = " Then step 11 (estado-subir, produccion-guardar)."
+YA_BAJADO = (
+    " Step 0 already ran in this batch: run only `python -m omega.cli cola`; never estado-bajar, /daily,"
+    " analytics-sync or meta-sync (another package is pushing the state now): a stale queue is used as is."
+)
 
 
 def claude(prompt: str, run) -> str:
@@ -108,27 +119,26 @@ def aprobacion(ref: str, mp4: Path) -> str | None:
 
 
 def pendientes() -> list[tuple[str, bool]]:
-    """(ref, is_character) of packages not yet reviewed, oldest first: cola.turno counts them as made."""
+    """(ref, lane) of packages not yet reviewed, oldest first: cola.turno counts them as made."""
     out = []
-    for f in sorted(LOTES.glob("*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
+    with _LOCK:
+        ds = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(LOTES.glob("*.json"))]
+    for d in ds:
         t = d.get("turno")
         if d.get("revisado", True) or not t:
             continue
-        if t["tipo"] == "personaje" and t.get("personaje"):
-            out.append((t["personaje"]["ref"], True))
+        if t["tipo"] != "noticia" and t.get(t["tipo"]):
+            out.append((t[t["tipo"]]["ref"], t["tipo"]))
         elif d.get("proyectos"):
-            out.append((Path(next(iter(d["proyectos"]))).name, False))
+            out.append((Path(next(iter(d["proyectos"]))).name, "noticia"))
     return out
 
 
 def turno_siguiente() -> dict:
     con = sqlite3.connect(config.DB_PATH)
     try:
-        banco = json.loads(
-            (REPO / "video-v2" / "personajes.json").read_text(encoding="utf-8")
-        )
-        return cola.turno(con, banco, pendientes())
+        personajes, mecanismos = cola.bancos(REPO)
+        return cola.turno(con, personajes, pendientes(), mecanismos)
     finally:
         con.close()
 
@@ -162,11 +172,31 @@ def dia(
     guardar=True,
 ) -> dict:
     """One package. Never raises for a failed step: it lands in `pendientes` and the batch goes on."""
+    return terminar(nombre, escribir(nombre, run, turno, largo), run, guardar)
+
+
+def _guardar(nombre: str, res: dict) -> None:
+    with _LOCK:
+        (LOTES / f"{nombre}.json").write_text(
+            json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+        (LOTES / f"{nombre}.md").write_text(resumen(nombre, res), encoding="utf-8")
+
+
+def escribir(
+    nombre: str,
+    run=subprocess.run,
+    turno: dict | None = None,
+    largo=False,
+    bajar=True,
+) -> dict:
+    """Step 1 (`claude -p` writes topic, scripts, voices). Saved at once with its turn, so the next
+    package's turn counts it. `bajar` False: estado-bajar already ran in this batch."""
     LOTES.mkdir(parents=True, exist_ok=True)
     f = LOTES / f"{nombre}.json"
+    t0 = time.monotonic()
     res = {"revisado": False, "proyectos": {}, "pendientes": [], "turno": turno}
-    res["avisos"], tiempos, t0 = {}, {}, time.monotonic()
-    res["tiempos"] = tiempos
+    res["avisos"], res["tiempos"] = {}, {}
     que, proyectos = CON_LARGO if largo else SOLO_SHORT
     texto_turno = (
         cola.linea_turno(turno) if turno else "use the TURNO line `cola` prints"
@@ -177,10 +207,11 @@ def dia(
             que=que,
             proyectos=proyectos,
             turno=texto_turno,
+            estado="" if bajar else YA_BAJADO,
         ),
         run,
     )
-    tiempos["escritura_s"] = round(time.monotonic() - t0)
+    res["tiempos"]["escritura_s"] = round(time.monotonic() - t0)
     try:
         plan = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     except json.JSONDecodeError:  # half-written by a claude that hung: same as no plan
@@ -191,27 +222,32 @@ def dia(
         )
     else:
         res.update(tema=plan.get("tema"), por_que=plan.get("por_que"))
-        for p in plan.get("proyectos") or []:
-            proy, t, arranque = RAIZ / p, time.monotonic(), time.time()
-            r = run(
-                [PY, str(MOTOR / "producir.py"), str(proy), "--sin-subir"], cwd=RAIZ
-            )
-            u = ultima_corrida(proy, arranque)
-            tiempos[p] = {
-                "producir_s": round(time.monotonic() - t),
-                "puertas_s": u.get("puertas") or {},
-                "critico_s": u.get("critico_s"),
-            }
-            res["avisos"][p] = avisos_de(proy)
-            if r.returncode:
-                motivos = u.get("pendientes") or [
-                    u.get("fallo") or f"producir.py salió {r.returncode}"
-                ]
-                res["pendientes"] += [f"{p}: {m}" for m in motivos]
-            final = final_de(proy)
-            res["proyectos"][p] = (
-                str(final.relative_to(RAIZ)) if final.exists() else None
-            )
+        res["proyectos"] = {p: None for p in plan.get("proyectos") or []}
+    _guardar(nombre, res)
+    return res
+
+
+def terminar(nombre: str, res: dict, run=subprocess.run, guardar=True) -> dict:
+    """Steps 2-3 on a written package: producir.py per project, then the judgment on every final."""
+    tiempos, t0 = res["tiempos"], time.monotonic()
+    for p in list(res["proyectos"]):
+        proy, t, arranque = RAIZ / p, time.monotonic(), time.time()
+        r = run([PY, str(MOTOR / "producir.py"), str(proy), "--sin-subir"], cwd=RAIZ)
+        u = ultima_corrida(proy, arranque)
+        tiempos[p] = {
+            "producir_s": round(time.monotonic() - t),
+            "puertas_s": u.get("puertas") or {},
+            "critico_s": u.get("critico_s"),
+        }
+        res["avisos"][p] = avisos_de(proy)
+        if r.returncode:
+            motivos = u.get("pendientes") or [
+                u.get("fallo") or f"producir.py salió {r.returncode}"
+            ]
+            res["pendientes"] += [f"{p}: {m}" for m in motivos]
+        final = final_de(proy)
+        res["proyectos"][p] = str(final.relative_to(RAIZ)) if final.exists() else None
+    if res["proyectos"]:
         listos = [p for p, mp4 in res["proyectos"].items() if mp4]
         t = time.monotonic()
         if listos and (
@@ -227,9 +263,8 @@ def dia(
         for p in listos:
             if motivo := aprobacion(Path(p).name, RAIZ / res["proyectos"][p]):
                 res["pendientes"].append(f"{p}: {motivo}")
-    tiempos["total_s"] = round(time.monotonic() - t0)
-    f.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-    (LOTES / f"{nombre}.md").write_text(resumen(nombre, res), encoding="utf-8")
+    tiempos["total_s"] = tiempos["escritura_s"] + round(time.monotonic() - t0)
+    _guardar(nombre, res)
     return res
 
 
@@ -292,17 +327,31 @@ def main(argv: list[str]) -> None:
     dias = int(argv[argv.index("--dias") + 1]) if "--dias" in argv else 1
     hoy = datetime.date.today().isoformat()
     previos = len(list(LOTES.glob(f"{hoy}-*.json")))
-    for k in range(previos + 1, previos + dias + 1):
-        r = dia(
-            f"{hoy}-{k}",
-            turno=turno_siguiente(),
-            largo="--largo" in argv,
-            guardar="--sin-guardar" not in argv,
-        )
-        print(
-            f"■ {hoy}-{k}: {r.get('tema')} · {len(r['pendientes'])} pendiente(s) · {LOTES / f'{hoy}-{k}.md'}"
-        )
-
+    t0 = time.monotonic()
+    # one renderer: package k renders while package k+1 is written (writing is claude's wait, rendering the PC's)
+    with ThreadPoolExecutor(max_workers=1) as render:
+        hechos = []
+        for k in range(previos + 1, previos + dias + 1):
+            nombre = f"{hoy}-{k}"
+            res = escribir(
+                nombre,
+                turno=turno_siguiente(),
+                largo="--largo" in argv,
+                bajar=k == previos + 1,
+            )
+            hechos.append(
+                (nombre, render.submit(terminar, nombre, res, guardar="--sin-guardar" not in argv))
+            )
+        for nombre, futuro in hechos:
+            try:
+                r = futuro.result()
+            except Exception as e:  # noqa: BLE001 -- one broken package must not hide the others' lines
+                print(f"✗ {nombre}: {e!r}")
+                continue
+            print(
+                f"■ {nombre}: {r.get('tema')} · {len(r['pendientes'])} pendiente(s) · {LOTES / f'{nombre}.md'}"
+            )
+    print(f"lote: {dias} paquete(s) en {(time.monotonic() - t0) / 60:.1f} min de reloj")
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

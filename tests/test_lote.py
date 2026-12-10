@@ -1,8 +1,11 @@
+import contextlib
 import importlib.util
+import io
 import json
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -191,8 +194,46 @@ class TestLote(unittest.TestCase):
         for n, d in paquetes.items():
             (self.lote.LOTES / f"{n}.json").write_text(json.dumps(d), encoding="utf-8")
         self.assertEqual(
-            self.lote.pendientes(), [("grace-groner", True), ("gold-rally", False)]
+            self.lote.pendientes(),
+            [("grace-groner", "personaje"), ("gold-rally", "noticia")],
         )
+
+    def test_a_written_package_counts_before_it_renders_and_skips_a_second_download(self):
+        t = {"tipo": "mecanismo", "mecanismo": {"ref": "yap-stones", "tema": "x", "gancho": "y"}}
+        run = Falso(self.tmp, self.plan)
+        res = self.lote.escribir("d1", run, turno=t, bajar=False)
+        self.assertIn("never estado-bajar", run.llamadas[0][2])
+        self.assertIn("TURNO: MECANISMO → yap-stones", run.llamadas[0][2])
+        self.assertEqual(self.lote.pendientes(), [("yap-stones", "mecanismo")])
+        self.assertEqual(list(res["proyectos"]), self.plan["proyectos"])
+        self.assertEqual(sum(c[0] != "claude" for c in run.llamadas), 0)  # nothing rendered yet
+        r = self.lote.terminar("d1", res, run)
+        self.assertTrue(all(r["proyectos"].values()))
+        self.assertEqual(r["turno"], t)
+
+    def test_a_batch_writes_the_next_package_while_the_previous_renders(self):
+        orden, renderiza, solapado = [], threading.Event(), []
+        falso = Falso(self.tmp, self.plan)
+
+        def run(cmd, **kw):
+            if cmd[0] == "claude" and "lote/" in cmd[2] and orden:
+                solapado.append(renderiza.wait(5))  # sequential code would time out here
+            if cmd[0] != "claude":
+                renderiza.set()
+            orden.append("claude" if cmd[0] == "claude" else "producir")
+            return falso(cmd, **kw)
+
+        self.lote.turno_siguiente = lambda: None
+        real = self.lote.escribir
+        self.lote.escribir = lambda n, **kw: real(n, run, kw["turno"], kw["largo"], kw["bajar"])
+        reales = self.lote.terminar
+        self.lote.terminar = lambda n, res, guardar: reales(n, res, run, guardar)
+        with contextlib.redirect_stdout(io.StringIO()) as salida:
+            self.lote.main(["--dias", "2", "--sin-guardar"])
+        self.assertIn("2 paquete(s)", salida.getvalue())
+        self.assertEqual(solapado, [True])
+        self.assertEqual(len(list(self.lote.LOTES.glob("*.md"))), 2)
+        self.assertEqual(orden.count("producir"), 4)
 
 
 if __name__ == "__main__":

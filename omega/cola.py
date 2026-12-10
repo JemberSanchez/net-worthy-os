@@ -246,36 +246,64 @@ def preparar() -> str:
     return f"{r} · cola con {len(temas)} tema(s) en {cola['segundos']} s"
 
 
-def turno(con: sqlite3.Connection, banco, pendientes=()) -> dict:
-    """News only after 3 character stories in a row (user decision 11-nov, docs/VIRALIDAD.md §7).
+def bancos(raiz: Path) -> tuple[list, list]:
+    """(characters, mechanisms) banks of `turno`; a missing bank is empty."""
+    f = [raiz / "video-v2" / n for n in ("personajes.json", "mecanismos.json")]
+    p, m = (json.loads(x.read_text(encoding="utf-8")) if x.exists() else [] for x in f)
+    return p, m
 
-    The scanner only sees news, so characters come from `video-v2/personajes.json`, in order.
-    `pendientes`: [(ref, is_character)] made but not yet published (lote.py), oldest first.
+
+def carril(story_type: str | None) -> str:
+    """Lane of a published video from its DNA story_type."""
+    st = story_type or ""
+    if st.startswith("character"):
+        return "personaje"
+    return "mecanismo" if st == "mechanism" else "noticia"
+
+
+def turno(con: sqlite3.Connection, banco, pendientes=(), mecanismos=()) -> dict:
+    """News only after 3 non-news stories in a row (user decision 11-nov, docs/VIRALIDAD.md §7).
+
+    The scanner only sees news, so characters come from `video-v2/personajes.json` and money mechanisms
+    (docs/INVESTIGACION-VISTAS-MASIVAS.md §4.4) from `video-v2/mecanismos.json`, each in order; the two
+    lanes alternate, mechanism first, and an empty lane hands its turn to the other.
+    `pendientes`: [(ref, lane)] made but not yet published (lote.py), oldest first.
     """
     publicados = [
-        (st or "").startswith("character")
+        carril(st)
         for (st,) in con.execute(
             "SELECT d.story_type FROM production_video v LEFT JOIN production_dna d USING(production_ref)"
             " WHERE v.platform='youtube' GROUP BY v.production_ref ORDER BY MIN(v.publish_at) DESC LIMIT 3"
         )
     ]
-    ultimos = ([p for _, p in reversed(pendientes)] + publicados)[:3]
-    if len(ultimos) == 3 and all(ultimos):
+    ultimos = [c for _, c in reversed(pendientes)] + publicados  # newest first
+    if len(ultimos) >= 3 and "noticia" not in ultimos[:3]:
         return {"tipo": "noticia", "personaje": None}
     hechos = {r for (r,) in con.execute("SELECT production_ref FROM production_video")}
     hechos |= {r for r, _ in pendientes}
-    return {
-        "tipo": "personaje",
+    libres = {
         "personaje": next((p for p in banco if p["ref"] not in hechos), None),
+        "mecanismo": next((m for m in mecanismos if m["ref"] not in hechos), None),
     }
+    previo = next((c for c in ultimos if c != "noticia"), None)
+    orden = ("personaje", "mecanismo") if previo == "mecanismo" else ("mecanismo", "personaje")
+    tipo = next((c for c in orden if libres[c]), "personaje")
+    return {"tipo": tipo, tipo: libres[tipo]}
 
 
 def linea_turno(t: dict) -> str:
     if t["tipo"] == "noticia":
         return "TURNO: NOTICIA → tema 1 de la cola"
+    if t["tipo"] == "mecanismo":
+        m = t["mecanismo"]
+        pista = f" · pista: {m['pista']}" if m.get("pista") else ""
+        return (
+            f"TURNO: MECANISMO → {m['ref']} ({m['tema']}): {m['gancho']} · fuentes: "
+            f"{' '.join(m.get('fuentes', [])) or 'busca la primaria'}{pista}"
+        )
     p = t["personaje"]
     if not p:
-        return "TURNO: PERSONAJE, pero banco vacío (video-v2/personajes.json): añade personajes o usa la noticia"
+        return "TURNO: PERSONAJE, pero banco vacío (video-v2/personajes.json y mecanismos.json): añade temas o usa la noticia"
     return f"TURNO: PERSONAJE → {p['ref']} ({p['nombre']}): {p.get('gancho', '')} · fuentes: {' '.join(p.get('fuentes', []))}"
 
 

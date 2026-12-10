@@ -18,7 +18,11 @@ qué falla: corrige la causa, nunca un umbral. Si algo se resiste dos rondas, pa
 
 ## 1. Tema
 
-3. Manda la línea `TURNO:` de `cola` (3 personajes por noticia, `cola.turno`). PERSONAJE → ese del banco
+3. Manda la línea `TURNO:` de `cola` (`cola.turno`: personaje y mecanismo se alternan, noticia tras 3 de ellos). MECANISMO →
+   ese de `video-v2/mecanismos.json`: un mecanismo de dinero curioso que cualquiera entiende (incentivo, sistema raro, truco),
+   contado como explainer a partir de su `gancho` (situación visible; reescríbelo si quieres, nunca como tesis); cifras contra la
+   fuente primaria, carpeta = su `ref` y `adn.story_type` = `"mechanism"` (así guionista y `cola` saben el carril; sin
+   G-PORTADA). Portada: foto real del objeto o lugar del gancho (no una cara) y una cifra que la voz diga en la 1.ª frase. PERSONAJE → ese del banco
    `video-v2/personajes.json` (si su ref ya tiene carpeta, se reescribe el guion que falle `--reglas`; cifras contra la fuente
    primaria). Banco vacío → dilo y propone 3 personajes con fuente para añadir. NOTICIA → lo que sigue.
    Tema = el 1 de la cola (el ganador de `decide`), convertido en explainer (el término crudo es un QUÉ). Descarta si ya existe
@@ -29,6 +33,10 @@ qué falla: corrige la causa, nunca un umbral. Si algo se resiste dos rondas, pa
 
 4. **Antes de escribir una palabra:** `python video-v2/motor/guionista.py video-v2/<ref> --reglas`. Da los límites de cada
    puerta, los cierres vetados hoy y los últimos publicados: no consultes la DB ni abras guiones o storyboards viejos para eso.
+   **La 1.ª frase es UNA situación concreta y visible, rara pero de cualquiera** ("If you put a speed camera on the road,
+   drivers slam on the brakes"; "This guy called the FBI because his grass was too green"), nunca una tesis en retrospectiva
+   ("This man solved the biggest problem in the Roman Empire"), ranking, biografía ni noticia
+   (`docs/INVESTIGACION-VISTAS-MASIVAS.md` §2.3; G-GANCHO veta las formas típicas).
    Formato: 3 personajes por cada noticia (decisión del 11-nov, `docs/VIRALIDAD.md` §7). Elige una estructura distinta de la anterior: contradicción,
    misterio, error común, cuenta atrás o vida de personaje. Frases cortas (cada una es un ancla); la parte honesta
    (riesgo, sesgo de superviviente) es obligatoria, sin fórmula de anuncio. Open loop que se cierra tarde, giro propio

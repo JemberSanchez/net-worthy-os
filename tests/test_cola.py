@@ -187,16 +187,48 @@ class TurnoTest(unittest.TestCase):
     def test_paquetes_sin_publicar_cuentan_como_lo_mas_reciente(self):
         con = self._con([("n1", "news_explainer"), ("a", "character")])
         pend = [
-            ("wayne", True),
-            ("b", True),
+            ("wayne", "personaje"),
+            ("b", "personaje"),
         ]  # a batch made wayne and b, not yet published
         self.assertEqual(
             cola.turno(con, self.BANCO, pend), {"tipo": "noticia", "personaje": None}
         )
         self.assertEqual(
-            cola.turno(con, self.BANCO, [("wayne", True)]),
+            cola.turno(con, self.BANCO, [("wayne", "personaje")]),
             {"tipo": "personaje", "personaje": self.BANCO[1]},
         )
+
+    MECANISMOS = (
+        {"ref": "yap", "tema": "stone money", "gancho": "On Yap, ...", "fuentes": []},
+        {"ref": "claw", "tema": "claw machines", "gancho": "Most claw ..."},
+    )
+
+    def test_carriles_alternan_y_el_mecanismo_cuenta_como_no_noticia(self):
+        con = self._con([("n1", "news_explainer")])
+        t = cola.turno(con, self.BANCO, mecanismos=self.MECANISMOS)
+        self.assertEqual(t, {"tipo": "mecanismo", "mecanismo": self.MECANISMOS[0]})
+        pend = [("yap", "mecanismo")]
+        self.assertEqual(
+            cola.turno(con, self.BANCO, pend, self.MECANISMOS)["tipo"], "personaje"
+        )
+        pend.append(("wayne", "personaje"))
+        self.assertEqual(
+            cola.turno(con, self.BANCO, pend, self.MECANISMOS),
+            {"tipo": "mecanismo", "mecanismo": self.MECANISMOS[1]},
+        )
+        pend.append(("claw", "mecanismo"))  # 3 non-news in a row
+        self.assertEqual(cola.turno(con, self.BANCO, pend, self.MECANISMOS)["tipo"], "noticia")
+
+    def test_un_carril_agotado_cede_el_turno(self):
+        con = self._con([("yap", "mechanism"), ("claw", "mechanism"), ("n1", "news_explainer")])
+        self.assertEqual(cola.carril("mechanism"), "mecanismo")
+        t = cola.turno(con, self.BANCO, mecanismos=self.MECANISMOS)
+        self.assertEqual(t, {"tipo": "personaje", "personaje": self.BANCO[0]})
+
+    def test_linea_del_mecanismo(self):
+        s = cola.linea_turno({"tipo": "mecanismo", "mecanismo": self.MECANISMOS[1]})
+        self.assertIn("TURNO: MECANISMO → claw (claw machines)", s)
+        self.assertIn("busca la primaria", s)
 
     def test_mostrar_pone_el_turno_arriba(self):
         c = {"preparada": "t", "segundos": 1, "pasos": [], "temas": []}
