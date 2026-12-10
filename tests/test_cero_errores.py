@@ -97,6 +97,13 @@ class AudioContraGuionTest(unittest.TestCase):
             self.assertEqual((r["grave"], r["leve"]), ([], []), g)
         self.assertTrue(mga.comparar("cost £5", hablado("cost five dollars"))["grave"])
 
+    def test_homofono_de_moneda_no_es_grave(self):
+        # hanoi-rat-tails (E29 again): Whisper writes "cents" as "sense"; the clean voice too, same sound
+        r = mga.comparar(
+            "and more rats meant more cents.", hablado("and more rats meant more sense")
+        )
+        self.assertEqual(r["grave"], [])
+
     def test_palabra_pegada_a_cifra_igual_no_es_grave(self):
         # leeson-1: "hid £827" heard "had eight hundred twenty seven": same figure, one word to listen to
         r = mga.comparar(

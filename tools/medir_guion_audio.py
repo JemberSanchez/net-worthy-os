@@ -69,7 +69,7 @@ NUMERICAS = (
     | _MONEDAS
 )
 PARECIDO_NUMERO = 0.7  # "four oh" heard as "for a" (0.73) is a slip; "oh" heard as "hundred" (0.15) is the defect
-_HOMOFONOS = {"for": "four", "to": "two", "too": "two", "won": "one", "ate": "eight"}
+_HOMOFONOS = {"for": "four", "to": "two", "too": "two", "won": "one", "ate": "eight", "sense": "cents"}
 # never words of a figure on their own, and the same sound spelled two ways
 _IGUALES = {"o": "oh", "okay": "ok", "per": "percent"}
 # Whisper echo: at a segment boundary it can repeat the last word as a new word that starts exactly

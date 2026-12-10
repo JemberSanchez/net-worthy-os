@@ -1075,7 +1075,9 @@ def recorte_visible(a, foco, zoom=1.0):
     h, w = a.shape[:2]
     y0, y1 = fy + (0 - fy - d) / zoom, fy + (1 - fy - d) / zoom
     x0, x1 = fx - fx / zoom, fx + (1 - fx) / zoom
-    return a[round(max(0, y0) * h) : round(min(1, y1) * h), round(x0 * w) : round(x1 * w)]
+    return a[
+        round(max(0, y0) * h) : round(min(1, y1) * h), round(x0 * w) : round(x1 * w)
+    ]
 
 
 def realzar(rgb, foco=(0.5, 0.5), zoom=1.0):
@@ -1136,7 +1138,9 @@ def asegurar_portada(proy: Path, sb: dict) -> None:
     if nueva and colorido(a[..., ::-1]) < PORTADA_GRIS:
         a = virar(a)
     if nueva:
-        a = realzar(a, e0.get("foco", FOCO_PORTADA), float(e0.get("zoom", ZOOM_PORTADA)))
+        a = realzar(
+            a, e0.get("foco", FOCO_PORTADA), float(e0.get("zoom", ZOOM_PORTADA))
+        )
     Image.fromarray(a).save(dst, quality=86)
 
 
@@ -1727,6 +1731,14 @@ def localizar_pruebas(proy: Path, sb: dict) -> None:
         if not r and (s := ocr_doc.sustituto(x["texto"], ocr_doc.lineas(img))):
             print(
                 f"⚠ prueba {x['texto']!r} ilegible para el OCR en {x['img']}: subrayo {s['texto']!r}"
+            )
+            # into the file too: the critic's L1 reads the storyboard's texto, not this build's
+            disco = json.loads((proy / "storyboard.json").read_text(encoding="utf-8"))
+            for y in disco.get("pruebas") or []:
+                if y.get("img") == x["img"] and y.get("texto") == x["texto"]:
+                    y["texto"] = s["texto"]
+            (proy / "storyboard.json").write_text(
+                json.dumps(disco, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
             x["texto"] = s["texto"]
             r = ocr_doc.buscar(img, x["texto"])

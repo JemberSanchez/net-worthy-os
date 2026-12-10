@@ -36,5 +36,33 @@ class OcrSustituto(unittest.TestCase):
         self.assertIsNone(ocr_doc.sustituto("x", [BILLETE[4]]))
 
 
+class SustitutoEnDisco(unittest.TestCase):
+    def test_storyboard_file_gets_the_underlined_line(self):
+        """dollar-auction: the build underlined '20' but the critic's L1 still looked for 'TWENTY DOLLARS'."""
+        import contextlib
+        import io
+        import json
+        import tempfile
+
+        from PIL import Image
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "video-v2" / "motor"))
+        import construir
+
+        with tempfile.TemporaryDirectory() as d:
+            proy = Path(d)
+            (proy / "assets" / "t").mkdir(parents=True)
+            Image.new("RGB", (1600, 680), "white").save(proy / "assets" / "t" / "b.jpg")
+            (proy / "assets" / "t" / "b.ocr.json").write_text(
+                json.dumps({"tam": [1600, 680], "lineas": BILLETE}), encoding="utf-8"
+            )
+            sb = {"pruebas": [{"en": "8", "img": "b", "texto": "TWENTY DOLLARS"}]}
+            (proy / "storyboard.json").write_text(json.dumps(sb), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                construir.localizar_pruebas(proy, json.loads(json.dumps(sb)))
+            disco = json.loads((proy / "storyboard.json").read_text(encoding="utf-8"))
+            self.assertEqual(disco["pruebas"][0]["texto"], "20")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -306,8 +306,8 @@
     "desde": "2026-12-04",
     "donde": "puertas_final.revisar_audio",
     "test": "test_mal_tambien_en_la_voz_limpia_bloquea_como_toma",
-    "cerrado": "2026-12-04",
-    "causa": "Kokoro at speed 0.95 slurred \"oh\" in \"nineteen-oh-seven\"; A1 caught the bad take as designed. Fixed in the storyboard with per-phrase voz.speed (f4 at 1.0), no motor change"
+    "cerrado": "2026-12-10",
+    "causa": "Kokoro at speed 0.95 slurred \"oh\" in \"nineteen-oh-seven\"; A1 caught the bad take as designed. Fixed in the storyboard with per-phrase voz.speed (f4 at 1.0), no motor change. Reappeared 2026-12-10 (hanoi-rat-tails \"cents\" heard \"sense\"): instrument, homophones Whisper cannot tell apart; medir_guion_audio._HOMOFONOS maps sense->cents (test_homofono_de_moneda_no_es_grave)"
   },
   {
     "id": "E30",
