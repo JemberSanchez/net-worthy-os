@@ -357,7 +357,23 @@ def elegir(
         miembros = [
             n for n in cat if cat[n].get("rol") == rol and cat[n].get("capa") == capa
         ]
-        libres = [n for n in miembros if _archivo(cat, n) not in ya] or miembros
+        vistos = set().union(
+            *previos[: int(medir_parecido.limites_repeticion()["ventana"])]
+        )
+
+        def fresco(n):
+            return _archivo(cat, n) not in vistos
+
+        def nuevo_aqui(n):
+            return _archivo(cat, n) not in ya
+
+        # a recording repeated inside one video beats one the gate sees in the last videos (E46)
+        libres = (
+            [n for n in miembros if fresco(n) and nuevo_aqui(n)]
+            or [n for n in miembros if fresco(n)]
+            or [n for n in miembros if nuevo_aqui(n)]
+            or miembros
+        )
         if not libres:
             return None
         por_archivo = {_archivo(cat, n): n for n in sorted(libres, reverse=True)}

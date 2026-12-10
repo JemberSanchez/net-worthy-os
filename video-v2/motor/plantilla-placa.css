@@ -3,7 +3,9 @@
    line-heights, covered the line above and the kicker (hetty-green snapshot, 4-dic). */
 .pl {
   display: inline-block;
-  max-width: 100%;
+  /* + the overhang: in a shrink-to-fit parent (cover figure) 100% equals the text, so the cap ate the
+     padding and the text spilled off its plate (E45: "1¢" unreadable to OCR) */
+  max-width: calc(100% + 0.44em);
   background: rgba(10, 26, 20, 0.9);
   padding: 0.14em 0.22em;
   /* the side padding overhangs instead of narrowing the text: same line breaks as without plates (E17) */

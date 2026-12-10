@@ -121,3 +121,12 @@ class Marcado(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlacaNoRecortaTest(unittest.TestCase):
+    def test_cap_includes_the_overhang(self):
+        """E45: in the cover's shrink-to-fit figure, max-width 100% equalled the text, cut the padding and
+        "1¢" spilled off its plate (browser: 1 of 17 plates overflowed, 0 with the overhang)."""
+        pl = re.search(r"\.pl\s*\{([^}]*)\}", CSS).group(1)
+        self.assertIn("max-width: calc(100% + 0.44em)", pl)
+        self.assertIn("margin: 0 -0.22em", pl)

@@ -426,5 +426,27 @@
     "test": "test_unreadable_phrase_falls_back_to_the_tallest_line",
     "cerrado": "2026-12-10",
     "causa": "ornate engraved 'TWENTY DOLLARS' never OCRs; the writer cannot see OCR. localizar_pruebas now underlines the readable line sharing most words, else the tallest ('20')"
+  },
+  {
+    "id": "E45",
+    "patron": "la\\ cifra\\ .+?\\ no\\ se\\ lee\\ en\\ el\\ cuadro\\ \\d+(?:[.,]\\d+)?",
+    "estado": "prevenido",
+    "ejemplo": "portada: la cifra \"1¢\" no se lee en el cuadro 0 (OCR: Net Worthy | The Money Files · EP 4) (luma 127.8, contraste 48.9, movimiento 35.73, voz 0.076 s)",
+    "desde": "2026-12-10",
+    "donde": "construir._pagina",
+    "test": "test_cap_includes_the_overhang",
+    "cerrado": "2026-12-10",
+    "causa": "max-width 100% in the cover's shrink-to-fit figure equalled the text width: the cap ate the plate padding and '1¢' spilled off its plate onto footage (browser: 1 of 17 plates overflowed, 0 with calc(100% + 0.44em)) (rule in plantilla-placa.css .pl, inlined by _pagina)"
+  },
+  {
+    "id": "E46",
+    "patron": "\\d+(?:[.,]\\d+)?\\ >\\ \\d+(?:[.,]\\d+)?\\ con\\ los\\ últimos\\ \\d+(?:[.,]\\d+)?\\ vídeos",
+    "estado": "prevenido",
+    "ejemplo": "efectos: 0.6 > 0.34 con los últimos 3 vídeos (Close door (Gravity Sound).wav, Kick 2 (Gravity Sound).wav, Kick 3 (Gravity Sound).wav)",
+    "desde": "2026-12-10",
+    "donde": "edicion.elegir.escoge",
+    "test": "test_catalogo_agotado_repite_dentro_no_entre_videos",
+    "cerrado": "2026-12-10",
+    "causa": "tic 0 and impacto 1 recordings left unused in the 3-video window; the one-recording-per-role rule pushed the second impacto onto a recording of the last videos. Now a recording repeated inside the video beats one the gate sees"
   }
 ]

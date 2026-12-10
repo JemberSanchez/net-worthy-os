@@ -156,6 +156,19 @@ class SeleccionTest(unittest.TestCase):
         )
         self.assertNotEqual(cat[e["sfx"]["braam_sub"]]["par"], "braam")
 
+    def test_catalogo_agotado_repite_dentro_no_entre_videos(self):
+        """E46: with 1 impacto left unused in the window, two impacto roles took a fresh one and a recording
+        of the last 3 videos (dollar-auction: 0.6 > 0.34). Both now share the fresh recording."""
+        cat = ed._cat_sfx()
+        imp = sorted(
+            n for n in cat if cat[n].get("rol") == "impacto" and not cat[n].get("capa")
+        )
+        libre = imp[0]
+        usados = [ed._archivo(cat, n) for n in imp[1:]]
+        sb = sb_nuevo(sonidos=[{"sfx": imp[1], "en": "1"}, {"sfx": imp[2], "en": "2"}])
+        e = ed.elegir(sb, [{"efectos": usados}])
+        self.assertEqual({e["sfx"][imp[1]], e["sfx"][imp[2]]}, {libre})
+
     def test_cadena_larga_no_se_bloquea(self):
         """12 videos seguidos con la misma receta: el catalogo aguanta la ventana y la puerta pasa."""
         for tema in (None, "editorial"):
