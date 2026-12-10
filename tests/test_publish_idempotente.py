@@ -7,6 +7,7 @@ red, el subidor no vuelve a llamar a la API.
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -70,6 +71,43 @@ class PublicarIdempotenteTest(unittest.TestCase):
             self._cli("publish-ig", "s9", "--publicar")
         self.assertEqual(up.call_count, 1)
         self.assertEqual(cli._video_id("s9", "instagram"), "ig1")
+
+    def test_trial_de_instagram_queda_en_la_base_y_meta_sync_lo_guarda(self):
+        # Graph API has no read field for trial status: the publish call is the only record of it.
+        up = mock.Mock(return_value={"media_id": "ig1", "url": "u"})
+        with mock.patch.object(publish_meta, "upload_instagram_reel", up):
+            self._cli("publish-ig", "s9", "--publicar", "--trial")
+        self.assertEqual(up.call_args.kwargs["trial"], "SS_PERFORMANCE")
+        with (
+            mock.patch.object(publish_meta, "TOKEN_PATH", Path(__file__)),
+            mock.patch.object(
+                publish_meta, "_get_page_token", return_value={"page_access_token": "t"}
+            ),
+            mock.patch.object(
+                publish_meta,
+                "metricas_reel",
+                return_value={
+                    "views": 40,
+                    "avg_watch_s": 9.0,
+                    "likes": 1,
+                    "comments": 0,
+                },
+            ),
+            mock.patch.object(sys, "argv", ["omega.cli", "meta-sync"]),
+        ):
+            cli.cmd_meta_sync()
+        con = sqlite3.connect(config.DB_PATH)
+        fila = con.execute(
+            "SELECT views, trial FROM production_social WHERE platform='instagram'"
+        ).fetchone()
+        con.close()
+        self.assertEqual(fila, (40, "SS_PERFORMANCE"))
+
+    def test_sin_trial_no_se_marca(self):
+        up = mock.Mock(return_value={"media_id": "ig1", "url": "u"})
+        with mock.patch.object(publish_meta, "upload_instagram_reel", up):
+            self._cli("publish-ig", "s9", "--publicar")
+        self.assertIsNone(up.call_args.kwargs["trial"])
 
     def test_borrador_de_facebook_no_bloquea_publicar(self):
         up = mock.Mock(return_value={"video_id": "fb1", "url": "u"})

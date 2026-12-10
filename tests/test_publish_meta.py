@@ -5,6 +5,7 @@ polling de status_code (FINISHED/ERROR/timeout), y reintentos solo en 500-504.""
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import unittest
@@ -141,6 +142,33 @@ class UploadInstagramReelTest(unittest.TestCase):
         # NUNCA se llamó a media_publish: solo 3 requests, ninguna a esa URL
         urls = [c.args[1] for c in req.call_args_list]
         self.assertFalse(any("media_publish" in u for u in urls))
+
+    def test_trial_sends_trial_params_on_the_container(self):
+        calls = [
+            _resp(200, {"id": "container1"}),
+            _resp(200, {"success": True}),
+            _resp(200, {"status_code": "FINISHED"}),
+        ]
+        with mock.patch("requests.request", side_effect=calls) as req:
+            publish_meta.upload_instagram_reel(
+                self.video_path, "caption", trial="SS_PERFORMANCE"
+            )
+        crear = req.call_args_list[0].kwargs["data"]
+        self.assertEqual(crear["media_type"], "REELS")
+        self.assertEqual(
+            json.loads(crear["trial_params"]),
+            {"graduation_strategy": "SS_PERFORMANCE"},
+        )
+
+    def test_no_trial_by_default(self):
+        calls = [
+            _resp(200, {"id": "container1"}),
+            _resp(200, {"success": True}),
+            _resp(200, {"status_code": "FINISHED"}),
+        ]
+        with mock.patch("requests.request", side_effect=calls) as req:
+            publish_meta.upload_instagram_reel(self.video_path, "caption")
+        self.assertNotIn("trial_params", req.call_args_list[0].kwargs["data"])
 
     # Medido en real (2026-10-29): rupload devuelve 400 ProcessingFailedError "retriable": false
     # de forma intermitente -- el MISMO MP4 falló y pasó con segundos de diferencia. Los docs de

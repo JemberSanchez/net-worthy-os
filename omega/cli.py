@@ -20,7 +20,7 @@ Comandos:
   python -m omega.cli publish <ref> [file]         # sube el MP4 a YouTube (privado por defecto)
   python -m omega.cli meta-auth                    # setup de una vez: autoriza Facebook/Instagram
   python -m omega.cli publish-fb <ref> [--publicar] # sube a la Pagina de Facebook (borrador por defecto)
-  python -m omega.cli publish-ig <ref> [--publicar] # sube como Reel de Instagram (sin publicar por defecto)
+  python -m omega.cli publish-ig <ref> [--publicar] [--trial] # Reel de Instagram (sin publicar por defecto; --trial = Trial Reel)
   python -m omega.cli dna                          # dataset de ADN + calibracion + rendimiento/hora
   python -m omega.cli record-outcome <ref> <0..1>  # tras publicar: registra el resultado medido
   python -m omega.cli rescore [--dry-run]          # recalcula el exito de todos desde analytics
@@ -1006,7 +1006,7 @@ def cmd_publish_ig() -> None:
     from . import publish_meta
 
     if len(sys.argv) < 3:
-        print("Uso: python -m omega.cli publish-ig <ref> [--publicar]")
+        print("Uso: python -m omega.cli publish-ig <ref> [--publicar] [--trial]")
         return
     ref = sys.argv[2]
     d = _load_publish_json(ref)
@@ -1014,6 +1014,8 @@ def cmd_publish_ig() -> None:
         return
     caption = str(d.get("ig_caption") or publish_meta.caption_ig(d["description"]))
     live = "--publicar" in sys.argv
+    # Trial Reel: non-followers only, auto-shared to followers if it performs well (SS_PERFORMANCE)
+    trial = "SS_PERFORMANCE" if "--trial" in sys.argv else None
     ref = d.get("production_ref", ref)
     if live and not _critico_ok(d, ref):
         return
@@ -1022,15 +1024,18 @@ def cmd_publish_ig() -> None:
 
     try:
         result = publish_meta.upload_instagram_reel(
-            Path(d["video_path"]), caption, publish=live
+            Path(d["video_path"]), caption, publish=live, trial=trial
         )
     except publish_meta.PublishError as exc:
         print(f"Rechazado: {exc}")
         return
 
     if live:
-        print(f"Publicado en Instagram: {result['url']}")
-        _registrar_publicacion(ref, "instagram", result)
+        print(
+            f"Publicado en Instagram: {result['url']}"
+            + (" (Trial Reel)" if trial else "")
+        )
+        _registrar_publicacion(ref, "instagram", {**result, "trial": trial})
         _anotar_subida(ref, "instagram", d["video_path"])
     else:
         print(
@@ -1374,7 +1379,11 @@ def cmd_backup() -> None:
 
 
 def _registrar_video(
-    ref: str, video_id: str, publish_at: str | None = None, plataforma: str = "youtube"
+    ref: str,
+    video_id: str,
+    publish_at: str | None = None,
+    plataforma: str = "youtube",
+    trial: str | None = None,
 ) -> None:
     """El video_id va a la BASE (viaja al repo de estado), no solo a data/publish_<ref>.json: una
     sesión nueva en la nube tiene que poder aprobar y medir un video que subió otra sesión."""
@@ -1384,7 +1393,7 @@ def _registrar_video(
     con = kstore.connect(str(config.DB_PATH))
     production_dna.init(con)
     production_dna.record_video(
-        con, ref, video_id, platform=plataforma, publish_at=publish_at
+        con, ref, video_id, platform=plataforma, publish_at=publish_at, trial=trial
     )
     con.close()
 
@@ -1418,7 +1427,9 @@ def _ya_publicado(ref: str, plataforma: str) -> bool:
 def _registrar_publicacion(ref: str, plataforma: str, result: dict) -> None:
     rid = result.get("media_id") or result.get("post_id") or result.get("video_id")
     if rid:
-        _registrar_video(ref, str(rid), plataforma=plataforma)
+        _registrar_video(
+            ref, str(rid), plataforma=plataforma, trial=result.get("trial")
+        )
     else:
         print(
             f"⚠ {plataforma} no devolvió id: no quedó en la base, un reintento podría duplicar"
@@ -1554,7 +1565,8 @@ def cmd_publicar() -> None:
         )
         _correr(cmd_publish_fb, ref, modo, *forzar("facebook"))
     if subir("instagram"):
-        _correr(cmd_publish_ig, ref, "--publicar", *forzar("instagram"))
+        trial = ["--trial"] if "--trial" in sys.argv else []
+        _correr(cmd_publish_ig, ref, "--publicar", *forzar("instagram"), *trial)
     plan = publish_meta.plan_social(_proyecto_de(ref) / "social")
     if plan["carrusel"] or plan["historia"]:
         _correr(cmd_publish_social, ref, "--publicar")
@@ -1840,12 +1852,12 @@ def cmd_meta_sync() -> None:
     con = kstore.connect(str(config.DB_PATH))
     production_dna.init(con)
     filas = con.execute(
-        "SELECT production_ref, platform, video_id FROM production_video "
+        "SELECT production_ref, platform, video_id, trial FROM production_video "
         "WHERE platform IN ('facebook', 'instagram') ORDER BY recorded_at"
     ).fetchall()
     medidos = 0
     puntuar = set()
-    for ref, plataforma, media_id in filas:
+    for ref, plataforma, media_id, trial in filas:
         if refs and ref not in refs:
             continue
         try:
@@ -1853,7 +1865,7 @@ def cmd_meta_sync() -> None:
         except publish_meta.PublishError as e:  # a failed reel must not stop the others
             print(f"  {ref} {plataforma}: ✗ {str(e)[:300]}")
             continue
-        production_dna.record_social(con, ref, plataforma, m)
+        production_dna.record_social(con, ref, plataforma, {**m, "trial": trial})
         medidos += 1
         puntuar.add(ref)
         print(

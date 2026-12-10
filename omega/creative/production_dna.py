@@ -157,6 +157,10 @@ def init(con: sqlite3.Connection) -> None:
         "production_dna",
         {"serie": "TEXT", "episodio": "INTEGER", "parte": "INTEGER"},
     )
+    # Instagram Trial Reel graduation strategy (NULL = normal reel). The Graph API cannot read it
+    # back, so publish-ig stores it and meta-sync copies it next to each measurement.
+    _ensure_columns(con, "production_video", {"trial": "TEXT"})
+    _ensure_columns(con, "production_social", {"trial": "TEXT"})
     if "renderer_version" in _ensure_columns(
         con, "production_dna", {"renderer_version": "TEXT"}
     ):
@@ -296,18 +300,29 @@ def record_video(
     *,
     platform: str = "youtube",
     publish_at: str | None = None,
+    trial: str | None = None,
     now: int | None = None,
 ) -> None:
     """Dónde quedó publicado (o subido como privado) un video. Idempotente; conserva publish_at
-    previo si no se pasa uno nuevo."""
+    previo si no se pasa uno nuevo. trial: Instagram Trial Reel graduation strategy, None = normal;
+    a new video_id replaces it, so a --forzar re-upload as a normal reel clears the mark."""
     if not production_ref or not video_id:
         raise ValueError("faltan production_ref o video_id")
     con.execute(
-        "INSERT INTO production_video (production_ref, platform, video_id, publish_at, recorded_at) "
-        "VALUES (?,?,?,?,?) ON CONFLICT(production_ref, platform) DO UPDATE SET "
-        "video_id=excluded.video_id, publish_at=COALESCE(excluded.publish_at, publish_at), "
-        "recorded_at=excluded.recorded_at",
-        (production_ref, platform, video_id, publish_at, now or int(time.time())),
+        "INSERT INTO production_video (production_ref, platform, video_id, publish_at, recorded_at, "
+        "trial) VALUES (?,?,?,?,?,?) ON CONFLICT(production_ref, platform) DO UPDATE SET "
+        "publish_at=COALESCE(excluded.publish_at, publish_at), "
+        "trial=CASE WHEN excluded.video_id = video_id THEN COALESCE(excluded.trial, trial) "
+        "ELSE excluded.trial END, "
+        "video_id=excluded.video_id, recorded_at=excluded.recorded_at",
+        (
+            production_ref,
+            platform,
+            video_id,
+            publish_at,
+            now or int(time.time()),
+            trial,
+        ),
     )
     con.commit()
 
@@ -339,6 +354,7 @@ def record_social(
         "shares",
         "replays",
         "avg_watch_s",
+        "trial",
     )
     con.execute(
         "INSERT OR REPLACE INTO production_social (production_ref, platform, measured_at, "
@@ -496,9 +512,7 @@ def follow_report(con: sqlite3.Connection) -> list[dict]:
             ("serie", SERIE_ANTES if antes else f["serie"]),
             (
                 "partes",
-                SERIE_ANTES
-                if antes
-                else ("2 partes" if f["parte"] else "una pieza"),
+                SERIE_ANTES if antes else ("2 partes" if f["parte"] else "una pieza"),
             ),
             ("cierre", f["cta_type"] or "sin dato"),
         ]
