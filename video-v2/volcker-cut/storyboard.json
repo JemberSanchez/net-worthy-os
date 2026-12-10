@@ -7,7 +7,7 @@
   },
   {
    "id": "f2",
-   "texto": "Officials bet he would cave once unemployment hit seven percent.",
+   "texto": "A Treasury official bet he would cave once unemployment hit seven percent.",
    "giro": true
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "id": "f7",
-   "texto": "So Volcker waited until prices truly fell, then he cut.",
+   "texto": "So Volcker waited until inflation truly fell, then he cut.",
    "giro": true
   },
   {
@@ -46,6 +46,11 @@
   {
    "id": "f10",
    "texto": "A rate cut feels like a gift until the bill arrives."
+  },
+  {
+   "id": "f11",
+   "texto": "Should the Fed cut now, or wait?",
+   "cierre": "pregunta"
   }
  ],
  "voz": {
@@ -83,7 +88,7 @@
  ],
  "publicacion": {
   "titulo": "The Fed chief who raised rates to 20% on purpose",
-  "descripcion": "Paul Volcker pushed the federal funds rate to a record 20 percent. Officials bet he would cave once unemployment hit 7 percent; it passed 10 percent and he held. Years earlier the Fed had cut too soon and inflation came back. Now a President demands a giant cut while markets expected a hike. The honest part: nobody can promise which way a cut ends. Figures: Federal Reserve History, St. Louis Fed. Not financial advice.",
+  "descripcion": "Paul Volcker pushed the federal funds rate to a record 20 percent. A Treasury official bet he would cave once unemployment hit 7 percent; it passed 10 percent and he held. Years earlier the Fed had cut too soon and inflation came back. Now a President demands a giant cut while markets expected a hike. The honest part: nobody can promise which way a cut ends. Figures: Federal Reserve History, St. Louis Fed. Not financial advice.",
   "tags": [
    "paul volcker",
    "rate cut",
@@ -101,8 +106,7 @@
    "#fed",
    "#money",
    "#economy"
-  ],
-  "comentario": "Would you rather the Fed cut too early or too late?"
+  ]
  },
  "adn": {
   "hook_type": "contrast",
@@ -245,7 +249,7 @@
    "img": "oval",
    "mov": "push",
    "kicker": {
-    "texto": "Officials' bet",
+    "texto": "One official's bet",
     "en": "1:bet"
    },
    "titulo": {
@@ -322,8 +326,8 @@
    },
    "lineas": [
     {
-     "texto": "Prices fell.",
-     "en": "6:prices",
+     "texto": "Inflation fell.",
+     "en": "6:inflation",
      "estilo": "big"
     },
     {
@@ -372,6 +376,33 @@
     "texto": "A rate cut: *a gift?*",
     "en": "9:gift"
    }
+  },
+  {
+   "tipo": "cta",
+   "en": "10",
+   "pregunta": {
+    "texto": "Should the Fed cut now, or wait?",
+    "en": "10"
+   },
+   "a": {
+    "texto": "Cut now",
+    "en": "10:cut"
+   },
+   "o": "or",
+   "b": {
+    "texto": "Wait",
+    "en": "10:wait"
+   },
+   "botones": [
+    {
+     "texto": "Comment",
+     "en": "10:wait$"
+    },
+    {
+     "texto": "Follow",
+     "en": "10:wait$+0.3"
+    }
+   ]
   }
  ],
  "pruebas": [
@@ -399,9 +430,9 @@
    },
    {
     "fondo": "img:oval",
-    "kicker": "Officials' bet",
+    "kicker": "One official's bet",
     "titulo": "Cave at *7%* jobless?",
-    "texto": "Officials bet he would cave once unemployment hit seven percent."
+    "texto": "A Treasury official bet he would cave once unemployment hit seven percent."
    },
    {
     "fondo": "clip:cerrado@2",
@@ -413,7 +444,7 @@
     "fondo": "clip:obra@2",
     "kicker": "Volcker waited",
     "titulo": "*Then* he cut.",
-    "texto": "So Volcker waited until prices truly fell, then he cut."
+    "texto": "So Volcker waited until inflation truly fell, then he cut."
    },
    {
     "fondo": "clip:llaves@2",
@@ -423,5 +454,9 @@
    }
   ],
   "caption": "Paul Volcker took the Fed's rate to 20 percent and held while unemployment passed 10 percent. Not financial advice."
+ },
+ "serie": {
+  "nombre": "The Money Files",
+  "ep": 2
  }
 }
