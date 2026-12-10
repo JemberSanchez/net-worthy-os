@@ -110,6 +110,16 @@ CARA_Y = 0.33  # frame height where the face (`foco`) sits: the figure goes belo
 # (#root.editorial darkened the top 44 %, the face, on hetty-green)
 SOMBRA_PORTADA = "linear-gradient(180deg, rgba(10,26,20,0) 50%, rgba(10,26,20,0.55) 70%, rgba(10,26,20,0.35) 100%)"
 GAMMA_PORTADA = 0.5
+# Opening floor (critic G3, tools/medir_apertura.py, docs/INVESTIGACION-VISTAS-MASIVAS.md 2.4): the niche's
+# flops cut within 3 s and move 11/255 in the first second. A still cover cannot: its zoom gave 2.2-4.3 on the
+# 6 covers built (volcker-cut 4.0), a cut to footage 33-113 per step. So the cover ends by PORTADA_MAX_S and
+# scene 1's footage (puertas.apertura_sin_metraje) makes the cut and the motion inside the first second.
+PORTADA_MAX_S = 0.9
+APERTURA_S = 3.0  # clips starting before this get broll's bright `apertura` grade, not the dark brand one
+# A black-and-white cover cannot reach colourfulness 30 (hetty-green / jesse-livermore portraits + figure: 22).
+# Under PORTADA_GRIS raw colourfulness it gets a warm split tone of strength VIRADO_PORTADA: 34-41. PROVISIONAL.
+PORTADA_GRIS = 10
+VIRADO_PORTADA = 1.5
 
 
 class StoryboardError(ValueError):
@@ -1037,19 +1047,45 @@ MARKUP = {
 
 
 # ───────────────────────────── imágenes ─────────────────────────────
+def archivo_portada(img: str, nueva: bool = True) -> str:
+    return f"{img}-portada-g{GAMMA_PORTADA:g}" + (
+        f"-v{VIRADO_PORTADA:g}" if nueva else ""
+    )
+
+
+def virar(rgb, k: float = VIRADO_PORTADA):
+    """Warm split tone of a grey image (uint8 RGB array): highlights to gold, shadows to brown. Pure numpy."""
+    import numpy as np
+
+    v = rgb.astype(float).mean(axis=2)
+    t = (v - 128) / 128
+    out = np.dstack([v + k * (14 * t + 16), v + k * (4 * t + 4), v - k * (26 * t + 14)])
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def asegurar_portada(proy: Path, sb: dict) -> None:
-    """The cover's own copy of its treated photo (assets/t), midtones lifted by GAMMA_PORTADA."""
+    """The cover's own copy of its RAW photo (assets/img: never the duotone of assets/t), midtones lifted by
+    GAMMA_PORTADA and, if it is black and white, warm-toned (VIRADO_PORTADA) to clear the opening floor."""
     e0 = (sb.get("escenas") or [{}])[0]
-    t = proy / "assets" / "t"
-    dst = t / f"{e0.get('img')}-portada-g{GAMMA_PORTADA:g}.jpg"
-    if e0.get("tipo") != "portada" or dst.exists():
+    if e0.get("tipo") != "portada":
         return
+    nueva = puertas.apertura_nueva(sb)
+    dst = proy / "assets" / "t" / f"{archivo_portada(e0['img'], nueva)}.jpg"
+    if dst.exists():
+        return
+    import numpy as np
+    from medir_apertura import colorido
     from PIL import Image
 
+    # built before G3: the treated copy (assets/t), as published
+    im = Image.open(proy / "assets" / ("img" if nueva else "t") / f"{e0['img']}.jpg")
+    im = im.convert("RGB")
+    im.thumbnail((1600, 2640))
     lut = [round(255 * (i / 255) ** GAMMA_PORTADA) for i in range(256)]
-    Image.open(t / f"{e0['img']}.jpg").convert("RGB").point(lut * 3).save(
-        dst, quality=86
-    )
+    a = np.asarray(im.point(lut * 3))
+    if nueva and colorido(a[..., ::-1]) < PORTADA_GRIS:
+        a = virar(a)
+    Image.fromarray(a).save(dst, quality=86)
 
 
 def asegurar_imagenes(proy: Path, imagenes: dict) -> None:
@@ -1106,6 +1142,9 @@ def plan(sb: dict, words: list[dict]) -> dict:
     esc = r["escenas"]
     for k, s in enumerate(esc):
         s["t0"] = 0.0 if k == 0 else round(s["en"] - PRE, 3)
+    nueva = puertas.apertura_nueva(sb)
+    if nueva and len(esc) > 1 and esc[0]["tipo"] == "portada":
+        esc[1]["t0"] = min(esc[1]["t0"], PORTADA_MAX_S)
     for k, s in enumerate(esc):
         s["t1"] = round(esc[k + 1]["t0"] + 0.02, 3) if k + 1 < len(esc) else END
         s["texto_visible"] = sorted(palabras_de(s))
@@ -1124,8 +1163,10 @@ def plan(sb: dict, words: list[dict]) -> dict:
                 if clips[c].get("natural")
                 else "ligero"
                 if clips[c].get("ligero")
+                else "apertura"
+                if nueva and t0 < APERTURA_S
                 else "color"
-            )  # color híbrido (26-sep)
+            )  # color híbrido (26-sep); the opening never gets the brand's dark vignette (G3)
             desde = float(clips[c].get("desde", 0)) + desde_extra
             # el nombre lleva modo y si es fondo: un tratado viejo nunca se reutiliza por error
             sufijo = {True: "f2", "fuerte": "f11"}.get(desenfoque, "")
@@ -1187,7 +1228,7 @@ def plan(sb: dict, words: list[dict]) -> dict:
                         "ease": "power2.out",
                     },
                     "foco": [fx, fy],
-                    "archivo": f"{s['img']}-portada-g{GAMMA_PORTADA:g}",
+                    "archivo": archivo_portada(s["img"], nueva),
                     "capa": "portada",
                     "primer_plano": True,
                 }
@@ -1877,6 +1918,7 @@ def _puertas(
     if not exento:
         errores += puertas.clips_sin_ver(sb, proy)
         errores += puertas.sin_portada(sb, proy)
+        errores += puertas.apertura_sin_metraje(sb, proy)
     if not sin_plan:
         p = plan(sb, words)
         errores += [] if exento else puertas.errores(sb, p)

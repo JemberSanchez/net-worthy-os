@@ -61,7 +61,7 @@ ETAPA_CODIGO = {
     **dict.fromkeys(("D1", "P1", "G2"), "texto"),
     **dict.fromkeys(("V1", "A1", "S1", "G1"), "voz"),
     **dict.fromkeys(("C2", "L1", "J6", "R1", "E1"), "maqueta"),
-    **dict.fromkeys(("C1", "M1"), "pixeles"),
+    **dict.fromkeys(("C1", "M1", "G3"), "pixeles"),
 }
 # only the shipped MP4 has them: no earlier stage (boceto included) can fail them for the final
 SOLO_FINAL = {"render", "loudnorm", "loudness"}

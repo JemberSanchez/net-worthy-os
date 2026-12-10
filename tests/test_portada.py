@@ -86,7 +86,7 @@ class EscenaTest(unittest.TestCase):
         self.assertEqual(
             f["cam"]["ease"], "power2.out"
         )  # most of the motion inside the gate's 0.5 s
-        self.assertEqual(f["archivo"], f"cara-portada-g{c.GAMMA_PORTADA:g}")
+        self.assertEqual(f["archivo"], c.archivo_portada("cara"))
 
     def test_face_goes_to_the_upper_third_without_uncovering_the_top(self):
         dy = lambda **e: c.plan(sb(**e), W)["fotos"][0]["cam"]["a"]["y"]

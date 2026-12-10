@@ -80,7 +80,7 @@ def tramo_quieto(
     }
 
 
-def leer_frames(ruta: str) -> list[np.ndarray]:
+def leer_frames(ruta: str, hasta_s: float | None = None) -> list[np.ndarray]:
     import cv2
 
     cap = cv2.VideoCapture(ruta)
@@ -88,10 +88,11 @@ def leer_frames(ruta: str) -> list[np.ndarray]:
         raise SystemExit(f"No pude abrir {ruta}")
     fps_video = cap.get(cv2.CAP_PROP_FPS) or 30.0
     paso = max(1, round(fps_video / FPS_MUESTREO))
+    tope = None if hasta_s is None else round(hasta_s * fps_video)
     frames, i = [], 0
     # grab() skips the colour conversion of unsampled frames; blurring at 270 px wide instead of full
     # size gives the same ~4 px blur: huang-exit-largo 323 -> 54 s, same max_s/desde_s on 6 videos (23-nov)
-    while cap.grab():
+    while (tope is None or i < tope) and cap.grab():
         if i % paso == 0:
             ok, fr = cap.retrieve()
             if not ok:

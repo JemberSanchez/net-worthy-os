@@ -185,6 +185,29 @@ def revisar_cuadros(
     return out
 
 
+def revisar_apertura(m: dict, u: dict, fallo, sev: str = "alta") -> list[dict]:
+    """The first 3 s against the niche's FLOPS (luma, colour, first-second motion, a cut): under that floor the
+    thumb does not stop. Our 14 published measured 0/14 over it (docs/INVESTIGACION-VISTAS-MASIVAS.md 2.4).
+    `sev` "media" for Shorts built before it (puertas.ANTES_DE_APERTURA): they warn, never block."""
+    import medir_apertura
+
+    b = medir_apertura.bajo_suelo(m, u)
+    if not b:
+        return []
+    return [
+        fallo(
+            "G3",
+            sev,
+            "apertura bajo el suelo del nicho: "
+            + ", ".join(f"{k} {v} (mín. {lim})" for k, v, lim in b),
+            t=0,
+            t_fin=medir_apertura.CORTES_HASTA_S,
+            escena=0,
+            evidencia="tools/medir_apertura.py",
+        )
+    ]
+
+
 def revisar_cajas(
     frames: list[dict],
     diseno: list[dict],
